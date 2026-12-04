@@ -78,6 +78,8 @@ Drupal 11 can only be reached from a current Drupal 10.
   | `drush/drush` | `^13` |
   | anything step 2 flagged | the Drupal 11 version it named |
 
+  Keep the `^`.  Without it, `11.4` means exactly 11.4.0, which composer refuses to install because of its security advisories ("not loaded, because they are affected by security advisories"), and the update fails.  `^11.4` lets it pick the latest patched 11.x.
+
 - [ ] `composer update --with-all-dependencies`.  If composer reports a conflict, it names the package holding things back; raise that constraint and run it again.
 - [ ] `drush updb -y` then `drush cr`
 - [ ] Reports → Status report: no errors, apart from any about NLP Services.
@@ -103,6 +105,13 @@ V7_2_1 kept the API key files in `web/sites/default/files/keys`, which can be do
 - [ ] `drush cr` so Drupal registers `private://`.  `drush status` should show `Files, Private : /home/myAccount/private-files`.
 - [ ] Move the key files: `mv web/sites/default/files/keys/*.key ~/private-files/keys/`.  Update 10002 repoints each key only if its file is already there, so do this **before** `drush updb`.
 - [ ] Check they're there: `ls -l ~/private-files/keys` lists one `.key` file per committee.
+- [ ] If `drush updatedb:status` already says "No database updates required", update 10002 ran before the files were moved, and every key still points at the old folder.  Repoint them by hand (only keys whose file is in the new folder are changed; safe to run twice), then `drush cr`:
+
+  ```bash
+  vendor/bin/drush php:eval '$p = \Drupal::service("file_system")->realpath("private://"); foreach (\Drupal::entityTypeManager()->getStorage("key")->loadMultiple() as $k) { $s = $k->get("key_provider_settings"); if (empty($s["file_location"])) continue; $n = $p . "/keys/" . basename($s["file_location"]); if (is_file($n) && $n !== $s["file_location"]) { $s["file_location"] = $n; $k->set("key_provider_settings", $s); $k->save(); echo "repointed ", $k->id(), "\n"; } }'
+  ```
+
+  It prints one "repointed" line per key, including `secret_key` and `secret_iv`.
 - [ ] If you're adding `field_committee` by hand, do it now: Configuration → People → Account settings → Manage fields → Create a new field, "Plain text", label `Committee`, machine name `field_committee` (exactly), maximum length 255, one value, not required.  Put it on the user edit form where County is.  Otherwise update 10009 adds it.
 - [ ] `drush updb -y`.  These updates should run, with these messages:
 
