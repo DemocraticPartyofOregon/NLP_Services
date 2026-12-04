@@ -11,4 +11,4 @@ dependencies:
   - real_aes:real_aes
   - smtp:smtp
   - token:token
-version: '7.3'
+version: '7.3.1'

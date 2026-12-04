@@ -4,9 +4,11 @@ Drupal 11 custom module ("NLP Services") supporting the Neighborhood Leader Prog
 
 ## Branch strategy
 
-`NLP_Services_V7_3` is the active development branch — all work goes here. Other branches on the remote (`NLP_Services_V7_0_1`, `_V7_0_2`, `_V7_1_0`, `_V7_2_0`, `_V7_2_1`) are earlier version snapshots; `main` is the GitHub default branch but not necessarily where active work happens. Module version in `nlpservices.info.yml` (`7.3`) tracks the branch name.
+`NLP_Services_V7_3_1` is the active development branch (created 2026-12-03 from the `7.3.0` tag) — all work goes here. Other branches on the remote (`NLP_Services_V7_0_1`, `_V7_0_2`, `_V7_1_0`, `_V7_2_0`, `_V7_2_1`, `_V7_3`) are earlier version snapshots; `main` is the GitHub default branch but not necessarily where active work happens. Module version in `nlpservices.info.yml` (`7.3.1`) tracks the branch name. Releases are annotated git tags (`7.3.0`); when a version is finished, tag it, freeze its branch, and start a new branch and version for further changes.
 
-**`NLP_Services_V7_2_1` is frozen** (as of 2026-11-15, after the election): no further changes, no bug-fix backports, no cherry-picks in either direction. Errors reported from the production sites (on V7_3 since the December 2026 migration) should be diagnosed against V7_3 and fixed there only.
+**`NLP_Services_V7_3` is frozen** (as of 2026-12-03, released as tag `7.3.0`): no further changes. The production and test sites were installed from it with `composer require 'drupal/nlpservices:dev-NLP_Services_V7_3'`, so they stay on 7.3.0 until each is switched with `composer require 'drupal/nlpservices:dev-NLP_Services_V7_3_1'` (or to a later release tag). Errors reported from the sites should be diagnosed against 7.3.0 and fixed on V7_3_1. In the notes below, "V7_3" means that 7.3 code line.
+
+**`NLP_Services_V7_2_1` is frozen** (as of 2026-11-15, after the election): no further changes, no bug-fix backports, no cherry-picks in either direction.
 
 ## Dev / test / deploy workflow
 
