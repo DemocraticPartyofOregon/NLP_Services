@@ -304,6 +304,24 @@ function nlpservices_update_10009(): string
 }
 
 /**
+ * Creates the nlp_ac_history table.
+ *
+ * The table was added to nlpservices_schema() without an update, so only
+ * sites that installed the module after it was added have it.  On the
+ * others, recording the NLPVoterAC history and cron's purge of it fail.
+ */
+function nlpservices_update_10010(): string
+{
+  $table = 'nlp_ac_history';
+  $dbSchema = Drupal::database()->schema();
+  if ($dbSchema->tableExists($table)) {
+    return "Table $table already exists.";
+  }
+  $dbSchema->createTable($table, nlpservices_schema()[$table]);
+  return "Created table $table.";
+}
+
+/**
  * Creates field_committee from config/install if it's missing, and puts it
  * on the user forms and displays that show field_county.
  *
