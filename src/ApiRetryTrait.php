@@ -3,9 +3,7 @@
 namespace Drupal\nlpservices;
 
 use Drupal;
-use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Pool;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionClass;
@@ -170,10 +168,7 @@ trait ApiRetryTrait {
    * gateway/unavailable response from VAN.
    */
   private function isTransient(Throwable $reason): bool {
-    if ($reason instanceof ConnectException) {
-      return TRUE;
-    }
-    if ($reason instanceof RequestException && !$reason->hasResponse()) {
+    if (GuzzleCompat::isNoResponse($reason)) {
       return TRUE;
     }
     return in_array($reason->getCode(), self::TRANSIENT_STATUS_CODES, TRUE);
@@ -200,8 +195,7 @@ trait ApiRetryTrait {
     if (!Drupal::hasContainer()) {
       return;
     }
-    $context = method_exists($reason, 'getHandlerContext') ? $reason->getHandlerContext() : [];
-    $detail = $context['error'] ?? '';
+    $detail = GuzzleCompat::curlError($reason);
     Drupal::logger('nlpservices')->error(
       'VAN request for ID @key failed (@class, status @code: @detail) after @retries retries.',
       [
@@ -227,7 +221,7 @@ trait ApiRetryTrait {
    */
   private function retryDelayMs(Throwable $reason, int $attempt): int {
     $backoffMs = (int) (250 * (2 ** $attempt));
-    $response = method_exists($reason, 'getResponse') ? $reason->getResponse() : NULL;
+    $response = GuzzleCompat::response($reason);
     if ($response) {
       if ($response->hasHeader('Retry-After')) {
         $retryAfter = trim($response->getHeaderLine('Retry-After'));

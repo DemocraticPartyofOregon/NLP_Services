@@ -6,7 +6,6 @@ use Drupal\Core\Database\Connection;
 use Exception;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use stdClass;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -19,7 +18,12 @@ class ApiExportJobs {
   protected NlpConfiguration $nlpConfigurationObj;
   protected ApiKeyManagement $apiKeyManagementObj;
 
-  public function __construct($client,  $connection, $nlpConfigurationObj, $apiKeyManagementObj) {
+  public function __construct(
+    ClientInterface $client,
+    Connection $connection,
+    NlpConfiguration $nlpConfigurationObj,
+    ApiKeyManagement $apiKeyManagementObj,
+  ) {
     $this->client = $client;
     $this->connection = $connection;
     $this->nlpConfigurationObj = $nlpConfigurationObj;
@@ -96,8 +100,9 @@ class ApiExportJobs {
     } catch (GuzzleException|Exception $e) {
       $errorMessage = $e->getMessage();
       // Guzzle truncates the message, so check the full response body when there is one.
-      if ($e instanceof RequestException && $e->hasResponse()) {
-        $errorMessage .= $e->getResponse()->getBody();
+      $errorResponse = GuzzleCompat::response($e);
+      if ($errorResponse) {
+        $errorMessage .= $errorResponse->getBody();
       }
       $lostList = str_contains($errorMessage, "must be a valid saved list ID");
       if($lostList) {

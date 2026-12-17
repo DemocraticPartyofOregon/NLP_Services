@@ -18,6 +18,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use GuzzleHttp\Psr7\Request;
   use GuzzleHttp\Psr7\Response;
   use PHPUnit\Framework\Attributes\DataProvider;
+  use Psr\Http\Client\NetworkExceptionInterface;
   use Psr\Http\Message\RequestInterface;
   use Psr\Log\LoggerInterface;
   use RuntimeException;
@@ -78,6 +79,24 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         NULL,
         ['errno' => 28, 'error' => $error],
       );
+    }
+
+    /**
+     * A no-response network failure that isn't a ConnectException, like
+     * Guzzle 8's NetworkException and NetworkTimeoutException.
+     */
+    private function networkFailure(RequestInterface $request): NetworkExceptionInterface {
+      return new class('cURL error 28: Operation timed out', $request) extends RuntimeException implements NetworkExceptionInterface {
+
+        public function __construct(string $message, private readonly RequestInterface $request) {
+          parent::__construct($message);
+        }
+
+        public function getRequest(): RequestInterface {
+          return $this->request;
+        }
+
+      };
     }
 
     private function statusException(RequestInterface $request, int $status, string $body = ''): Throwable {
@@ -161,6 +180,32 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public static function gatewayStatusProvider(): array {
       return [[502], [503], [504]];
+    }
+
+    /**
+     * Guzzle 8 reports a request that got no answer (cURL error 28 with 0
+     * bytes received) as a NetworkTimeoutException, which is a PSR-18
+     * network exception but not a ConnectException.
+     */
+    public function testGetNetworkFailureThatIsNotAConnectExceptionIsRetried(): void {
+      [, $fulfilled, $failed] = $this->sendThroughTrait([3034261], 'GET', [
+        fn($request) => $this->networkFailure($request),
+        new Response(200, [], '{}'),
+      ]);
+
+      $this->assertSame([3034261], $fulfilled);
+      $this->assertSame([], $failed);
+    }
+
+    public function testPostNetworkFailureThatIsNotAConnectExceptionIsNotRetried(): void {
+      [, $fulfilled, $failed, $options] = $this->sendThroughTrait([3034261], 'POST', [
+        fn($request) => $this->networkFailure($request),
+        new Response(200, [], '{}'),
+      ]);
+
+      $this->assertSame([], $fulfilled);
+      $this->assertSame([3034261], $failed);
+      $this->assertCount(1, $options);
     }
 
     public function testGetTimeoutGivesUpAfterMaxRetries(): void {

@@ -5,7 +5,6 @@ namespace Drupal\nlpservices;
 use Drupal;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Exception;
@@ -277,7 +276,7 @@ class ApiActivistCodes
         $hasCode[$vanid] = in_array($rid, $codes);
       },
       function($reason, $vanid) use (&$unreadReasons) {
-        $response = ($reason instanceof RequestException) ? $reason->getResponse() : NULL;
+        $response = GuzzleCompat::response($reason);
         $unreadReasons[$vanid] = $response ? 'status '.$response->getStatusCode() : 'no response';
       },
     );
@@ -616,10 +615,8 @@ class ApiActivistCodes
    */
   private function outcomeUnknown(Throwable $reason): bool
   {
-    if (!($reason instanceof RequestException) || !$reason->hasResponse()) {
-      return TRUE;
-    }
-    return $reason->getResponse()->getStatusCode() >= 500;
+    $response = GuzzleCompat::response($reason);
+    return $response === NULL || $response->getStatusCode() >= 500;
   }
 
   /**
@@ -629,12 +626,11 @@ class ApiActivistCodes
   private function logPostFailure(Throwable $reason, int|string $vanid, string $codeName,
                                   string $action, string $source): void
   {
-    $response = ($reason instanceof RequestException) ? $reason->getResponse() : NULL;
+    $response = GuzzleCompat::response($reason);
     if ($response) {
       $detail = mb_substr((string) $response->getBody(), 0, 500) ?: '(empty body)';
     } else {
-      $context = method_exists($reason, 'getHandlerContext') ? $reason->getHandlerContext() : [];
-      $detail = $context['error'] ?? 'no response';
+      $detail = GuzzleCompat::curlError($reason) ?: 'no response';
     }
     $this->log('error',
       'Activist code @code @action failed for vanid @vanid from @source (@class, status @status: @detail). @outcome',

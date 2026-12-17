@@ -5,14 +5,15 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiKeyManagement;
   use Drupal\nlpservices\ApiSurveyQuestion;
   use Drupal\nlpservices\NlpConfiguration;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use Exception;
   use GuzzleHttp\ClientInterface;
-  use GuzzleHttp\Exception\TransferException;
   use Psr\Http\Message\ResponseInterface;
   use Psr\Http\Message\StreamInterface;
 
   class ApiSurveyQuestionTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -100,7 +101,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetApiSurveyQuestionsReturnsEmptyOnGuzzleException(): void {
       $this->stubKeyValues();
-      $this->clientMock->method('request')->willThrowException(new TransferException('connect error'));
+      $this->clientMock->method('request')->willThrowException(self::transferException('connect error'));
 
       $this->assertSame([], $this->buildService()->getApiSurveyQuestions('2024'));
     }
@@ -367,7 +368,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testReportSurveyResponseDoesNotThrowOnGuzzleException(): void {
       $this->stubKeyValues();
       $this->stubCanvassResponseCodes();
-      $this->clientMock->method('request')->willThrowException(new TransferException('error'));
+      $this->clientMock->method('request')->willThrowException(self::transferException('error'));
 
       $sr = $this->baseSurveyResponse('contactAttempt');
       $sr['ContactTypeCode'] = 5;

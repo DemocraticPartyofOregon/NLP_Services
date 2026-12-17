@@ -73,7 +73,13 @@ MSYS_NO_PATHCONV=1 docker exec -w /var/www/html ddev-nlp-dev-web vendor/bin/phpu
 ```
 Pass `--testsuite nlpservices` — running phpunit with no testsuite also picks up the Kernel tests without their required env vars (below), giving ~18 spurious errors. This requires `drupal/core-dev:^11.4` on the **site's root** `composer.json` (it's there).
 
-As of 2026-11-22: Unit suite passes — **3357 tests, 8696 assertions, 0 failures, 2 skipped** (the two fixture-replay tests, see Tier 2 below). Kernel suite: 25 tests, **1 known failure** in `DatabaseFunctionsTest::testGetColumnNamesReturnsRealColumnsInOrder` (column-order mismatch, not yet investigated).
+As of 2026-12-16: Unit suite passes — **3392 tests, 0 failures, 3 skipped** on Guzzle 7 (the two fixture-replay tests, see Tier 2 below, plus `GuzzleCompatTest::testGuzzle8NetworkTimeoutException`, which only runs on Guzzle 8). Kernel suite: 29 tests, **1 known failure** in `DatabaseFunctionsTest::testGetColumnNamesReturnsRealColumnsInOrder` (column-order mismatch, not yet investigated).
+
+### Guzzle 7 and 8 (added 2026-12-16)
+
+Drupal 11.4 uses Guzzle 7; Drupal 11.5 (released 2026-12-10) accepts Guzzle 7 or 8, and a fresh 11.5 site gets Guzzle 8. The module supports both (`composer.json`: `^7.0 || ^8.0`). Guzzle 8 removed `getResponse()`/`hasResponse()` from `RequestException` (only `ResponseException` has them) and `getHandlerContext()`, and reports a request that got no answer as a `NetworkTimeoutException`, which is not a `ConnectException`. So in `src/`, read a failed request only through `GuzzleCompat::response()`, `isNoResponse()` and `curlError()`; in tests, build exceptions with a response or `TransferException`s through `tests/src/Traits/GuzzleExceptionsTrait` (Guzzle 8 changed those constructors).
+
+The `nlp-dev` site stays on Guzzle 7 even on Drupal 11.5, because Drush (`consolidation/self-update` → `kevinrob/guzzle-cache-middleware`) requires it. To run the suites on Guzzle 8: back up the site's `composer.json`/`composer.lock`, then inside the container `composer remove drush/drush --no-update`, `composer require 'guzzlehttp/guzzle:^8.8.1' --no-update`, `composer update 'drupal/core*' 'drush/*' 'consolidation/*' 'kevinrob/*' 'guzzlehttp/*' -W`; afterwards restore the two files and `composer install`.
 
 ### Kernel tests (added 2026-09-13)
 

@@ -11,6 +11,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiKeyManagement;
   use Drupal\nlpservices\ApiNls;
   use Drupal\nlpservices\NlpConfiguration;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use GuzzleHttp\ClientInterface;
   use GuzzleHttp\Exception\RequestException;
@@ -21,6 +22,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Psr\Http\Message\StreamInterface;
 
   class ApiNlsTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -64,7 +66,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function makeGuzzleException(int $code): RequestException {
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getStatusCode')->willReturn($code);
-      return new RequestException(
+      return self::responseException(
         'error',
         $this->createMock(RequestInterface::class),
         $response,

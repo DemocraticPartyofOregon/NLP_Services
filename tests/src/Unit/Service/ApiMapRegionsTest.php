@@ -5,18 +5,19 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiKeyManagement;
   use Drupal\nlpservices\ApiMapRegions;
   use Drupal\nlpservices\NlpConfiguration;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use Exception;
   use GuzzleHttp\ClientInterface;
   use GuzzleHttp\Exception\ConnectException;
   use GuzzleHttp\Exception\RequestException;
-  use GuzzleHttp\Exception\TransferException;
   use GuzzleHttp\Psr7\Request as GuzzleRequest;
   use Psr\Http\Message\RequestInterface;
   use Psr\Http\Message\ResponseInterface;
   use Psr\Http\Message\StreamInterface;
 
   class ApiMapRegionsTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -60,7 +61,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function makeRequestException(int $statusCode): RequestException {
       $responseMock = $this->createMock(ResponseInterface::class);
       $responseMock->method('getStatusCode')->willReturn($statusCode);
-      return new RequestException(
+      return self::responseException(
         'HTTP ' . $statusCode,
         $this->createMock(RequestInterface::class),
         $responseMock,
@@ -166,7 +167,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetMapRegionInfoReturnsEmptyOnGuzzleException(): void {
       $this->stubKeyValues();
       $this->clientMock->method('request')
-        ->willThrowException(new TransferException('transfer error'));
+        ->willThrowException(self::transferException('transfer error'));
 
       $this->assertSame([], $this->buildService()->getMapRegionInfo('TEST', 10));
     }

@@ -295,7 +295,7 @@ class NlpTurfMap {
       $decoded = json_decode((string) $response->getBody(), TRUE);
     } catch (RequestException $e) {
       // The exception message contains the URL, and with it the token.
-      $errorResponse = $e->getResponse();
+      $errorResponse = GuzzleCompat::response($e);
       $decoded = $errorResponse ? json_decode((string) $errorResponse->getBody(), TRUE) : NULL;
       if (!is_array($decoded)) {
         return 'Mapbox refused the request (status ' . ($errorResponse?->getStatusCode() ?? 'no response') . ').';
@@ -328,7 +328,7 @@ class NlpTurfMap {
       ]);
     } catch (RequestException $e) {
       // The exception message contains the URL, and with it the key.
-      $errorResponse = $e->getResponse();
+      $errorResponse = GuzzleCompat::response($e);
       $decoded = $errorResponse ? json_decode((string) $errorResponse->getBody(), TRUE) : NULL;
       $message = is_array($decoded) ? (string) ($decoded['error'] ?? '') : '';
       return 'Geocodio refused the key (status ' . ($errorResponse?->getStatusCode() ?? 'no response') . ')'
@@ -377,7 +377,7 @@ class NlpTurfMap {
     } catch (RequestException $e) {
       // The exception message contains the URL, and with it the API key, so
       // report only the status code.
-      $status = $e->getResponse()?->getStatusCode() ?? 'no response';
+      $status = GuzzleCompat::response($e)?->getStatusCode() ?? 'no response';
       return ['error' => "The VAN request failed (status $status)."];
     } catch (GuzzleException) {
       return ['error' => 'The VAN request failed (no response).'];
@@ -782,7 +782,7 @@ class NlpTurfMap {
     } catch (RequestException $e) {
       // The exception message contains the URL, and with it the key, so
       // report only the status code and Geocodio's own error message.
-      $errorResponse = $e->getResponse();
+      $errorResponse = GuzzleCompat::response($e);
       $status = $errorResponse?->getStatusCode() ?? 'no response';
       $decoded = $errorResponse ? json_decode((string) $errorResponse->getBody(), TRUE) : NULL;
       $message = is_array($decoded) ? (string) ($decoded['error'] ?? '') : '';
@@ -1154,7 +1154,7 @@ class NlpTurfMap {
       // The exception message contains the URL, and with it the token, so
       // report only the status code and Mapbox's own message (e.g.
       // {"message":"Not Authorized - Invalid Token"}), which doesn't echo it.
-      $errorResponse = $e->getResponse();
+      $errorResponse = GuzzleCompat::response($e);
       $status = $errorResponse?->getStatusCode() ?? 'no response';
       $message = '';
       if ($errorResponse) {

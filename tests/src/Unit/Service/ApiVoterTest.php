@@ -5,6 +5,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiKeyManagement;
   use Drupal\nlpservices\ApiVoter;
   use Drupal\nlpservices\NlpConfiguration;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use GuzzleHttp\ClientInterface;
   use GuzzleHttp\Exception\ConnectException;
@@ -17,6 +18,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Psr\Http\Message\StreamInterface;
 
   class ApiVoterTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -61,9 +63,8 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       return $response;
     }
 
-    private function makeGuzzleException(int $code): RequestException {
-      $request = $this->createMock(RequestInterface::class);
-      return new RequestException('error', $request, NULL, NULL, ['response_code' => $code]);
+    private function makeGuzzleException(): RequestException {
+      return new RequestException('error', $this->createMock(RequestInterface::class));
     }
 
     private function baseApiResult(int $vanid = 100123): array {
@@ -268,7 +269,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetApiVoterGuzzleExceptionReturnsEmpty(): void {
       $this->stubKeyValues();
       $this->clientMock->method('request')
-        ->willThrowException($this->makeGuzzleException(500));
+        ->willThrowException($this->makeGuzzleException());
 
       $this->assertSame([], $this->buildApiVoter()->getApiVoter(100123));
     }
@@ -341,7 +342,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function rejectWithStatus(RequestInterface $request, int $status): RejectedPromise {
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getStatusCode')->willReturn($status);
-      return new RejectedPromise(new RequestException('error', $request, $response));
+      return new RejectedPromise(self::responseException('error', $request, $response));
     }
 
     private function vanidOf(RequestInterface $request): int {
@@ -467,7 +468,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stubKeyValues();
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getStatusCode')->willReturn(404);
-      $guzzleException = new RequestException('Not Found', $this->createMock(RequestInterface::class), $response);
+      $guzzleException = self::responseException('Not Found', $this->createMock(RequestInterface::class), $response);
       $this->clientMock->method('request')->willThrowException($guzzleException);
 
       $result = $this->buildApiVoter()->getVotersByAddress([
@@ -482,7 +483,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stubKeyValues();
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getStatusCode')->willReturn(401);
-      $guzzleException = new RequestException('Unauthorized', $this->createMock(RequestInterface::class), $response);
+      $guzzleException = self::responseException('Unauthorized', $this->createMock(RequestInterface::class), $response);
       $this->clientMock->method('request')->willThrowException($guzzleException);
 
       $result = $this->buildApiVoter()->getVotersByAddress([
@@ -513,7 +514,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $response->method('getStatusCode')->willReturn(401);
       $request = new GuzzleRequest('GET', 'https://api.example.com/v4/people');
       $this->clientMock->expects($this->once())->method('request')
-        ->willThrowException(new RequestException('Unauthorized', $request, $response));
+        ->willThrowException(self::responseException('Unauthorized', $request, $response));
 
       $result = $this->buildApiVoter()->getVotersByAddress([
         'addressLine1' => '1234 Main St',

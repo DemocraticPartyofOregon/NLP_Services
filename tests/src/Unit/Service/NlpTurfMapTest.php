@@ -16,15 +16,16 @@ use Drupal\nlpservices\NlpTurfMap;
 use Drupal\nlpservices\NlpTurfs;
 use Drupal\nlpservices\NlpVoters;
 use Drupal\nlpservices\PdfGenerator;
+use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
 use Drupal\Tests\UnitTestCase;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('nlpservices')]
 class NlpTurfMapTest extends UnitTestCase {
+  use GuzzleExceptionsTrait;
 
   private ClientInterface $httpMock;
   private NlpVoters $votersMock;
@@ -236,7 +237,7 @@ class NlpTurfMapTest extends UnitTestCase {
 
   public function testVerifyMapboxTokenReportsAnInvalidTokenWithoutShowingIt(): void {
     $this->keysMock->method('getKey')->willReturn('pk.secret-token');
-    $this->httpMock->method('request')->willThrowException(new RequestException(
+    $this->httpMock->method('request')->willThrowException(self::responseException(
       'Client error: GET https://api.mapbox.com/tokens/v2?access_token=pk.secret-token',
       new Request('GET', 'https://api.mapbox.com/tokens/v2'),
       new Response(401, [], '{"code":"TokenInvalid"}'),
@@ -249,7 +250,7 @@ class NlpTurfMapTest extends UnitTestCase {
 
   public function testVerifyGeocodioKeyReportsGeocodiosMessageWithoutShowingTheKey(): void {
     $this->keysMock->method('getKey')->willReturn('secretkey0123456789secretkey');
-    $this->httpMock->method('request')->willThrowException(new RequestException(
+    $this->httpMock->method('request')->willThrowException(self::responseException(
       'Client error: GET https://api.geocod.io/v1.7/geocode?api_key=secretkey0123456789secretkey',
       new Request('GET', 'https://api.geocod.io/v1.7/geocode'),
       new Response(403, [], '{"error":"Invalid API key"}'),
@@ -325,7 +326,7 @@ class NlpTurfMapTest extends UnitTestCase {
         $host = parse_url($url, PHP_URL_HOST);
         $calls[] = $host;
         return match ($host) {
-          'api.geocod.io' => throw new RequestException('limit', new Request('POST', $url),
+          'api.geocod.io' => throw self::responseException('limit', new Request('POST', $url),
             new Response(403, [], '{"error":"You have reached your daily limit"}')),
           'geocoding.geo.census.gov' => new Response(200, [], $censusRows),
           default => new Response(200, [], 'png'),
@@ -359,7 +360,7 @@ class NlpTurfMapTest extends UnitTestCase {
         if (str_contains($url, 'census.gov')) {
           return new Response(200, [], $censusRows);
         }
-        throw new RequestException('denied', new Request('GET', $url), new Response(401, [], '{"message":"Not Authorized - Invalid Token"}'));
+        throw self::responseException('denied', new Request('GET', $url), new Response(401, [], '{"message":"Not Authorized - Invalid Token"}'));
       }
     );
 

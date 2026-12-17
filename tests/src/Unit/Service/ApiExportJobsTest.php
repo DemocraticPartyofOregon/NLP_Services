@@ -14,6 +14,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiExportJobs;
   use Drupal\nlpservices\ApiKeyManagement;
   use Drupal\nlpservices\NlpConfiguration;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use Exception;
   use GuzzleHttp\ClientInterface;
@@ -24,6 +25,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Psr\Log\LoggerInterface;
 
   class ApiExportJobsTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private Connection $connectionMock;
@@ -302,7 +304,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getBody')->willReturn($stream);
       $this->clientMock->method('request')->willThrowException(
-        new RequestException('400 Bad Request (truncated...)', $this->createMock(RequestInterface::class), $response)
+        self::responseException('400 Bad Request (truncated...)', $this->createMock(RequestInterface::class), $response)
       );
 
       $result = $this->buildPartialService()->getExportJobs('TEST', 0, 99);

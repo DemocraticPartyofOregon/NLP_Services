@@ -18,6 +18,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\NlpConfiguration;
   use Drupal\nlpservices\NlpVoters;
   use Drupal\nlpservices\VanRateLimiter;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use GuzzleHttp\ClientInterface;
   use GuzzleHttp\Exception\ConnectException;
@@ -31,6 +32,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Psr\Log\LoggerInterface;
 
   class ApiActivistCodesTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -118,19 +120,24 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     private function makeHttpException(int $status, string $body): RequestException {
-      return new RequestException(
+      return self::responseException(
         'error',
         $this->createMock(RequestInterface::class),
         $this->makeErrorResponse($status, $body),
       );
     }
 
+    /**
+     * What Guzzle throws for cURL error 28. Guzzle 7 also passes cURL's text
+     * in the handler context; Guzzle 8 ignores that argument.
+     */
     private function makeTimeoutException(): ConnectException {
+      $error = 'Operation timed out after 20001 milliseconds with 0 bytes received';
       return new ConnectException(
-        'timed out',
+        "cURL error 28: $error (see https://curl.se/libcurl/c/libcurl-errors.html) for https://api.example.com/v4/people/99999/canvassResponses",
         $this->createMock(RequestInterface::class),
         NULL,
-        ['error' => 'cURL error 28: Operation timed out'],
+        ['errno' => 28, 'error' => $error],
       );
     }
 
@@ -397,7 +404,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $loggerMock->expects($this->once())->method('log')
         ->with('error', $this->anything(), $this->callback(fn(array $context) =>
           $context['@status'] === 'none'
-          && $context['@detail'] === 'cURL error 28: Operation timed out'
+          && $context['@detail'] === 'Operation timed out after 20001 milliseconds with 0 bytes received'
           && str_starts_with($context['@outcome'], 'VAN may still have applied it')));
       $this->clientMock->method('request')->willThrowException($this->makeTimeoutException());
 

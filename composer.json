@@ -21,7 +21,7 @@
         "drupal/real_aes": "^2.6",
         "drupal/smtp": "^1.4",
         "drupal/token": "^1.17",
-        "guzzlehttp/guzzle": "^7.0",
+        "guzzlehttp/guzzle": "^7.0 || ^8.0",
         "mpdf/mpdf": "^8.3",
         "smalot/pdfparser": "^2.0"
     },

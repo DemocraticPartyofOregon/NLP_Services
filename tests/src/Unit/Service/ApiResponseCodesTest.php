@@ -9,10 +9,10 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\ApiResponseCodes;
   use Drupal\nlpservices\NlpConfiguration;
   use Drupal\nlpservices\VanRateLimiter;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use GuzzleHttp\ClientInterface;
   use GuzzleHttp\Exception\RequestException;
-  use GuzzleHttp\Exception\TransferException;
   use GuzzleHttp\Promise\FulfilledPromise;
   use GuzzleHttp\Promise\RejectedPromise;
   use Psr\Http\Message\RequestInterface;
@@ -21,6 +21,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Psr\Log\LoggerInterface;
 
   class ApiResponseCodesTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpConfiguration $configurationMock;
@@ -93,7 +94,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $response = $this->createMock(ResponseInterface::class);
       $response->method('getStatusCode')->willReturn($status);
       $response->method('getBody')->willReturn($stream);
-      return new RequestException('error', $this->createMock(RequestInterface::class), $response);
+      return self::responseException('error', $this->createMock(RequestInterface::class), $response);
     }
 
     // -------------------------------------------------------------------------
@@ -125,7 +126,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetApiContactTypesReturnsEmptyAndAddsStatusOnGuzzleException(): void {
       $this->stubKeyValues();
       $this->clientMock->method('sendAsync')
-        ->willReturn(new RejectedPromise(new TransferException('connect error')));
+        ->willReturn(new RejectedPromise(self::transferException('connect error')));
       $this->messengerMock->expects($this->once())->method('addStatus');
 
       $this->assertSame([], $this->buildService()->getApiContactTypes());

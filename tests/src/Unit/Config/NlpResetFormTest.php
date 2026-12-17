@@ -93,7 +93,7 @@ class NlpResetFormTest extends UnitTestCase {
    */
   private function stubSuccessfulTruncate(): void {
     $truncateMock = $this->createMock(Truncate::class);
-    $truncateMock->method('execute')->willReturn(0);
+    $truncateMock->method('execute');
     $this->connectionMock->method('truncate')->willReturn($truncateMock);
   }
 
@@ -145,7 +145,7 @@ class NlpResetFormTest extends UnitTestCase {
   public function testSubmitFormTruncatesAllExpectedTablesAndReportsSuccess(): void {
     $truncatedTables = [];
     $truncateMock = $this->createMock(Truncate::class);
-    $truncateMock->method('execute')->willReturn(0);
+    $truncateMock->method('execute');
     $this->connectionMock->expects($this->exactly(12))
       ->method('truncate')
       ->willReturnCallback(function ($table) use (&$truncatedTables, $truncateMock) {

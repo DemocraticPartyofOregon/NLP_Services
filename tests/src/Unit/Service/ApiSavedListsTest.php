@@ -7,14 +7,15 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
   use Drupal\nlpservices\NlpConfiguration;
   use Drupal\nlpservices\NlpNls;
   use Drupal\nlpservices\NlpTurfs;
+  use Drupal\Tests\nlpservices\Traits\GuzzleExceptionsTrait;
   use Drupal\Tests\UnitTestCase;
   use Exception;
   use GuzzleHttp\ClientInterface;
-  use GuzzleHttp\Exception\TransferException;
   use Psr\Http\Message\ResponseInterface;
   use Psr\Http\Message\StreamInterface;
 
   class ApiSavedListsTest extends UnitTestCase {
+    use GuzzleExceptionsTrait;
 
     private ClientInterface $clientMock;
     private NlpTurfs $turfsMock;
@@ -94,7 +95,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetTurfListsReturnsEmptyOnGuzzleException(): void {
       $this->stubKeyValues();
-      $this->clientMock->method('request')->willThrowException(new TransferException('connect error'));
+      $this->clientMock->method('request')->willThrowException(self::transferException('connect error'));
 
       $this->assertSame([], $this->buildService()->getTurfLists('TEST', 10));
     }
@@ -172,7 +173,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetSavedListsReturnsEmptyOnGuzzleExceptionForSpecificList(): void {
       $this->stubKeyValues();
-      $this->clientMock->method('request')->willThrowException(new TransferException('error'));
+      $this->clientMock->method('request')->willThrowException(self::transferException('error'));
 
       $this->assertSame([], $this->buildService()->getSavedLists('TEST', 0, 0, 99));
     }
@@ -208,7 +209,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetSavedListsReturnsEmptyOnGuzzleExceptionForFolderList(): void {
       $this->stubKeyValues();
-      $this->clientMock->method('request')->willThrowException(new TransferException('error'));
+      $this->clientMock->method('request')->willThrowException(self::transferException('error'));
 
       $this->assertSame([], $this->buildService()->getSavedLists('TEST', 0, 10));
     }
