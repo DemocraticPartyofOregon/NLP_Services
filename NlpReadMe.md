@@ -84,6 +84,8 @@ Then clear all caches (Configuration > Performance > Clear all caches, or `drush
 
 ## Require the support modules
 
+*Only when NLP Services is not installed with composer.  If it is (see "Install NLP Services with composer" below), skip this step: composer installs all of these along with NLP Services.*
+
 This version of NLP Services requires six additional modules: "Automated Logout" (autologout), "Encrypt" (encrypt), "Key" (key), "Real AES" (real_aes), "SMTP Authentication Support" (smtp) and "Token" (token).  It also uses the mPDF and PDF Parser libraries and the Bartik theme.  These should all be installed using composer.
 
     composer require 'drupal/autologout:^2.0'
