@@ -53,6 +53,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->sessionDataMock      = $this->createMock(NlpSessionData::class);
     // A site organized by county (Oregon) has no county filter.
     $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
+    $this->sessionDataMock->method('limitHdOptions')->willReturnArgument(0);
     $this->searchBarMock        = $this->createMock(NlpSearchBar::class);
     $this->messengerMock        = $this->createMock(MessengerInterface::class);
 
@@ -439,26 +440,24 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->buildFormInstance()->validateForm($form, $formState);
   }
 
-  // A county scope (North Dakota) is the part of a county within one HD.
+  // A county scope (North Dakota) is the part of a county within the
+  // committee, which is a legislative district.
 
   private function countyScopeMocks(bool $duplicate = FALSE): void {
     $this->listDisplayMock->method('validateCoordinatorSelection')->willReturn([['mcid' => 42]]);
     $this->coordinatorsMock->method('getAllCoordinators')->willReturn(['TestCounty' => []]);
     $this->coordinatorsMock->method('duplicateScope')->willReturn($duplicate);
-    $this->nlsMock->method('getHdList')->willReturn([7, 8]);
-    $this->nlsMock->method('getCountyList')->willReturnMap([
-      ['TestCounty', 0, ['Burleigh', 'Cass']],
-      ['TestCounty', 7, ['Cass']],
-    ]);
+    $this->nlsMock->method('getCountyList')->willReturn(['Burleigh', 'Cass']);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
   }
 
-  public function testValidateFormAddCoordinatorCountyWithinHdSetsHdAndCounty(): void {
+  public function testValidateFormAddCoordinatorCountySetsTheCountyWithoutAnHd(): void {
     $this->countyScopeMocks();
     $this->coordinatorsMock->expects($this->once())->method('duplicateScope')
-      ->with('county', '7', [], 'Cass');
+      ->with('county', 'Cass', []);
 
     $captured = [];
-    $formState = $this->addCoordinatorFormState('county', [['hd-assigned', NULL, 1], ['county-assigned', NULL, 2]]);
+    $formState = $this->addCoordinatorFormState('county', [['county-assigned', NULL, 2]]);
     $formState->expects($this->never())->method('setErrorByName');
     $formState->method('set')->willReturnCallback(
       function ($key, $value) use (&$captured): void { $captured[$key] = $value; }
@@ -468,31 +467,16 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->buildFormInstance()->validateForm($form, $formState);
 
     $this->assertSame('county', $captured['assignmentRole']['scope']);
-    $this->assertSame(7, $captured['assignmentRole']['hd']);
+    $this->assertNull($captured['assignmentRole']['hd']);
     $this->assertSame('Cass', $captured['assignmentRole']['county']);
     $this->assertNull($captured['assignmentRole']['precinctList']);
-  }
-
-  public function testValidateFormAddCoordinatorCountyNotInTheHdSetsError(): void {
-    $this->countyScopeMocks();
-
-    $errors = [];
-    $formState = $this->addCoordinatorFormState('county', [['hd-assigned', NULL, 1], ['county-assigned', NULL, 1]]);
-    $formState->method('set');
-    $formState->method('setErrorByName')->willReturnCallback(
-      function ($name) use (&$errors): void { $errors[] = $name; }
-    );
-
-    $form = [];
-    $this->buildFormInstance()->validateForm($form, $formState);
-    $this->assertSame(['county-assigned'], $errors);
   }
 
   public function testValidateFormAddCoordinatorCountyMissingSetsError(): void {
     $this->countyScopeMocks();
 
     $errors = [];
-    $formState = $this->addCoordinatorFormState('county', [['hd-assigned', NULL, 1], ['county-assigned', NULL, 0]]);
+    $formState = $this->addCoordinatorFormState('county', [['county-assigned', NULL, 0]]);
     $formState->method('set');
     $formState->method('setErrorByName')->willReturnCallback(
       function ($name) use (&$errors): void { $errors[] = $name; }
@@ -507,7 +491,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->countyScopeMocks(TRUE);
 
     $errors = [];
-    $formState = $this->addCoordinatorFormState('county', [['hd-assigned', NULL, 1], ['county-assigned', NULL, 2]]);
+    $formState = $this->addCoordinatorFormState('county', [['county-assigned', NULL, 2]]);
     $formState->method('set');
     $formState->method('setErrorByName')->willReturnCallback(
       function ($name) use (&$errors): void { $errors[] = $name; }
@@ -518,12 +502,60 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->assertSame(['scope'], $errors);
   }
 
-  public function testBuildScopeForACountyAsksForTheHdAndTheCounty(): void {
-    $element = $this->buildFormInstance()->buildScope('county', ['county' => 'County within an HD'],
-      [7 => 7, 8 => 8], ['Burleigh', 'Cass']);
-    $this->assertSame([0 => 'Select an HD', 1 => 7, 2 => 8], $element['scope']['hd-assigned']['#options']);
+  public function testValidateFormAddCoordinatorPrecinctsInALegislativeDistrictNeedNoHd(): void {
+    $this->countyScopeMocks();
+
+    $captured = [];
+    $formState = $this->addCoordinatorFormState('precinct', [['pct-list', NULL, '101,102']]);
+    $formState->expects($this->never())->method('setErrorByName');
+    $formState->method('set')->willReturnCallback(
+      function ($key, $value) use (&$captured): void { $captured[$key] = $value; }
+    );
+
+    $form = [];
+    $this->buildFormInstance()->validateForm($form, $formState);
+
+    $this->assertNull($captured['assignmentRole']['hd']);
+    $this->assertSame('101,102', $captured['assignmentRole']['precinctList']);
+  }
+
+  public function testBuildScopeForACountyAsksForTheCountyOnly(): void {
+    $element = $this->buildFormInstance()->buildScope('county', ['county' => 'County'],
+      [], ['Burleigh', 'Cass']);
+    $this->assertArrayNotHasKey('hd-assigned', $element['scope']);
     $this->assertSame(['Select a county', 'Burleigh', 'Cass'], $element['scope']['county-assigned']['#options']);
     $this->assertArrayNotHasKey('pct-list', $element['scope']);
+  }
+
+  public function testCoordinatorScopesInALegislativeDistrictAreCountyNotHd(): void {
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
+    $this->sessionDataMock->method('getCommittee')->willReturn('District 12');
+    $this->nlsMock->method('getHdList')->willReturn([12]);
+    $this->nlsMock->method('getCountyList')->willReturn(['Burleigh']);
+
+    $element = $this->buildFormInstance()->buildCoordinatorSelect('county', [], []);
+    $scope = $element['assignment']['scope_selection']['scope'];
+    $this->assertSame(['choose', 'none', 'committee', 'county', 'precinct'], array_keys($scope['scope-select']['#options']));
+    $this->assertSame('County', $scope['scope-select']['#options']['county']);
+    $this->assertArrayNotHasKey('hd-assigned', $scope);
+    $this->assertSame(['Select a county', 'Burleigh'], $scope['county-assigned']['#options']);
+  }
+
+  public function testCoordinatorScopesByCountyHaveNoCountyScope(): void {
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(FALSE);
+    $this->sessionDataMock->method('getCommittee')->willReturn('Lane');
+    $this->nlsMock->method('getHdList')->willReturn([7, 8]);
+
+    $element = $this->buildFormInstance()->buildCoordinatorSelect('hd', [], []);
+    $scope = $element['assignment']['scope_selection']['scope'];
+    $this->assertSame(['choose', 'none', 'committee', 'hd', 'precinct'], array_keys($scope['scope-select']['#options']));
+    $this->assertArrayHasKey('hd-assigned', $scope);
+  }
+
+  public function testBuildScopeForPrecinctsWithoutHdsAsksForNoHd(): void {
+    $element = $this->buildFormInstance()->buildScope('precinct', [], []);
+    $this->assertArrayNotHasKey('hd-assigned', $element['scope']);
+    $this->assertArrayHasKey('pct-list', $element['scope']);
   }
 
   public function testBuildScopeForAnHdHasNoCounty(): void {
@@ -799,7 +831,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->set('addCoordinators', [['mcid' => 42]]);
     $formState->set('altEmail', '');
     $formState->set('assignmentRole', [
-      'committee' => 'Region 3', 'scope' => 'county', 'hd' => 7, 'county' => 'Cass', 'precinctList' => NULL,
+      'committee' => 'District 12', 'scope' => 'county', 'hd' => NULL, 'county' => 'Cass', 'precinctList' => NULL,
     ]);
     $formState->setTriggeringElement(['#name' => 'add_coordinator_assignment']);
 
@@ -807,7 +839,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->buildFormInstance()->submitForm($form, $formState);
 
     $this->assertSame('county', $capturedReq['scope']);
-    $this->assertSame(7, $capturedReq['hd']);
+    $this->assertNull($capturedReq['hd']);
     $this->assertSame('Cass', $capturedReq['county']);
   }
 

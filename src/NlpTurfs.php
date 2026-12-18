@@ -607,8 +607,9 @@ class NlpTurfs
    * getTurfCountyNames
    *
    * Returns the distinct counties of the turfs in a committee, optionally in
-   * one HD, in alphabetical order.  Used on sites organized by HD (North
-   * Dakota), where an HD can contain parts of several counties.
+   * one HD, in alphabetical order.  Used on sites organized by legislative
+   * district (North Dakota), where a committee can contain parts of several
+   * counties.
    *
    * @param string $committee
    * @param int $hd - The house district, or 0 for all HDs.
@@ -647,7 +648,7 @@ class NlpTurfs
    *
    * @param string $committee
    * @param int $hd - The house district.
-   * @param string $county - The county within the HD, '' for all counties.
+   * @param string $county - The county, '' for all counties.
    * @return array - An associative array of unique precinct names.
    */
   public function getTurfPrecinctNames(string $committee, int $hd = 0, string $county = ''): array

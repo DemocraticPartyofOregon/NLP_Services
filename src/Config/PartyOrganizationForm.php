@@ -9,9 +9,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Selects how the state party is organized: by county, as in Oregon, or by
- * house district, as in North Dakota.  It sets the order of the geographic
- * levels in the forms: committee, HD, precinct for a county organization;
- * committee, HD, county, precinct for an HD organization.
+ * legislative district, as in North Dakota.  It sets the geographic levels
+ * in the forms: committee, HD, precinct for a county organization;
+ * committee, county, precinct for a legislative district organization.
  *
  * @noinspection PhpUnused
  */
@@ -53,12 +53,12 @@ class PartyOrganizationForm extends FormBase
       '#title' => $this->t('How is the state party organized?'),
       '#options' => [
         NlpConfiguration::ORGANIZED_BY_COUNTY => $this->t('By county (as in Oregon): each VoteBuilder committee is a county.'),
-        NlpConfiguration::ORGANIZED_BY_HD => $this->t('By house district (as in North Dakota): each VoteBuilder committee is a group of HDs, and an HD can contain parts of several counties.'),
+        NlpConfiguration::ORGANIZED_BY_LD => $this->t('By legislative district (as in North Dakota): each VoteBuilder committee is a legislative district, which can contain parts of several counties.'),
       ],
       '#default_value' => $this->nlpConfigurationObj->getPartyOrganization(),
-      '#description' => $this->t('When the party is organized by house district, the lists of NLs, turfs
-        and users can be narrowed to a county within the HD, and a coordinator can be assigned to the part
-        of a county within an HD.'),
+      '#description' => $this->t('When the party is organized by legislative district, the lists of NLs, turfs
+        and users are narrowed by county and precinct instead of by HD, and a coordinator can be assigned to
+        the part of a county within the legislative district.'),
       '#required' => TRUE,
     ];
 
@@ -81,7 +81,7 @@ class PartyOrganizationForm extends FormBase
   public function submitForm(array &$form, FormStateInterface $form_state): void
   {
     $organization = $form_state->getValue('party_organization');
-    if ($organization !== NlpConfiguration::ORGANIZED_BY_HD) {
+    if ($organization !== NlpConfiguration::ORGANIZED_BY_LD) {
       $organization = NlpConfiguration::ORGANIZED_BY_COUNTY;
     }
     $this->nlpConfigurationObj->setPartyOrganization($organization);

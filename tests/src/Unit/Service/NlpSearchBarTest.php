@@ -179,6 +179,14 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertNotContains('nlpservices/county-filter', $form['#attached']['library']);
     }
 
+    public function testSearchBarOmitsAnHdSelectWhoseOnlyOptionIsAll(): void {
+      $form = $this->bar()->searchBar(['All'], 0, ['All', 'Pct1'], 0, ['All', 'Cass'], 0);
+      $this->assertArrayNotHasKey('hd-select', $form['bar-box']);
+      $this->assertNotContains('nlpservices/hd-filter', $form['#attached']['library']);
+      $this->assertArrayHasKey('county-select', $form['bar-box']);
+      $this->assertStringContainsString('class="search-bar"', $form['bar-box']['start']['#markup']);
+    }
+
   }
 
 }

@@ -304,23 +304,38 @@ class NlpSessionData
   }
 
   /**
-   * isOrganizedByHd
+   * isOrganizedByLd
    *
-   * @return bool - TRUE when the state party is organized by HD (North
-   *   Dakota), so lists can be narrowed to a county within the HD.
+   * @return bool - TRUE when each committee is a legislative district (North
+   *   Dakota), so lists are narrowed by county and precinct instead of by HD.
    */
-  public function isOrganizedByHd(): bool
+  public function isOrganizedByLd(): bool
   {
-    return $this->nlpConfigurationObj->isOrganizedByHd();
+    return $this->nlpConfigurationObj->isOrganizedByLd();
+  }
+
+  /**
+   * limitHdOptions
+   *
+   * Returns the HD select options for a list.  A committee that is a
+   * legislative district (North Dakota) is narrowed by county instead of by
+   * HD, so its only HD option is 'All', which NlpSearchBar doesn't show.
+   *
+   * @param array $hdOptions - The HD options for a site organized by county.
+   * @return array
+   */
+  public function limitHdOptions(array $hdOptions): array
+  {
+    return $this->isOrganizedByLd() ? ['All'] : $hdOptions;
   }
 
   /**
    * setNewCounties
    *
-   * Saves the county select options for the selected HD and returns them
-   * with the index of the selected county.  Only a state party organized by
-   * HD (North Dakota) narrows lists by county; otherwise there are no
-   * options, and getSavedCounty() returns '' (all counties).
+   * Saves the county select options and returns them with the index of the
+   * selected county.  Only a state party organized by legislative district
+   * (North Dakota) narrows lists by county; otherwise there are no options,
+   * and getSavedCounty() returns '' (all counties).
    *
    * The selected county is kept when it is still one of the options; a
    * county_index query parameter (set by the county select) overrides it.
@@ -329,13 +344,13 @@ class NlpSessionData
    *     'countyList' => ['All', county names...],
    *     'selectedCountyIndex' => index into countyList, 0 for all counties.
    *
-   * @param array $counties - The county names in the selected HD.
+   * @param array $counties - The county names in the committee.
    * @return array - [$countyOptions, $currentCountyIndex]
    */
   public function setNewCounties(array $counties): array
   {
     $counties = array_values(array_filter($counties, fn($county) => (string)$county !== ''));
-    if (!$this->isOrganizedByHd() || empty($counties)) {
+    if (!$this->isOrganizedByLd() || empty($counties)) {
       $this->set('selectedCounties', []);
       return [[], 0];
     }
@@ -348,7 +363,7 @@ class NlpSessionData
       'selectedCountyIndex' => ($countyIndex === FALSE) ? 0 : $countyIndex,
     ]);
     $countyIndex = $this->getSavedCountyIndex();
-    // A stale index (e.g., an index from another HD's list) falls back to 'All'.
+    // A stale index (e.g., an index from another committee's list) falls back to 'All'.
     if (!isset($countyOptions[$countyIndex])) {
       $this->saveCountyIndex(0);
       $countyIndex = 0;

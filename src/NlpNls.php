@@ -365,7 +365,7 @@ class NlpNls {
    * @param string $committee
    * @param mixed $hd
    * @param string $precinct
-   * @param string $county - The county within the HD, '' for all counties.
+   * @param string $county - The county, '' for all counties.
    * @return array
    */
   public function getNls(string $committee, mixed $hd, string $precinct='', string $county=''): array
@@ -441,8 +441,9 @@ class NlpNls {
    * getCountyList
    *
    * Get the distinct counties of the NLs in a committee, optionally in one
-   * HD, in alphabetical order.  Used on sites organized by HD (North
-   * Dakota), where an HD can contain parts of several counties.
+   * HD, in alphabetical order.  Used on sites organized by legislative
+   * district (North Dakota), where a committee can contain parts of several
+   * counties.
    *
    * @param string $committee
    * @param int $hd - The house district, or 0 for all HDs.
@@ -539,7 +540,7 @@ class NlpNls {
    *
    * @param string $committee
    * @param int $hd
-   * @param string $county - The county within the HD, '' for all counties.
+   * @param string $county - The county, '' for all counties.
    * @return array
    */
   public function getPctList(string $committee, int $hd=0, string $county=''): array
@@ -606,7 +607,7 @@ class NlpNls {
    *
    * @param string $committee
    * @param int|string $hd
-   * @param string $county - The county within the HD, '' for all counties.
+   * @param string $county - The county, '' for all counties.
    * @return array
    */
   public function getCommitteeNls(string $committee, int|string $hd='All', string $county=''): array

@@ -428,6 +428,36 @@ function nlpservices_update_10012(): string
 }
 
 /**
+ * Renames the party organization 'hd' to 'ld' (legislative district).
+ *
+ * North Dakota's committees are legislative districts, not groups of HDs,
+ * so its lists are narrowed by county alone, and a county coordinator covers
+ * the part of the county within the committee rather than within an HD.
+ * Clears the HD of county coordinators, which is no longer used.
+ */
+function nlpservices_update_10013(): string
+{
+  $messages = [];
+  $config = Drupal::configFactory()->getEditable('nlpservices.configuration');
+  if ($config->get('nlpservices-party-organization') === 'hd') {
+    $config->set('nlpservices-party-organization', 'ld')->save();
+    $messages[] = 'The party organization is now by legislative district.';
+  }
+  $database = Drupal::database();
+  if ($database->schema()->tableExists('nlp_coordinator')) {
+    $cleared = $database->update('nlp_coordinator')
+      ->fields(['hd' => NULL])
+      ->condition('scope', 'county')
+      ->isNotNull('hd')
+      ->execute();
+    if ($cleared) {
+      $messages[] = "Cleared the HD of $cleared county coordinators.";
+    }
+  }
+  return empty($messages) ? 'Nothing to change.' : implode(' ', $messages);
+}
+
+/**
  * Creates field_committee from config/install if it's missing, and puts it
  * on the user forms and displays that show field_county.
  *
@@ -611,9 +641,9 @@ function nlpservices_schema(): array
       'lastName' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, 'not null' => TRUE, ],
       'phone' => [ 'type' => 'varchar', 'length' => 20,  ],
-      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd, county (within the hd) or precinct.',],
+      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd, county (within the committee) or precinct.',],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'description' => 'House district assigned to this coordinator.',],
-      'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County within the HD, for a county scope.', ],
+      'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County within the committee, for a county scope.', ],
       'precinctList' => [ 'type' => 'varchar', 'length' => 256, 'description' => 'List of precinct names assigned to this coordinator.', ],
     ],
     'primary key' => [ 'cIndex', ],

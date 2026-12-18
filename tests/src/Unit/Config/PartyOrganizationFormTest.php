@@ -56,20 +56,20 @@ class PartyOrganizationFormTest extends UnitTestCase {
   }
 
   public function testBuildFormShowsTheSavedOrganization(): void {
-    $this->nlpConfigurationMock->method('getPartyOrganization')->willReturn(NlpConfiguration::ORGANIZED_BY_HD);
+    $this->nlpConfigurationMock->method('getPartyOrganization')->willReturn(NlpConfiguration::ORGANIZED_BY_LD);
     $form = $this->buildForm()->buildForm([], new FormState());
 
     $this->assertSame('radios', $form['party_organization']['#type']);
-    $this->assertSame('hd', $form['party_organization']['#default_value']);
-    $this->assertSame(['county', 'hd'], array_keys($form['party_organization']['#options']));
+    $this->assertSame('ld', $form['party_organization']['#default_value']);
+    $this->assertSame(['county', 'ld'], array_keys($form['party_organization']['#options']));
   }
 
   public function testSubmitFormSavesAnHdOrganization(): void {
-    $this->nlpConfigurationMock->expects($this->once())->method('setPartyOrganization')->with('hd');
+    $this->nlpConfigurationMock->expects($this->once())->method('setPartyOrganization')->with('ld');
     $this->messengerMock->expects($this->once())->method('addStatus');
 
     $formState = new FormState();
-    $formState->setValue('party_organization', 'hd');
+    $formState->setValue('party_organization', 'ld');
     $form = [];
     $this->buildForm()->submitForm($form, $formState);
   }

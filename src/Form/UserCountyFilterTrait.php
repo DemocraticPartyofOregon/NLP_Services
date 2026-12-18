@@ -6,8 +6,8 @@ use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\NlpSessionData;
 
 /**
- * Narrows a list of Drupal users to a county within the selected HD, for the
- * user account forms on a site organized by HD (North Dakota).  Accounts
+ * Narrows a list of Drupal users to a county, for the user account forms on
+ * a site organized by legislative district (North Dakota).  Accounts
  * don't hold a county, so each user's is taken from their NL record.
  */
 trait UserCountyFilterTrait
@@ -16,10 +16,9 @@ trait UserCountyFilterTrait
   /**
    * filterUsersByCounty
    *
-   * Builds the county select options from the counties of the users (who
-   * should already be narrowed to the selected HD), saves them in the
-   * session, and keeps only the users in the selected county.  On a site
-   * organized by county there are no options and the users are unchanged.
+   * Builds the county select options from the counties of the users, saves
+   * them in the session, and keeps only the users in the selected county.
+   * On a site organized by county there are no options and the users are unchanged.
    *
    * @param NlpNls $nlsObj
    * @param NlpSessionData $sessionDataObj
@@ -30,7 +29,7 @@ trait UserCountyFilterTrait
   protected function filterUsersByCounty(NlpNls $nlsObj, NlpSessionData $sessionDataObj,
                                          string $committee, array $users): array
   {
-    if (!$sessionDataObj->isOrganizedByHd()) {
+    if (!$sessionDataObj->isOrganizedByLd()) {
       [$countyOptions, $currentCountyIndex] = $sessionDataObj->setNewCounties([]);
       return [$users, $countyOptions, $currentCountyIndex];
     }

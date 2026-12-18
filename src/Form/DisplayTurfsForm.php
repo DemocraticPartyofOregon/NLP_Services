@@ -87,6 +87,8 @@ class DisplayTurfsForm extends FormBase
       if($turfCount<$this->turfsObj::TURF_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
 

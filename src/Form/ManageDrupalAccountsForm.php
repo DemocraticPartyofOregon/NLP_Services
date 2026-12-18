@@ -87,6 +87,8 @@ class ManageDrupalAccountsForm extends FormBase
       if($userCount<$this->drupalUserObj::USER_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $form_state->set('hdOptions',$hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
@@ -120,8 +122,8 @@ class ManageDrupalAccountsForm extends FormBase
         $currentHd = $this->sessionDataObj->getSavedHd();
         $hdOptions = $this->sessionDataObj->getHdOptions();
        
-        // The users in the selected HD, and on a site organized by HD (North
-        // Dakota), in the selected county within it.
+        // The users in the selected HD, and on a site organized by legislative
+        // district (North Dakota), in the selected county.
         $hdUsers = $users;
         $this->hdsWithUsers($hdUsers,$currentHd);
         [$hdUsers, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,

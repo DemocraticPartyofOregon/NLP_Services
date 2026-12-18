@@ -452,8 +452,18 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->willReturn(Request::create('/test', 'GET', $params));
     }
 
+    public function testLimitHdOptionsKeepsTheHdsWhenOrganizedByCounty(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(FALSE);
+      $this->assertSame(['All', 7, 8], $this->buildService()->limitHdOptions(['All', 7, 8]));
+    }
+
+    public function testLimitHdOptionsIsAllForALegislativeDistrict(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
+      $this->assertSame(['All'], $this->buildService()->limitHdOptions([4, 5]));
+    }
+
     public function testSetNewCountiesHasNoOptionsWhenOrganizedByCounty(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(FALSE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(FALSE);
       $this->mockCountyRequest('2');
       $service = $this->buildService();
 
@@ -462,7 +472,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesHasNoOptionsWithoutCounties(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest(NULL);
       $service = $this->buildService();
 
@@ -471,7 +481,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesStartsWithAll(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest(NULL);
       $service = $this->buildService();
 
@@ -480,7 +490,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesUsesTheCountyIndexQueryParameter(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest('2');
       $service = $this->buildService();
 
@@ -489,7 +499,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesKeepsTheSelectedCountyInANewList(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest(NULL);
       $this->store['selectedCounties'] = ['countyList' => ['All', 'Burleigh', 'Cass'], 'selectedCountyIndex' => 2];
       $service = $this->buildService();
@@ -499,7 +509,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesFallsBackToAllWhenTheCountyIsGone(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest(NULL);
       $this->store['selectedCounties'] = ['countyList' => ['All', 'Burleigh', 'Cass'], 'selectedCountyIndex' => 1];
       $service = $this->buildService();
@@ -509,7 +519,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testSetNewCountiesIgnoresAStaleCountyIndex(): void {
-      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->nlpConfigurationMock->method('isOrganizedByLd')->willReturn(TRUE);
       $this->mockCountyRequest('5');
       $service = $this->buildService();
 

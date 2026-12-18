@@ -139,14 +139,14 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertFalse($this->buildCoordinators()->duplicateScope('committee', '', []));
     }
 
-    public function testDuplicateScopeCountyInTheHdExistsReturnsTrue(): void {
-      $committeeCoordinators = ['county' => [21 => ['Cass' => ['cIndex' => 5]]]];
-      $this->assertTrue($this->buildCoordinators()->duplicateScope('county', '21', $committeeCoordinators, 'Cass'));
+    public function testDuplicateScopeCountyExistsReturnsTrue(): void {
+      $committeeCoordinators = ['county' => ['Cass' => ['cIndex' => 5]]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('county', 'Cass', $committeeCoordinators));
     }
 
-    public function testDuplicateScopeSameCountyInAnotherHdReturnsFalse(): void {
-      $committeeCoordinators = ['county' => [21 => ['Cass' => ['cIndex' => 5]]]];
-      $this->assertFalse($this->buildCoordinators()->duplicateScope('county', '22', $committeeCoordinators, 'Cass'));
+    public function testDuplicateScopeAnotherCountyReturnsFalse(): void {
+      $committeeCoordinators = ['county' => ['Cass' => ['cIndex' => 5]]];
+      $this->assertFalse($this->buildCoordinators()->duplicateScope('county', 'Traill', $committeeCoordinators));
     }
 
     public function testDuplicateScopeHdExistsReturnsTrue(): void {
@@ -281,30 +281,30 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       return $this->buildCoordinators()->getAssignedCoordinator($nl);
     }
 
-    private function countyCoordinator(int $cIndex, int $hd, string $county): array {
+    private function countyCoordinator(int $cIndex, string $county): array {
       return array_merge($this->baseCoordinator(),
-        ['cIndex' => $cIndex, 'scope' => 'county', 'hd' => $hd, 'county' => $county]);
+        ['cIndex' => $cIndex, 'scope' => 'county', 'hd' => NULL, 'county' => $county]);
     }
 
-    public function testGetAssignedCoordinatorMatchesByCountyWithinTheHd(): void {
+    public function testGetAssignedCoordinatorPrefersTheCountyToTheHd(): void {
       $result = $this->assignedFrom([
         array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
-        $this->countyCoordinator(2, 21, 'Cass'),
+        $this->countyCoordinator(2, 'Cass'),
       ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9', 'county' => 'Cass']);
       $this->assertSame(2, $result['cIndex']);
     }
 
     public function testGetAssignedCoordinatorPrefersThePrecinctToTheCounty(): void {
       $result = $this->assignedFrom([
-        $this->countyCoordinator(2, 21, 'Cass'),
+        $this->countyCoordinator(2, 'Cass'),
         array_merge($this->baseCoordinator(), ['cIndex' => 3, 'scope' => 'precinct', 'precinctList' => '2101']),
       ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '2101', 'county' => 'Cass']);
       $this->assertSame(3, $result['cIndex']);
     }
 
-    public function testGetAssignedCoordinatorIgnoresTheCountyInAnotherHd(): void {
+    public function testGetAssignedCoordinatorIgnoresAnotherCounty(): void {
       $result = $this->assignedFrom([
-        $this->countyCoordinator(2, 22, 'Cass'),
+        $this->countyCoordinator(2, 'Traill'),
         array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
       ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9', 'county' => 'Cass']);
       $this->assertSame(1, $result['cIndex']);
@@ -312,7 +312,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetAssignedCoordinatorWithoutACountySkipsCountyCoordinators(): void {
       $result = $this->assignedFrom([
-        $this->countyCoordinator(2, 21, 'Cass'),
+        $this->countyCoordinator(2, 'Cass'),
         array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
       ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9']);
       $this->assertSame(1, $result['cIndex']);

@@ -7,7 +7,10 @@ class NlpSearchBar
 
   /**
    * The county select, between the HD and the precinct, is shown only on a
-   * site organized by HD (North Dakota), where the forms pass county options.
+   * site organized by legislative district (North Dakota), where the forms
+   * pass county options.  There the HD options are just 'All'
+   * (NlpSessionData::limitHdOptions()), and an HD select with no choice but
+   * 'All' isn't shown.
    *
    * @param array $hdOptions
    * @param int $hdIndex
@@ -20,7 +23,10 @@ class NlpSearchBar
   public function searchBar(array $hdOptions=[], int $hdIndex=0, array $pctOptions=[], int $pctIndex=0,
                             array $countyOptions=[], int $countyIndex=0): array
   {
-    $divClass = (!empty($hdOptions)) ? '<div class="search-bar">' : '<div class="search-bar-small">';
+    if ($hdOptions === ['All']) {
+      $hdOptions = [];
+    }
+    $divClass = (!empty($hdOptions) || !empty($countyOptions)) ? '<div class="search-bar">' : '<div class="search-bar-small">';
 
     $formElement['bar-box']['start'] = [
       '#markup' => $divClass.'<section class="search-bar">',

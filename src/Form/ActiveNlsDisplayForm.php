@@ -93,6 +93,8 @@ class ActiveNlsDisplayForm extends FormBase
       if($nlCount<$this->nlsObj::NLS_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $form_state->set('hdOptions',$hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
@@ -111,8 +113,8 @@ class ActiveNlsDisplayForm extends FormBase
       $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
       $currentHd = $this->sessionDataObj->getSavedHd();
 
-      // On a site organized by HD (North Dakota), the HD is divided into counties.
-      $counties = $this->sessionDataObj->isOrganizedByHd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
+      // On a site organized by legislative district (North Dakota), lists are narrowed by county.
+      $counties = $this->sessionDataObj->isOrganizedByLd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
       [$countyOptions, $currentCountyIndex] = $this->sessionDataObj->setNewCounties($counties);
       $currentCounty = $this->sessionDataObj->getSavedCounty();
 

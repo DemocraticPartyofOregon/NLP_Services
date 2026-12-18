@@ -120,9 +120,10 @@ class NlpCoordinators {
    * getAssignedCoordinator
    *
    * Get the coordinator for a committee/hd/precinct.  The most specific
-   * assignment wins: the precinct, then the county within the HD, then the
-   * HD, then the whole committee.  Only states whose HDs are divided into
-   * counties (North Dakota) assign county coordinators.
+   * assignment wins: the precinct, then the county, then the HD, then the
+   * whole committee.  Only states whose committees are legislative districts
+   * (North Dakota) assign county coordinators, for the part of a county
+   * within the committee.
    *
    * @param array $nls - array with keys 'committee', 'hd', 'precinct' and
    *   optionally 'county'
@@ -144,8 +145,8 @@ class NlpCoordinators {
     $coordinator = [];
     if(isset($committeeCoordinator['pct'][$precinct])) {
       $coordinator = $committeeCoordinator['pct'][$precinct];
-    } elseif(!empty($county) && isset($committeeCoordinator['county'][$hd][$county])) {
-      $coordinator = $committeeCoordinator['county'][$hd][$county];
+    } elseif(!empty($county) && isset($committeeCoordinator['county'][$county])) {
+      $coordinator = $committeeCoordinator['county'][$county];
     } elseif(isset($committeeCoordinator['hd'][$hd])) {
       $coordinator = $committeeCoordinator['hd'][$hd];
     } elseif(isset($committeeCoordinator['committee'])) {
@@ -162,19 +163,18 @@ class NlpCoordinators {
    * If not, return FALSE.
    *
    * @param string $scope
-   * @param string $value - the HD or the precinct; for a county, the HD.
+   * @param string $value - the HD, the county or the precinct.
    * @param array $committeeCoordinators
-   * @param string|null $county - the county within the HD, for a county scope.
    * @return bool - returns true if the region already has a coordinator assigned.
    */
-  public function duplicateScope(string $scope, string $value, array $committeeCoordinators, ?string $county = NULL): bool
+  public function duplicateScope(string $scope, string $value, array $committeeCoordinators): bool
   {
     switch ($scope) {
       case 'committee':
         if(!empty($committeeCoordinators['committee'])) {return TRUE;}
         break;
       case 'county':
-        if(!empty($committeeCoordinators['county'][$value][$county])) {return TRUE;}
+        if(!empty($committeeCoordinators['county'][$value])) {return TRUE;}
         break;
       case 'hd':
         if(!empty($committeeCoordinators['hd'][$value])) {return TRUE;}
@@ -232,11 +232,10 @@ class NlpCoordinators {
           }
           break;
         case 'county':
-          // The part of a county within one HD.
-          $hd = $coordinator['hd'];
+          // The part of a county within the committee.
           $county = $coordinator['county'];
-          if(!isset($coordinators[$rowCommittee]['county'][$hd][$county])) {
-            $coordinators[$rowCommittee]['county'][$hd][$county] = $coordinator;
+          if(!isset($coordinators[$rowCommittee]['county'][$county])) {
+            $coordinators[$rowCommittee]['county'][$county] = $coordinator;
           }
           break;
         case 'committee':

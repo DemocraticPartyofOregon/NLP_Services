@@ -54,7 +54,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
   // -------------------------------------------------------------------------
 
   public function testBuildCountyOptionsUsesTheTurfCountiesInTheHd(): void {
-    $this->sessionDataMock->method('isOrganizedByHd')->willReturn(TRUE);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
     $this->turfsMock->expects($this->once())->method('getTurfCountyNames')
       ->with('Region 3', 7)->willReturn(['Burleigh', 'Cass']);
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
@@ -65,7 +65,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
   }
 
   public function testBuildCountyOptionsSkipsTheQueryWhenOrganizedByCounty(): void {
-    $this->sessionDataMock->method('isOrganizedByHd')->willReturn(FALSE);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(FALSE);
     $this->turfsMock->expects($this->never())->method('getTurfCountyNames');
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
       ->with([])->willReturn([[], 0]);
@@ -135,7 +135,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
   }
 
   public function testFilterUsersByCountyUsesTheirNlRecordsCounty(): void {
-    $this->sessionDataMock->method('isOrganizedByHd')->willReturn(TRUE);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
     $this->nlsMock->expects($this->once())->method('getCountiesByMcid')->with('Region 3')
       ->willReturn([101 => 'Cass', 102 => 'Burleigh', 103 => 'Cass']);
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
@@ -152,7 +152,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
   }
 
   public function testFilterUsersByCountyKeepsEveryUserForAllCounties(): void {
-    $this->sessionDataMock->method('isOrganizedByHd')->willReturn(TRUE);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
     $this->nlsMock->method('getCountiesByMcid')->willReturn([101 => 'Cass']);
     $this->sessionDataMock->method('setNewCounties')->willReturn([['All', 'Cass'], 0]);
     $this->sessionDataMock->method('getSavedCounty')->willReturn('');
@@ -163,7 +163,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
   }
 
   public function testFilterUsersByCountyDoesNothingWhenOrganizedByCounty(): void {
-    $this->sessionDataMock->method('isOrganizedByHd')->willReturn(FALSE);
+    $this->sessionDataMock->method('isOrganizedByLd')->willReturn(FALSE);
     $this->nlsMock->expects($this->never())->method('getCountiesByMcid');
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
       ->with([])->willReturn([[], 0]);

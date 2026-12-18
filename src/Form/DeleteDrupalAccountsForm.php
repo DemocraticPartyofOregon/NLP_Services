@@ -85,6 +85,8 @@ class DeleteDrupalAccountsForm extends FormBase
       if($userCount<$this->drupalUser::USER_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
       $form_state->set('hdOptions',$hdOptions);
     }
@@ -105,7 +107,7 @@ class DeleteDrupalAccountsForm extends FormBase
       if(!empty($currentHd)) {
         $users = $this->justUsersInHd($users, $currentHd);
       }
-      // On a site organized by HD (North Dakota), narrow the HD to a county.
+      // On a site organized by legislative district (North Dakota), narrow the list to a county.
       [$users, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
         $this->sessionDataObj, $committee, $users);
 

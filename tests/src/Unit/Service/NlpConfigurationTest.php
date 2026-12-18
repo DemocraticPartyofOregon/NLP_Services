@@ -240,24 +240,24 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     // -------------------------------------------------------------------------
-    // getPartyOrganization / isOrganizedByHd
+    // getPartyOrganization / isOrganizedByLd
     // -------------------------------------------------------------------------
 
     public function testPartyOrganizationDefaultsToCounty(): void {
       $this->nlpConfigMock->method('get')->willReturn(null);
       $configuration = $this->buildConfiguration();
       $this->assertSame(NlpConfiguration::ORGANIZED_BY_COUNTY, $configuration->getPartyOrganization());
-      $this->assertFalse($configuration->isOrganizedByHd());
+      $this->assertFalse($configuration->isOrganizedByLd());
     }
 
-    public function testPartyOrganizationByHd(): void {
+    public function testPartyOrganizationByLegislativeDistrict(): void {
       $this->setupNlpConfigGet([
         ['nlpservices_canvass_response_codes', null],
-        ['nlpservices-party-organization', 'hd'],
+        ['nlpservices-party-organization', 'ld'],
       ]);
       $configuration = $this->buildConfiguration();
-      $this->assertSame(NlpConfiguration::ORGANIZED_BY_HD, $configuration->getPartyOrganization());
-      $this->assertTrue($configuration->isOrganizedByHd());
+      $this->assertSame(NlpConfiguration::ORGANIZED_BY_LD, $configuration->getPartyOrganization());
+      $this->assertTrue($configuration->isOrganizedByLd());
     }
 
     public function testPartyOrganizationUnknownValueIsCounty(): void {
@@ -265,16 +265,16 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ['nlpservices_canvass_response_codes', null],
         ['nlpservices-party-organization', 'precinct'],
       ]);
-      $this->assertFalse($this->buildConfiguration()->isOrganizedByHd());
+      $this->assertFalse($this->buildConfiguration()->isOrganizedByLd());
     }
 
     public function testSetPartyOrganizationSavesTheValue(): void {
       $this->nlpConfigMock->method('get')->willReturn(null);
       $this->editableConfigMock->expects($this->once())->method('set')
-        ->with('nlpservices-party-organization', 'hd')
+        ->with('nlpservices-party-organization', 'ld')
         ->willReturnSelf();
       $this->editableConfigMock->expects($this->once())->method('save');
-      $this->buildConfiguration()->setPartyOrganization(NlpConfiguration::ORGANIZED_BY_HD);
+      $this->buildConfiguration()->setPartyOrganization(NlpConfiguration::ORGANIZED_BY_LD);
     }
 
     // -------------------------------------------------------------------------

@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class NlpConfiguration
 {
   public const string ORGANIZED_BY_COUNTY = 'county';
-  public const string ORGANIZED_BY_HD = 'hd';
+  public const string ORGANIZED_BY_LD = 'ld';
 
   protected NlpEncryption $nlpEncrypt;
   protected ConfigFactoryInterface $config;
@@ -222,16 +222,17 @@ class NlpConfiguration
    * geographic levels in the forms:
    * - ORGANIZED_BY_COUNTY (the default, as in Oregon): each VoteBuilder
    *   committee is a county, and HDs are divided into precincts.
-   * - ORGANIZED_BY_HD (as in North Dakota): each committee is a group of
-   *   HDs, and each HD is divided into the parts of counties it contains,
-   *   which are divided into precincts.
+   * - ORGANIZED_BY_LD (as in North Dakota): each committee is a legislative
+   *   district, which elects one senator and two representatives.  It
+   *   contains parts of counties, which are divided into precincts, so the
+   *   lists are narrowed by county and precinct rather than by HD.
    *
    * @return string
    */
   public function getPartyOrganization(): string
   {
     $organization = $this->nlpConfig->get('nlpservices-party-organization');
-    return ($organization === self::ORGANIZED_BY_HD) ? self::ORGANIZED_BY_HD : self::ORGANIZED_BY_COUNTY;
+    return ($organization === self::ORGANIZED_BY_LD) ? self::ORGANIZED_BY_LD : self::ORGANIZED_BY_COUNTY;
   }
 
   public function setPartyOrganization(string $organization): void
@@ -241,14 +242,14 @@ class NlpConfiguration
   }
 
   /**
-   * isOrganizedByHd
+   * isOrganizedByLd
    *
    * @return bool
-   *   TRUE when the committees are groups of HDs, and HDs contain counties.
+   *   TRUE when each committee is a legislative district (North Dakota).
    */
-  public function isOrganizedByHd(): bool
+  public function isOrganizedByLd(): bool
   {
-    return $this->getPartyOrganization() === self::ORGANIZED_BY_HD;
+    return $this->getPartyOrganization() === self::ORGANIZED_BY_LD;
   }
 
   /**

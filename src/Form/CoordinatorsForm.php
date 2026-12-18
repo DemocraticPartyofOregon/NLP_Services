@@ -95,6 +95,8 @@ class CoordinatorsForm extends FormBase
       if($nlCount<$this->nlsObj::NLS_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
     
@@ -149,8 +151,8 @@ coordinator and not to the NLP Site admin.</p>"),
     
     $this->sessionDataObj->getSavedHdIndex();
     $currentHd = $this->sessionDataObj->getSavedHd();
-    // On a site organized by HD (North Dakota), the HD is divided into counties.
-    $counties = $this->sessionDataObj->isOrganizedByHd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
+    // On a site organized by legislative district (North Dakota), lists are narrowed by county.
+    $counties = $this->sessionDataObj->isOrganizedByLd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
     [$countyOptions, $currentCountyIndex] = $this->sessionDataObj->setNewCounties($counties);
     $committeeNls = $this->nlsObj->getCommitteeNls($committee,$currentHd,$this->sessionDataObj->getSavedCounty());
     
@@ -239,15 +241,19 @@ coordinator and not to the NLP Site admin.</p>"),
             if(empty($form_state->getValue('pct-list'))) {
               $form_state->setErrorByName('pct-list',t('You must name at least one precinct.'));
             }
-            $hdSelect = $form_state->getValue('hd-assigned');
-            if(empty($hdSelect)) {
-              $form_state->setErrorByName('hd-assigned',t('You must select an HD to be managed.'));
-              break;
+            // A legislative district (North Dakota) isn't divided by HD.
+            $hd = NULL;
+            if(!$this->sessionDataObj->isOrganizedByLd()) {
+              $hdSelect = $form_state->getValue('hd-assigned');
+              if(empty($hdSelect)) {
+                $form_state->setErrorByName('hd-assigned',t('You must select an HD to be managed.'));
+                break;
+              }
+              $hdList = $this->nlsObj->getHdList($committee);
+              $hdOptions = array_combine($hdList, $hdList);
+              array_unshift($hdOptions , 'Select an HD');
+              $hd = $hdOptions[$hdSelect];
             }
-            $hdList = $this->nlsObj->getHdList($committee);
-            $hdOptions = array_combine($hdList, $hdList);
-            array_unshift($hdOptions , 'Select an HD');
-            $hd = $hdOptions[$hdSelect];
             $precinctList = $form_state->getValue('pct-list');
             $precincts = explode(',',$precinctList);
             foreach ($precincts as $precinct) {
@@ -261,34 +267,21 @@ coordinator and not to the NLP Site admin.</p>"),
             break;
           
           case 'county':
-            // The part of a county within one HD (North Dakota).
-            $hdSelect = $form_state->getValue('hd-assigned');
-            if(empty($hdSelect)) {
-              $form_state->setErrorByName('hd-assigned',t('You must select an HD to be managed.'));
-              break;
-            }
-            $hdList = $this->nlsObj->getHdList($committee);
-            $hdOptions = array_combine($hdList, $hdList);
-            array_unshift($hdOptions , 'Select an HD');
-            $hd = $hdOptions[$hdSelect] ?? NULL;
+            // The part of a county within the committee's legislative
+            // district (North Dakota).
             $countySelect = $form_state->getValue('county-assigned');
             $countyOptions = $this->nlsObj->getCountyList($committee);
             array_unshift($countyOptions , 'Select a county');
             $county = empty($countySelect) ? NULL : ($countyOptions[$countySelect] ?? NULL);
-            if(empty($hd) OR empty($county)) {
-              $form_state->setErrorByName('county-assigned',t('You must select an HD and a county to be managed.'));
+            if(empty($county)) {
+              $form_state->setErrorByName('county-assigned',t('You must select a county to be managed.'));
               break;
             }
-            if(!in_array($county, $this->nlsObj->getCountyList($committee, (int)$hd), TRUE)) {
-              $form_state->setErrorByName('county-assigned',t('HD @hd has no NLs in @county county.',
-                ['@hd' => $hd, '@county' => $county]));
-              break;
+            if($this->coordinatorsObj->duplicateScope('county',$county,$committeeCoordinators)) {
+              $form_state->setErrorByName('scope',t('A contact coordinator for @county county is already assigned.',
+                ['@county' => $county]));
             }
-            if($this->coordinatorsObj->duplicateScope('county',(string)$hd,$committeeCoordinators,$county)) {
-              $form_state->setErrorByName('scope',t('A contact coordinator for @county county in HD @hd is already assigned.',
-                ['@hd' => $hd, '@county' => $county]));
-            }
-            $assignmentRole['hd'] = $hd;
+            $assignmentRole['hd'] = NULL;
             $assignmentRole['county'] = $county;
             $assignmentRole['precinctList'] = NULL;
             break;
@@ -414,7 +407,8 @@ coordinator and not to the NLP Site admin.</p>"),
    *
    * @param string $scope
    * @param $options
-   * @param array $hdArray
+   * @param array $hdArray - The committee's HDs; empty on a site organized by
+   *   legislative district (North Dakota), where no HD is selected.
    * @param array $countyArray - The committee's counties, for a county scope.
    * @return array
    */
@@ -438,17 +432,17 @@ coordinator and not to the NLP Site admin.</p>"),
     $form_element['scope']['scope-description'] = [
       '#type' => 'markup',
       '#markup' => '<p>You can have only one person identified for each unique scope.  
-If coordinators are sharing responsibility for a scope, use the HD or precinct scope to assign the second 
-coordinator to groups of NLs.</p>',
+If coordinators are sharing responsibility for a scope, use a smaller scope, such as a group of precincts,
+to assign the second coordinator to groups of NLs.</p>',
     ];
 
     $hdTitle = match ($scope) {
       'precinct' => 'Select the HD that contains the precincts to be managed by the new coordinator.',
-      'county' => 'Select the HD that contains the part of the county to be managed by the new coordinator.',
       default => 'Select the HD to be managed by the new HD coordinator.',
     };
+    $selectHd = !empty($hdArray);
     array_unshift($hdArray , 'Select an HD');
-    if($scope=='hd' OR $scope=='precinct' OR $scope=='county') {
+    if(($scope=='hd' OR $scope=='precinct') AND $selectHd) {
       $form_element['scope']['hd-assigned'] = [
         '#type' => 'select',
         '#title' => t($hdTitle),
@@ -460,7 +454,7 @@ coordinator to groups of NLs.</p>',
       array_unshift($countyArray , 'Select a county');
       $form_element['scope']['county-assigned'] = [
         '#type' => 'select',
-        '#title' => t('Select the county.  The new coordinator manages the part of it within the HD.'),
+        '#title' => t('Select the county.  The new coordinator manages the part of it within this committee.'),
         '#options' => $countyArray,
       ];
     }
@@ -562,7 +556,7 @@ coordinator to groups of NLs.</p>',
    * @param $scope
    * @param $availableNLs
    * @param $sortRequest
-   * @param array $countyOptions - The county filter options, on a site organized by HD.
+   * @param array $countyOptions - The county filter options, on a site organized by legislative district.
    * @param int $countyIndex
    * @return array
    */
@@ -602,13 +596,16 @@ coordinator to groups of NLs.</p>',
     $committee = $this->sessionDataObj->getCommittee();
     $hdList = $this->nlsObj->getHdList($committee);
     $hdOptions = array_combine($hdList, $hdList);
-    // On a site organized by HD (North Dakota), a coordinator can manage
-    // the part of a county within an HD.
+    // On a site organized by legislative district (North Dakota), the
+    // committee isn't divided by HD, and a coordinator can manage the part
+    // of a county within the committee.
     $scopeOptions = $this->scopeOptions;
     $countyList = [];
-    if($this->sessionDataObj->isOrganizedByHd()) {
-      $scopeOptions = array_slice($scopeOptions, 0, 4, TRUE) + ['county' => 'County within an HD']
-        + array_slice($scopeOptions, 4, NULL, TRUE);
+    if($this->sessionDataObj->isOrganizedByLd()) {
+      $hdOptions = [];
+      unset($scopeOptions['hd']);
+      $scopeOptions = array_slice($scopeOptions, 0, 3, TRUE) + ['county' => 'County']
+        + array_slice($scopeOptions, 3, NULL, TRUE);
       $countyList = $this->nlsObj->getCountyList($committee);
     }
     $form['assignment']['scope_selection'] =

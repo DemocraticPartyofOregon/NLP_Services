@@ -8,8 +8,8 @@ use Drupal\nlpservices\NlpTurfs;
 /**
  * Narrows a turf list to a single precinct, for the turf forms that already
  * narrow by HD (DeleteTurfForm, DeliverTurfForm, DisplayTurfsForm).  On a
- * site organized by HD (North Dakota), the list can also be narrowed to a
- * county within the HD, between the HD and the precinct.
+ * site organized by legislative district (North Dakota), the list is
+ * narrowed by county instead of by HD, and then by precinct.
  */
 trait TurfPrecinctFilterTrait
 {
@@ -17,9 +17,9 @@ trait TurfPrecinctFilterTrait
   /**
    * buildCountyOptions
    *
-   * Builds the county select options for the selected HD from the counties
-   * of its turfs, and saves them in the session.  On a site organized by
-   * county there are none.  Call it before buildPrecinctOptions(), which
+   * Builds the county select options from the counties of the turfs in the
+   * committee, and saves them in the session.  On a site organized by county
+   * there are none.  Call it before buildPrecinctOptions(), which
    * narrows the precincts to the selected county.
    *
    * @param NlpTurfs $turfsObj
@@ -31,7 +31,7 @@ trait TurfPrecinctFilterTrait
   protected function buildCountyOptions(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj,
                                         string $committee, int $currentHd): array
   {
-    $counties = $sessionDataObj->isOrganizedByHd() ? $turfsObj->getTurfCountyNames($committee, $currentHd) : [];
+    $counties = $sessionDataObj->isOrganizedByLd() ? $turfsObj->getTurfCountyNames($committee, $currentHd) : [];
     return $sessionDataObj->setNewCounties($counties);
   }
 
