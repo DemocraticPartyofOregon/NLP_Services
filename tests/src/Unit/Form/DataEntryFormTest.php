@@ -151,7 +151,7 @@ class DataEntryFormTest extends UnitTestCase {
     $this->turfsMock->method('getTurf')->willReturn(['turfIndex' => $turfIndex]);
     $this->drupalUserMock->method('getCurrentUser')->willReturn([
       'mcid' => $mcid,
-      'county' => 'TestCounty',
+      'committee' => 'TestCounty',
     ]);
     $this->sessionDataMock->method('get')->willReturnCallback(
       static function (string $key) use ($turfIndex): mixed {

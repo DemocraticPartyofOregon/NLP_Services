@@ -50,9 +50,9 @@ class LegislativeFixesForm extends FormBase
   {
     if (empty($form_state->get('reenter'))) {
       $form_state->set('reenter', TRUE);
-      $form_state->set('county', $this->sessionData->getCommittee());
+      $form_state->set('committee', $this->sessionData->getCommittee());
     }
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     if(empty($committee)) {
       $messenger = Drupal::messenger();
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
@@ -171,7 +171,7 @@ class LegislativeFixesForm extends FormBase
     switch ($element_clicked) {
       // Add a new fix for HD and Pct.
       case  'fix_add_submit':
-        $fix['county'] = $form_state->get('county');
+        $fix['committee'] = $form_state->get('committee');
         $fix['mcid'] = trim(strip_tags(htmlentities(stripslashes($values['fix_mcid']),ENT_QUOTES)));
         $fix['firstName'] = trim(strip_tags(htmlentities(stripslashes($values['fix_first_name']),ENT_QUOTES)));
         $fix['lastName'] = trim(strip_tags(htmlentities(stripslashes($values['fix_last_name']),ENT_QUOTES)));

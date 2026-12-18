@@ -74,7 +74,7 @@ class NlpDataEntryReportsTest extends UnitTestCase {
     return array_merge([
       'vanid'       => '99999',
       'mcid'        => 101,
-      'county'      => 'TestCounty',
+      'committee'   => 'TestCounty',
       'cd'          => 'CD1',
       'contactDate' => '2026-05-30',
       'firstName'   => 'Jane',

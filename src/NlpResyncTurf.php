@@ -373,7 +373,7 @@ class NlpResyncTurf
   /**
    * Process a queue element with a list of turfs to check for resyncing.
    *
-   * @param $turfData - An array with keys 'county' and 'turfIndexes'.
+   * @param $turfData - An array with keys 'committee' and 'turfIndexes'.
    * @return void
    * @noinspection PhpUnused
    */
@@ -399,7 +399,8 @@ class NlpResyncTurf
         return;
     }
 
-    $committee = $turfData['county'];
+    // Items queued before V7_4 call the committee 'county'.
+    $committee = $turfData['committee'] ?? $turfData['county'];
     foreach ($turfData['turfIndexes'] as $turfIndex) {
       $this->resyncTurf($committee, $turfIndex, TRUE);
     }
@@ -450,7 +451,7 @@ class NlpResyncTurf
 
     // First, delete the turf.
     $turfInfo = [
-      'county' => $turf['county'],
+      'committee' => $turf['committee'],
       'mcid' => $turf['mcid'],
       'turfIndex' => $turfIndex,
     ];
@@ -520,7 +521,7 @@ If the turf is still valid and the NL is still active, then please sync the turf
     $turfIndexChunks = array_chunk($turfIndexes, $this::TURF_SYNC_BATCH_SIZE);
     $queueChunks = [];
     foreach ($turfIndexChunks as $chunk) {
-      $queueChunk = ['county' => $committee, 'turfIndexes' => $chunk];
+      $queueChunk = ['committee' => $committee, 'turfIndexes' => $chunk];
       $queueChunks[] = $queueChunk;
     }
     return $queueChunks;

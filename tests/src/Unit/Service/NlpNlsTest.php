@@ -271,7 +271,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $result = $this->buildService()->createNl([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'zip' => '80203',
       ]);
@@ -285,7 +285,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('delete')->willReturn($this->buildDeleteMock());
       $this->connectionMock->method('insert')->willThrowException(new \Exception('DB error'));
 
-      $this->assertFalse($this->buildService()->createNl(['mcid' => 42, 'county' => 'Denver']));
+      $this->assertFalse($this->buildService()->createNl(['mcid' => 42, 'committee' => 'Denver']));
     }
 
     // -------------------------------------------------------------------------
@@ -296,7 +296,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturn([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'contact' => NlpNls::PHONE,
         'asked' => NlpNls::YES,
       ]);
@@ -314,12 +314,12 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $statusStmt->method('fetchAssoc')->willReturn(false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($statusStmt));
 
-      $this->dbFunctionsMock->method('getColumnNames')->willReturn(['mcid', 'county', 'contact', 'asked']);
+      $this->dbFunctionsMock->method('getColumnNames')->willReturn(['mcid', 'committee', 'contact', 'asked']);
 
       $result = $this->buildService()->getNlsStatus(42, 'Denver');
 
       $this->assertSame(42, $result['mcid']);
-      $this->assertSame('Denver', $result['county']);
+      $this->assertSame('Denver', $result['committee']);
       $this->assertSame(NlpNls::CANVASS, $result['contact']);
       $this->assertSame(NlpNls::DASH, $result['asked']);
     }
@@ -332,7 +332,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetNlsStatusWithEmptyCountyReturnsFoundRecord(): void {
       $stmtMock = $this->createMock(StatementInterface::class);
-      $stmtMock->method('fetchAssoc')->willReturn(['mcid' => 42, 'county' => '', 'contact' => NlpNls::CANVASS, 'asked' => NlpNls::DASH]);
+      $stmtMock->method('fetchAssoc')->willReturn(['mcid' => 42, 'committee' => '', 'contact' => NlpNls::CANVASS, 'asked' => NlpNls::DASH]);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
 
       $result = $this->buildService()->getNlsStatus(42);
@@ -349,7 +349,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $result = $this->buildService()->getNlsStatus(42, 'Denver');
 
       $this->assertSame(42, $result['mcid']);
-      $this->assertSame('Denver', $result['county']);
+      $this->assertSame('Denver', $result['committee']);
       $this->assertSame(NlpNls::CANVASS, $result['contact']);
       $this->assertSame(NlpNls::DASH, $result['asked']);
     }
@@ -361,13 +361,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testSetNlsStatusReturnsTrueOnSuccess(): void {
       $this->connectionMock->method('merge')->willReturn($this->buildMergeMock());
 
-      $this->assertTrue($this->buildService()->setNlsStatus(['mcid' => 42, 'county' => 'Denver']));
+      $this->assertTrue($this->buildService()->setNlsStatus(['mcid' => 42, 'committee' => 'Denver']));
     }
 
     public function testSetNlsStatusReturnsFalseOnException(): void {
       $this->connectionMock->method('merge')->willThrowException(new \Exception('DB error'));
 
-      $this->assertFalse($this->buildService()->setNlsStatus(['mcid' => 42, 'county' => 'Denver']));
+      $this->assertFalse($this->buildService()->setNlsStatus(['mcid' => 42, 'committee' => 'Denver']));
     }
 
     // -------------------------------------------------------------------------
@@ -397,7 +397,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetNlsStatusesKeysRecordsByMcidAndFillsMissing(): void {
       $statusStmt = $this->createMock(StatementInterface::class);
       $statusStmt->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver', 'contact' => NlpNls::PHONE, 'asked' => NlpNls::YES],
+        ['mcid' => 42, 'committee' => 'Denver', 'contact' => NlpNls::PHONE, 'asked' => NlpNls::YES],
         false,
       );
       $this->connectionMock->expects($this->once())->method('select')
@@ -405,7 +405,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       // The column names are read once and reused for every missing record.
       $this->dbFunctionsMock->expects($this->once())->method('getColumnNames')
-        ->willReturn(['mcid', 'county', 'contact', 'asked']);
+        ->willReturn(['mcid', 'committee', 'contact', 'asked']);
 
       $result = $this->buildService()->getNlsStatuses([42, 43, 44], 'Denver');
 
@@ -442,12 +442,12 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetNlsReturnsRecordsWithStatusAttached(): void {
       $nlStmt = $this->createMock(StatementInterface::class);
       $nlStmt->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver'],
+        ['mcid' => 42, 'committee' => 'Denver'],
         false,
       );
       $statusStmt = $this->createMock(StatementInterface::class);
       $statusStmt->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver', 'asked' => NlpNls::DASH],
+        ['mcid' => 42, 'committee' => 'Denver', 'asked' => NlpNls::DASH],
         false,
       );
 
@@ -522,7 +522,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetNlByIdReturnsRecordWhenFound(): void {
       $stmtMock = $this->createMock(StatementInterface::class);
-      $stmtMock->method('fetchAssoc')->willReturn(['mcid' => 42, 'county' => 'Denver', 'firstName' => 'Alice']);
+      $stmtMock->method('fetchAssoc')->willReturn(['mcid' => 42, 'committee' => 'Denver', 'firstName' => 'Alice']);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
 
       $result = $this->buildService()->getNlById(42);
@@ -552,8 +552,8 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetCommitteeNlsReturnsRecordsKeyedByMcid(): void {
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver'],
-        ['mcid' => 99, 'county' => 'Denver'],
+        ['mcid' => 42, 'committee' => 'Denver'],
+        ['mcid' => 99, 'committee' => 'Denver'],
         false,
       );
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
@@ -639,12 +639,12 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testSearchNlsByCountyAttachesStatusToEachRecord(): void {
       $nlStmt = $this->createMock(StatementInterface::class);
       $nlStmt->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver'],
+        ['mcid' => 42, 'committee' => 'Denver'],
         false,
       );
       $statusStmt = $this->createMock(StatementInterface::class);
       $statusStmt->method('fetchAssoc')->willReturnOnConsecutiveCalls(
-        ['mcid' => 42, 'county' => 'Denver', 'asked' => NlpNls::DASH],
+        ['mcid' => 42, 'committee' => 'Denver', 'asked' => NlpNls::DASH],
         false,
       );
 

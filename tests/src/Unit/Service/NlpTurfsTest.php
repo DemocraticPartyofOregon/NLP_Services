@@ -111,7 +111,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       return [
         'turfIndex'    => 7,
         'mcid'         => 42,
-        'county'       => 'Denver',
+        'committee'    => 'Denver',
         'turfName'     => 'Denver-001',
         'turfHd'       => 6,
         'turfPrecinct' => '6.1',
@@ -152,7 +152,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildTurfs()->getCommitteeTurfs('Denver');
       $this->assertArrayHasKey(7, $result);
-      $this->assertSame('Denver', $result[7]['county']);
+      $this->assertSame('Denver', $result[7]['committee']);
     }
 
     public function testGetCommitteeTurfsAllReturnsKeyedArray(): void {
@@ -306,7 +306,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetCommitteesWithTurfsReturnsIndexedArray(): void {
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')
-        ->willReturnOnConsecutiveCalls(['county' => 'Denver'], ['county' => 'Boulder'], false);
+        ->willReturnOnConsecutiveCalls(['committee' => 'Denver'], ['committee' => 'Boulder'], false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildTurfs()->getCommitteesWithTurfs();
       $this->assertSame(['Denver', 'Boulder'], $result);
@@ -765,7 +765,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertArrayHasKey(7, $result);
       $this->assertNotEmpty($nlFields);
       $this->assertNotContains('mcid', $nlFields);
-      $this->assertNotContains('county', $nlFields);
+      $this->assertNotContains('committee', $nlFields);
     }
 
     public function testGetTurfsExceptionReturnsEmptyArray(): void {
@@ -782,13 +782,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturn(['turfIndex' => 7, 'turfPDF' => '']);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $this->connectionMock->method('delete')->willReturn($this->buildDeleteMock());
-      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'county' => 'Denver']);
+      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'committee' => 'Denver']);
       $this->assertTrue($result);
     }
 
     public function testRemoveTurfReturnsFalseOnSelectException(): void {
       $this->connectionMock->method('select')->willThrowException(new \Exception('DB error'));
-      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'county' => 'Denver']);
+      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'committee' => 'Denver']);
       $this->assertFalse($result);
     }
 
@@ -797,7 +797,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturn(['turfIndex' => 7, 'turfPDF' => '']);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $this->connectionMock->method('delete')->willThrowException(new \Exception('DB error'));
-      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'county' => 'Denver']);
+      $result = $this->buildTurfs()->removeTurf(['turfIndex' => 7, 'committee' => 'Denver']);
       $this->assertFalse($result);
     }
 
@@ -815,9 +815,9 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->votersMock->method('fetchVotersByTurf')->willReturn([]);
       $this->votersMock->expects($this->once())->method('deleteVotersInTurf')->with(7);
       $this->votersMock->expects($this->once())->method('deleteAddressesInTurf')->with(7);
-      $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => 42, 'county' => 'Denver',
+      $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => 42, 'committee' => 'Denver',
         'turfCut' => 'X', 'turfDelivered' => 'X']);
-      $result = $this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'county' => 'Denver', 'mcid' => 42]);
+      $result = $this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'committee' => 'Denver', 'mcid' => 42]);
       $this->assertTrue($result);
     }
 
@@ -827,7 +827,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $this->connectionMock->method('delete')->willReturn($this->buildDeleteMock());
       $this->votersMock->method('fetchVotersByTurf')->willReturn([111 => [], 222 => [], 333 => []]);
-      $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => 42, 'county' => 'Denver']);
+      $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => 42, 'committee' => 'Denver']);
 
       // The voter rows are deleted before checking which voters are in another turf.
       $calls = [];
@@ -841,13 +841,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->activistCodesMock->expects($this->once())->method('setApiActivistCodeBatch')
         ->with([111, 333], 'NLPVoterAC', 'Remove', $this->anything());
 
-      $this->assertTrue($this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'county' => 'Denver', 'mcid' => 42]));
+      $this->assertTrue($this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'committee' => 'Denver', 'mcid' => 42]));
       $this->assertSame(['deleteVotersInTurf', 'getVanidsInTurfs'], $calls);
     }
 
     public function testDeleteTurfReturnsFalseWhenRemoveTurfFails(): void {
       $this->connectionMock->method('select')->willThrowException(new \Exception('DB error'));
-      $result = $this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'county' => 'Denver', 'mcid' => 42]);
+      $result = $this->buildTurfs()->deleteTurf(['turfIndex' => 7, 'committee' => 'Denver', 'mcid' => 42]);
       $this->assertFalse($result);
     }
 
@@ -880,7 +880,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // -------------------------------------------------------------------------
 
     public function testGetStaleTurfsReturnsBatchedTurfArray(): void {
-      $turf = ['turfIndex' => 7, 'county' => 'Denver'];
+      $turf = ['turfIndex' => 7, 'committee' => 'Denver'];
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($turf, false);
       $selectMock = $this->buildSelectMock($stmtMock);
@@ -1075,7 +1075,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetVoterCountsHdTypeReturnsCount(): void {
       $this->connectionMock->method('select')->willReturn($this->buildCountSelectMock(12));
       $this->configurationMock->method('getCycle')->willReturn('2024');
-      $result = $this->buildTurfs()->getVoterCounts('HD', ['county' => 'Denver', 'hd' => 7], 'Contacted', TRUE);
+      $result = $this->buildTurfs()->getVoterCounts('HD', ['committee' => 'Denver', 'hd' => 7], 'Contacted', TRUE);
       $this->assertSame(12, $result);
     }
 

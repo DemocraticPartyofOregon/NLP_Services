@@ -37,7 +37,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
 
     public function testACoordinatorWithNoCommitteeCantExportEveryCommittee(): void {
       $this->drupalUserMock->method('getCurrentUser')
-        ->willReturn(['roles' => ['authenticated', 'nlp_coordinator'], 'county' => '']);
+        ->willReturn(['roles' => ['authenticated', 'nlp_coordinator'], 'committee' => '']);
       $this->databaseFunctionsMock->expects($this->never())->method('exportTable');
 
       $result = $this->buildController()->exportTable();
@@ -47,7 +47,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
 
     public function testACoordinatorWithANullCommitteeCantExportEveryCommittee(): void {
       $this->drupalUserMock->method('getCurrentUser')
-        ->willReturn(['roles' => ['nlp_coordinator'], 'county' => NULL]);
+        ->willReturn(['roles' => ['nlp_coordinator'], 'committee' => NULL]);
       $this->databaseFunctionsMock->expects($this->never())->method('exportTable');
 
       $result = $this->buildController()->exportTable();
@@ -58,7 +58,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
     public function testACoordinatorCantExportTheActivistCodeHistory(): void {
       $_GET = ['tableName' => 'nlp_ac_history'];
       $this->drupalUserMock->method('getCurrentUser')
-        ->willReturn(['roles' => ['nlp_coordinator'], 'county' => 'Denver']);
+        ->willReturn(['roles' => ['nlp_coordinator'], 'committee' => 'Denver']);
       $this->databaseFunctionsMock->expects($this->never())->method('exportTable');
 
       $this->assertSame('Invalid table name.', $this->buildController()->exportTable()['#markup']);

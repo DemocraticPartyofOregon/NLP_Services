@@ -64,12 +64,12 @@ class McidReassignmentTest extends KernelTestBase {
     $this->connection->insert('nlp_magic_word')
       ->fields(['mcid' => $mcid, 'userName' => "nl$mcid", 'vfid' => 50])->execute();
     $this->connection->insert('nlp_coordinator')
-      ->fields(['mcid' => $mcid, 'county' => 'Denver', 'firstName' => 'A', 'lastName' => 'B',
-        'email' => 'a@b.c', 'scope' => 'county'])->execute();
+      ->fields(['mcid' => $mcid, 'committee' => 'Denver', 'firstName' => 'A', 'lastName' => 'B',
+        'email' => 'a@b.c', 'scope' => 'committee'])->execute();
     $this->connection->insert('nlp_results')
       ->fields(['mcid' => $mcid, 'cycle' => '2026-11', 'contactDate' => '2026-10-01'])->execute();
     $turf = $this->connection->insert('nlp_turf')
-      ->fields(['mcid' => $mcid, 'county' => 'Denver'])->execute();
+      ->fields(['mcid' => $mcid, 'committee' => 'Denver'])->execute();
     $this->connection->insert('nlp_turf_assignment')
       ->fields(['turfId' => $turf, 'mcid' => $mcid])->execute();
     $this->connection->insert('nlp_voter_turf')
@@ -77,11 +77,11 @@ class McidReassignmentTest extends KernelTestBase {
     $this->connection->insert('nlp_awards')
       ->fields(['mcid' => $mcid])->execute();
     $this->connection->insert('nlp_legislative_fixes')
-      ->fields(['mcid' => $mcid, 'county' => 'Denver', 'hd' => 6, 'precinct' => '6.1'])->execute();
+      ->fields(['mcid' => $mcid, 'committee' => 'Denver', 'hd' => 6, 'precinct' => '6.1'])->execute();
     $this->connection->insert('nlp_nls')
-      ->fields(['mcid' => $mcid, 'county' => 'Denver'])->execute();
+      ->fields(['mcid' => $mcid, 'committee' => 'Denver'])->execute();
     $this->connection->insert('nlp_nls_status')
-      ->fields(['mcid' => $mcid, 'county' => 'Denver', 'signedUp' => 'Y', 'notes' => "old $mcid"])->execute();
+      ->fields(['mcid' => $mcid, 'committee' => 'Denver', 'signedUp' => 'Y', 'notes' => "old $mcid"])->execute();
     $this->connection->insert('nlp_mcid_recovery')
       ->fields(['recovery_key' => "key$mcid", 'mcid' => $mcid, 'created' => 1])->execute();
   }
@@ -108,15 +108,15 @@ class McidReassignmentTest extends KernelTestBase {
   public function testOldMcidRowsReplaceRowsTheDuplicateAlreadyHad(): void {
     $this->drupalUser->method('getUserByMcid')->willReturn([]);
     $this->connection->insert('nlp_legislative_fixes')
-      ->fields(['mcid' => self::OLD, 'county' => 'Denver', 'hd' => 6, 'precinct' => 'old'])->execute();
+      ->fields(['mcid' => self::OLD, 'committee' => 'Denver', 'hd' => 6, 'precinct' => 'old'])->execute();
     $this->connection->insert('nlp_legislative_fixes')
-      ->fields(['mcid' => self::NEW, 'county' => 'Denver', 'hd' => 7, 'precinct' => 'new'])->execute();
+      ->fields(['mcid' => self::NEW, 'committee' => 'Denver', 'hd' => 7, 'precinct' => 'new'])->execute();
     $this->connection->insert('nlp_nls_status')
-      ->fields(['mcid' => self::OLD, 'county' => 'Denver', 'notes' => 'old'])->execute();
+      ->fields(['mcid' => self::OLD, 'committee' => 'Denver', 'notes' => 'old'])->execute();
     $this->connection->insert('nlp_nls_status')
-      ->fields(['mcid' => self::NEW, 'county' => 'Denver', 'notes' => 'new'])->execute();
+      ->fields(['mcid' => self::NEW, 'committee' => 'Denver', 'notes' => 'new'])->execute();
     $this->connection->insert('nlp_nls_status')
-      ->fields(['mcid' => self::NEW, 'county' => 'Boulder', 'notes' => 'new elsewhere'])->execute();
+      ->fields(['mcid' => self::NEW, 'committee' => 'Boulder', 'notes' => 'new elsewhere'])->execute();
 
     $this->assertSame(['ok' => TRUE], $this->reassign());
 
@@ -124,7 +124,7 @@ class McidReassignmentTest extends KernelTestBase {
     $this->assertCount(1, $fix);
     $this->assertSame('old', $fix[0]->precinct);
     $status = $this->connection->select('nlp_nls_status', 's')
-      ->fields('s', ['county', 'notes'])->condition('mcid', self::NEW)->orderBy('county')
+      ->fields('s', ['committee', 'notes'])->condition('mcid', self::NEW)->orderBy('committee')
       ->execute()->fetchAllKeyed();
     $this->assertSame(['Boulder' => 'new elsewhere', 'Denver' => 'old'], $status);
   }

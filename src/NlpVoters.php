@@ -829,9 +829,9 @@ class NlpVoters {
   {
     try {
       $query = $this->connection->select(self::VOTER_TURF_TBL, 'g');
-      $query->addField('g', 'county');
+      $query->addField('g', 'committee');
       $query->distinct();
-      $query->orderBy('county');
+      $query->orderBy('committee');
       $result = $query->execute();
     }
     catch (Exception $e) {
@@ -843,8 +843,8 @@ class NlpVoters {
     do {
       $record = $result->fetchAssoc();
       if(empty($record)) {break;}
-      if(!empty($record['county'])) {
-        $committeeNames[] = $record['county'];
+      if(!empty($record['committee'])) {
+        $committeeNames[] = $record['committee'];
       }
     } while (TRUE);
     return $committeeNames;

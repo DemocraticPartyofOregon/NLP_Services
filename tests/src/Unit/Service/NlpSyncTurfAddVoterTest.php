@@ -301,7 +301,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->method('createTurfVoter')
         ->with([
           'mcid' => 42,
-          'county' => 'Multnomah',
+          'committee' => 'Multnomah',
           'turfIndex' => 5,
           'vanid' => 10001,
         ])

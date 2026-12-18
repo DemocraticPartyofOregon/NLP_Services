@@ -12,7 +12,7 @@ class NlpTurfAssignments
 
   protected Connection $connection;
 
-  public function __construct($connection)
+  public function __construct(Connection $connection)
   {
     $this->connection = $connection;
   }
@@ -143,12 +143,13 @@ class NlpTurfAssignments
    */
   public function decodeTurfAssignmentHeader(array $fileHdr): array
   {
+    // A file exported before V7_4 calls the committee column 'county'.
     $hdrErr = $hdrPos = [];
     $awardHeader = $this->getAssignmentColumnNames();
     foreach ($awardHeader as $columnName) {
       $found = FALSE;
       foreach ($fileHdr as $fileCol => $fileColName) {
-        if (trim($fileColName) == $columnName) {
+        if (trim($fileColName) == $columnName || ($columnName === 'committee' && trim($fileColName) === 'county')) {
           $hdrPos[$columnName] = $fileCol;
           $found = TRUE;
           break;

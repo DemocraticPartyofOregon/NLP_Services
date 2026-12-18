@@ -361,8 +361,8 @@ class ReassignMcidFormTest extends UnitTestCase {
 
   public function testSubmitFormCoordinatorAssignmentsReassignedToNewId(): void {
     $assignments = [
-      ['cIndex' => 5, 'mcid' => self::PREV_ID, 'county' => 'TestCounty'],
-      ['cIndex' => 6, 'mcid' => self::PREV_ID, 'county' => 'OtherCounty'],
+      ['cIndex' => 5, 'mcid' => self::PREV_ID, 'committee' => 'TestCounty'],
+      ['cIndex' => 6, 'mcid' => self::PREV_ID, 'committee' => 'OtherCounty'],
     ];
     $this->coordinatorMock->method('getCoordinatorById')->willReturn($assignments);
     $this->coordinatorMock->expects($this->exactly(2))->method('deleteCoordinator');
@@ -487,7 +487,7 @@ class ReassignMcidFormTest extends UnitTestCase {
   public function testSubmitFormNewNlExistsWithCountyDeletesPreviousNl(): void {
     $this->nlsMock->method('getNlById')
       ->willReturnMap([
-        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'county' => 'TestCounty']],
+        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'committee' => 'TestCounty']],
         [self::PREV_ID, []],
       ]);
     $this->nlsMock->method('getNlsStatus')->willReturn([]);
@@ -500,7 +500,7 @@ class ReassignMcidFormTest extends UnitTestCase {
   public function testSubmitFormNewNlExistsNoPreviousStatusSkipsStatusMerge(): void {
     $this->nlsMock->method('getNlById')
       ->willReturnMap([
-        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'county' => 'TestCounty']],
+        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'committee' => 'TestCounty']],
         [self::PREV_ID, []],
       ]);
     $this->nlsMock->method('getNlsStatus')->willReturn([]);
@@ -513,17 +513,17 @@ class ReassignMcidFormTest extends UnitTestCase {
   public function testSubmitFormNewNlExistsMergesStatusFlagsFromPrevious(): void {
     $this->nlsMock->method('getNlById')
       ->willReturnMap([
-        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'county' => 'TestCounty']],
+        [self::NEW_ID,  ['mcid' => self::NEW_ID, 'committee' => 'TestCounty']],
         [self::PREV_ID, []],
       ]);
     $previousStatus = [
-      'mcid' => self::PREV_ID, 'county' => 'TestCounty',
+      'mcid' => self::PREV_ID, 'committee' => 'TestCounty',
       'signedUp' => TRUE, 'turfCut' => FALSE,
       'turfDelivered' => TRUE, 'resultsReported' => FALSE,
       'asked' => 'Y', 'notes' => 'previous notes',
     ];
     $newStatus = [
-      'mcid' => self::NEW_ID, 'county' => 'TestCounty',
+      'mcid' => self::NEW_ID, 'committee' => 'TestCounty',
       'signedUp' => FALSE, 'turfCut' => FALSE,
       'turfDelivered' => FALSE, 'resultsReported' => FALSE,
       'asked' => NlpNls::DASH, 'notes' => '',
@@ -552,13 +552,13 @@ class ReassignMcidFormTest extends UnitTestCase {
   // -------------------------------------------------------------------------
 
   public function testSubmitFormPreviousNlOnlyCreatesNlWithNewId(): void {
-    $prevNl = ['mcid' => self::PREV_ID, 'county' => 'TestCounty', 'firstName' => 'Jane'];
+    $prevNl = ['mcid' => self::PREV_ID, 'committee' => 'TestCounty', 'firstName' => 'Jane'];
     $this->nlsMock->method('getNlById')
       ->willReturnMap([
         [self::NEW_ID,  []],
         [self::PREV_ID, $prevNl],
       ]);
-    $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => self::PREV_ID, 'county' => 'TestCounty']);
+    $this->nlsMock->method('getNlsStatus')->willReturn(['mcid' => self::PREV_ID, 'committee' => 'TestCounty']);
     $this->nlsMock->expects($this->once())->method('deleteNl')->with(self::PREV_ID);
     $this->nlsMock->expects($this->once())
       ->method('createNl')
@@ -569,8 +569,8 @@ class ReassignMcidFormTest extends UnitTestCase {
   }
 
   public function testSubmitFormPreviousNlOnlyTransfersStatusToNewId(): void {
-    $prevNl = ['mcid' => self::PREV_ID, 'county' => 'TestCounty', 'firstName' => 'Jane'];
-    $prevStatus = ['mcid' => self::PREV_ID, 'county' => 'TestCounty'];
+    $prevNl = ['mcid' => self::PREV_ID, 'committee' => 'TestCounty', 'firstName' => 'Jane'];
+    $prevStatus = ['mcid' => self::PREV_ID, 'committee' => 'TestCounty'];
     $this->nlsMock->method('getNlById')
       ->willReturnMap([
         [self::NEW_ID,  []],

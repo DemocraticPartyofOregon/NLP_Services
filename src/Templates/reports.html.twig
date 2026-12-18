@@ -9,8 +9,8 @@ Links for functions to create reports.
 {% set minivan = path('nlpservices.import_minivan_form') %}
 {% set exportNlsStatus = path('nlpservices.export_nls_status_form') %}
 {% set turfStatus = path('nlpservices.export_report', {'statusType': 'nlp_turf_status' } ) %}
-{% set turfList = path('nlpservices.export_table', {'tableName': 'nlp_turf' , 'option': 'county'}) %}
-{% set exportTurfAssignments = path('nlpservices.export_table', {'tableName': 'nlp_turf_assignment' , 'option': 'county'}) %}
+{% set turfList = path('nlpservices.export_table', {'tableName': 'nlp_turf' , 'option': 'committee'}) %}
+{% set exportTurfAssignments = path('nlpservices.export_table', {'tableName': 'nlp_turf_assignment' , 'option': 'committee'}) %}
 {% set importStateEarlyVoting = path('nlpservices.import_state_early_voting_form') %}
 {% set importCountyEarlyVoting = path('nlpservices.import_county_early_voting_form') %}
 

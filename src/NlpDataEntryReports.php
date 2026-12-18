@@ -71,7 +71,7 @@ class NlpDataEntryReports
    * @param array $report - The report data for the voter.
    *              'vanid' => The Voter Access Number (VANID) of the voter.
    *              'mcid' => The MyCampaign ID for the NL.
-   *              'county' => The committee of the NL who reported it.
+   *              'committee' => The committee of the NL who reported it.
    * 
    * @param array $action - The action array containing the contact method and hostile status.
    *              'contactMethod' => The contact method ID.
@@ -100,7 +100,7 @@ class NlpDataEntryReports
     $this->apiActivistCodesObj->setApiActivistCode($request);
     
     // Results reported by this NL.
-    $this->nlsObj->resultsReported($report['mcid'], $report['county']);
+    $this->nlsObj->resultsReported($report['mcid'], $report['committee']);
     $this->awardsObj->nlParticipation($report['mcid'], 'Completed');
     
     // Remember the state of the NLP Hostile activist code in VoteBuilder.
@@ -115,7 +115,7 @@ class NlpDataEntryReports
    * @param array $report - The report data for the voter.
    *              'vanid' => The Voter Access Number (VANID) of the voter.
    *              'mcid' => The MyCampaign ID for the NL.
-   *              'county' => The committee of the NL who reported it.
+   *              'committee' => The committee of the NL who reported it.
    *              'contactDate' => The date of the voter contact.
    *
    * @param array $action - The action array containing the contact method and hostile status.
@@ -160,13 +160,13 @@ class NlpDataEntryReports
     $turfVoter = [];
     $turfVoter['vanid'] = $report['vanid'];
     $turfVoter['mcid'] = $report['mcid'];
-    $turfVoter['county'] = $report['county'];
+    $turfVoter['committee'] = $report['committee'];
     $turfVoter['turfIndex'] = $action['turfIndex'];
     $turfVoter['attemptedContact'] = $rIndex;
     $this->votersObj->updateTurfVoter($turfVoter);
 
     // Results reported by this NL.
-    $this->nlsObj->resultsReported($report['mcid'], $report['county']);
+    $this->nlsObj->resultsReported($report['mcid'], $report['committee']);
     $this->awardsObj->nlParticipation($report['mcid'], 'Completed');
   }
   
@@ -176,7 +176,7 @@ class NlpDataEntryReports
    * @param array $report - The report data for the voter.
    *             'vanid' => The Voter Access Number (VANID) of the voter.
    *             'mcid' => The MyCampaign ID for the NL.
-   *             'county' => The committee of the NL who reported it.
+   *             'committee' => The committee of the NL who reported it.
    *             'contactDate' => The date of the voter contact.
    *
    * @param array $action - The action array containing the contact method and attempt result.
@@ -229,13 +229,13 @@ class NlpDataEntryReports
     $turfVoter = [];
     $turfVoter['vanid'] = $report['vanid'];
     $turfVoter['mcid'] = $report['mcid'];
-    $turfVoter['county'] = $report['county'];
+    $turfVoter['committee'] = $report['committee'];
     $turfVoter['turfIndex'] = $action['turfIndex'];
     $turfVoter['attemptedContact'] = $rIndex;
     $this->votersObj->updateTurfVoter($turfVoter);
     
     // This NL has reported results.
-    $this->nlsObj->resultsReported($report['mcid'], $report['county']);
+    $this->nlsObj->resultsReported($report['mcid'], $report['committee']);
     $this->awardsObj->nlParticipation($report['mcid'], 'Completed');
     return self::SAVED;
   }
@@ -536,7 +536,7 @@ class NlpDataEntryReports
    * @param array $report - The report data for the voter.
    *             'vanid' => The Voter Access Number (VANID) of the voter.
    *            'mcid' => The MyCampaign ID for the NL.
-   *            'county' => The committee of the NL who reported it.
+   *            'committee' => The committee of the NL who reported it.
    *            'contactDate' => The date of the voter contact.
    * @param array $action - The action array containing the contact method and turf index.
    *            'contactMethod' => The contact method ID.
@@ -592,7 +592,7 @@ class NlpDataEntryReports
     $this->votersObj->setMovedStatus($action['turfIndex'], $vanid, TRUE);
     
     // Results reported by this NL.
-    $this->nlsObj->resultsReported($report['mcid'], $report['county']);
+    $this->nlsObj->resultsReported($report['mcid'], $report['committee']);
     $this->awardsObj->nlParticipation($report['mcid'], 'Completed');
   }
   
@@ -604,7 +604,7 @@ class NlpDataEntryReports
    * @param array $report - The report data for the voter.
    *             'vanid' => The Voter Access Number (VANID) of the voter.
    *            'mcid' => The MyCampaign ID for the NL.
-   *           'county' => The committee of the NL who reported it.
+   *           'committee' => The committee of the NL who reported it.
    * @param array $action - The action array containing the contact method and survey response
    *            'contactMethod' => The contact method ID.
    *           'surveyResponse' => The survey response ID for the pledge to vote.
@@ -621,7 +621,7 @@ class NlpDataEntryReports
     
     $cid = $action['contactMethod'];
     $rid = $action['surveyResponse'];
-    $committee = $report['county'];
+    $committee = $report['committee'];
     $mcid = $report['mcid'];
     $contactMethod = $this->nlpConfigurationObj->getContactMethod($cid);
 
@@ -667,7 +667,7 @@ class NlpDataEntryReports
     $turfVoter = [
       'vanid' => $vanid,
       'mcid' => $mcid,
-      'county' => $committee,
+      'committee' => $committee,
       'turfIndex' => $turfIndex,
       'pledgedToVote' => $rIndex,
     ];

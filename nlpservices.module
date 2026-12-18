@@ -485,15 +485,15 @@ function nlpservices_cron (): void
   if($enableTurfResync && $resyncCheckTime) {
     $resyncTurfObj = Drupal::service('nlpservices.resync_turf');
     $turfsObj = Drupal::service('nlpservices.turfs');
-    $countiesWithTurfs = $turfsObj->getCommitteesWithTurfs();
+    $committeesWithTurfs = $turfsObj->getCommitteesWithTurfs();
     $queue = Drupal::queue('nlpservices_resync_turfs_queue');
 
     $startTime = time();
     $queueStart = TRUE;
-    foreach ($countiesWithTurfs as $county) {
-      $queueItems = $resyncTurfObj->turfsToResyncCheck($county);
+    foreach ($committeesWithTurfs as $committee) {
+      $queueItems = $resyncTurfObj->turfsToResyncCheck($committee);
       if(empty($queueItems)) { continue; }
-      // We have a county with at least one turf to check.
+      // We have a committee with at least one turf to check.
       $turfCount = 0;
       if($queueStart) {
         // Mark the first turf to start the timing the resyncing process.
@@ -505,13 +505,13 @@ function nlpservices_cron (): void
         $queue->createItem($queueItem);
         $turfCount = $turfCount + count($queueItem['turfIndexes']);
       }
-      Drupal::logger('nlpservices')->notice("Resync turf check for county: $county turf count: $turfCount");
+      Drupal::logger('nlpservices')->notice("Resync turf check for committee: $committee turf count: $turfCount");
     }
 
     // If there was at least one turf to check, add a final item to mark the end of the queue.
     if(!$queueStart) {
       $queueItem = [
-        'county' => 'lastCounty',
+        'committee' => 'lastCommittee',
         'queueStart' => 'end',
         'turfIndexes' => []
       ];
@@ -570,7 +570,7 @@ function nlpservices_custom_validation(array $form, FormStateInterface $form_sta
   $committees = Drupal::service('nlpservices.configuration')->getCommitteeNames();
   if(empty($committee)) {return;}
   if($committee == 'State' || !in_array($committee, $committees)) {
-    $form_state->setErrorByName('field_committee', t('Invalid county name.'));
+    $form_state->setErrorByName('field_committee', t('Invalid committee name.'));
   }
 }
 

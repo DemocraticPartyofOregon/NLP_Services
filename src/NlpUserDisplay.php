@@ -53,7 +53,7 @@ class NlpUserDisplay
         $column['email'] = $user['email'];
       }
       if(!$loginReminder) {
-        $column['county'] = $user['county'];
+        $column['committee'] = $user['committee'];
       }
       $roleDisplay = '';
       $roles = $user['roles'];

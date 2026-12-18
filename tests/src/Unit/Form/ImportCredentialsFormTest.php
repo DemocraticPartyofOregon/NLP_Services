@@ -222,7 +222,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     // -------------------------------------------------------------------------
 
     private function headerColumns(): array {
-      return ['mcid', 'userName', 'magicWord', 'hd', 'created', 'access', 'roles', 'county'];
+      return ['mcid', 'userName', 'magicWord', 'hd', 'created', 'access', 'roles', 'committee'];
     }
 
     private function baseRow(array $overrides = []): array {
@@ -234,7 +234,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         'created'   => '2024-01-01',
         'access'    => '2024-01-02',
         'roles'     => '',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
       ];
       $row = array_merge($defaults, $overrides);
       $ordered = [];
@@ -346,34 +346,34 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->submitFormWithRows([$this->baseRow(['roles' => 'not-json'])]);
     }
 
-    public function testSubmitFormImportSavesTheCommitteeColumnAsCounty(): void {
-      // The credentials table's column is county; a 'committee' key would
-      // be saved as a column the table doesn't have.
-      $headers = array_map(fn($col) => $col === 'county' ? 'committee' : $col, $this->headerColumns());
+    public function testSubmitFormImportSavesTheCommitteeColumn(): void {
       $this->magicWordMock->expects($this->once())
         ->method('updateCredentials')
-        ->with($this->callback(fn(array $c): bool => $c['county'] === 'Denver'
-          && !array_key_exists('committee', $c)));
-
-      $this->submitFormWithRows([$this->baseRow()], 'import', FALSE, $headers);
-    }
-
-    public function testSubmitFormImportKeepsTheCountyColumnOfAnOlderExport(): void {
-      $this->magicWordMock->expects($this->once())
-        ->method('updateCredentials')
-        ->with($this->callback(fn(array $c): bool => $c['county'] === 'Denver'));
+        ->with($this->callback(fn(array $c): bool => $c['committee'] === 'Denver'
+          && !array_key_exists('county', $c)));
 
       $this->submitFormWithRows([$this->baseRow()]);
     }
 
+    public function testSubmitFormImportReadsTheCountyColumnOfAnOlderExport(): void {
+      // Files exported before V7_4 call the committee column county; the
+      // table has no county column, so it is saved as committee.
+      $headers = array_map(fn($col) => $col === 'committee' ? 'county' : $col, $this->headerColumns());
+      $this->magicWordMock->expects($this->once())
+        ->method('updateCredentials')
+        ->with($this->callback(fn(array $c): bool => $c['committee'] === 'Denver'
+          && !array_key_exists('county', $c)));
+
+      $this->submitFormWithRows([$this->baseRow()], 'import', FALSE, $headers);
+    }
+
     public function testSubmitFormVerifyUsesTheCommitteeColumn(): void {
-      $headers = array_map(fn($col) => $col === 'county' ? 'committee' : $col, $this->headerColumns());
       $this->apiNlsMock->expects($this->once())
         ->method('nlExists')
         ->with('Denver', 5001)
         ->willReturn(TRUE);
 
-      $this->submitFormWithRows([$this->baseRow()], 'import', TRUE, $headers);
+      $this->submitFormWithRows([$this->baseRow()], 'import', TRUE);
     }
 
     public function testSubmitFormImportAddsSuccessStatusMessage(): void {

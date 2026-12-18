@@ -69,10 +69,10 @@ class CancelMovedReport extends FormBase
       $form_state->set('reenter',TRUE);
       $form_state->set('options',[]);
       
-      $form_state->set('county', $this->sessionObj->getCommittee());
+      $form_state->set('committee', $this->sessionObj->getCommittee());
     }
     
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     if(empty($committee)) {
       $messenger = Drupal::messenger();
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));

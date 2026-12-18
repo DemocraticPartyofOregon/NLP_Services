@@ -52,9 +52,9 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function baseCoordinator(): array {
       return [
         'cIndex'       => 5,
-        'county'       => 'Denver',
+        'committee'    => 'Denver',
         'hd'           => 6,
-        'scope'        => 'county',
+        'scope'        => 'committee',
         'precinctList' => '',
         'mcid'         => 42,
       ];
@@ -68,13 +68,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $insertMock = $this->buildInsertMock();
       $insertMock->expects($this->once())->method('execute')->willReturn('1');
       $this->connectionMock->method('insert')->willReturn($insertMock);
-      $this->buildCoordinators()->createCoordinator(['county' => 'Denver', 'hd' => 6]);
+      $this->buildCoordinators()->createCoordinator(['committee' => 'Denver', 'hd' => 6]);
       $this->assertTrue(TRUE);
     }
 
     public function testCreateCoordinatorExceptionHandledGracefully(): void {
       $this->connectionMock->method('insert')->willThrowException(new \Exception('DB error'));
-      $this->buildCoordinators()->createCoordinator(['county' => 'Denver']);
+      $this->buildCoordinators()->createCoordinator(['committee' => 'Denver']);
       $this->assertTrue(TRUE);
     }
 
@@ -89,7 +89,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getCoordinators('Denver');
       $this->assertArrayHasKey(5, $result);
-      $this->assertSame('Denver', $result[5]['county']);
+      $this->assertSame('Denver', $result[5]['committee']);
     }
 
     public function testGetCoordinatorsEmptyResultReturnsEmptyArray(): void {
@@ -131,12 +131,12 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // -------------------------------------------------------------------------
 
     public function testDuplicateScopeCountyExistsReturnsTrue(): void {
-      $countyCoordinators = ['county' => ['cIndex' => 5]];
-      $this->assertTrue($this->buildCoordinators()->duplicateScope('county', '', $countyCoordinators));
+      $countyCoordinators = ['committee' => ['cIndex' => 5]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('committee', '', $countyCoordinators));
     }
 
     public function testDuplicateScopeCountyMissingReturnsFalse(): void {
-      $this->assertFalse($this->buildCoordinators()->duplicateScope('county', '', []));
+      $this->assertFalse($this->buildCoordinators()->duplicateScope('committee', '', []));
     }
 
     public function testDuplicateScopeHdExistsReturnsTrue(): void {
@@ -168,7 +168,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getAllCoordinators('Denver');
       $this->assertArrayHasKey('Denver', $result);
-      $this->assertArrayHasKey('county', $result['Denver']);
+      $this->assertArrayHasKey('committee', $result['Denver']);
     }
 
     public function testGetAllCoordinatorsHdScopeOrganizesUnderHdKey(): void {
@@ -237,7 +237,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getAssignedCoordinator([
-        'county' => 'Denver', 'hd' => 6, 'precinct' => '6.1',
+        'committee' => 'Denver', 'hd' => 6, 'precinct' => '6.1',
       ]);
       $this->assertSame(5, $result['cIndex']);
     }
@@ -248,7 +248,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getAssignedCoordinator([
-        'county' => 'Denver', 'hd' => 6, 'precinct' => '9.9',
+        'committee' => 'Denver', 'hd' => 6, 'precinct' => '9.9',
       ]);
       $this->assertSame(5, $result['cIndex']);
     }
@@ -259,7 +259,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getAssignedCoordinator([
-        'county' => 'Denver', 'hd' => 99, 'precinct' => '9.9',
+        'committee' => 'Denver', 'hd' => 99, 'precinct' => '9.9',
       ]);
       $this->assertSame(5, $result['cIndex']);
     }
@@ -269,7 +269,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturn(false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getAssignedCoordinator([
-        'county' => 'Denver', 'hd' => 6, 'precinct' => '6.1',
+        'committee' => 'Denver', 'hd' => 6, 'precinct' => '6.1',
       ]);
       $this->assertSame([], $result);
     }
@@ -284,7 +284,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
       $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
       $result = $this->buildCoordinators()->getCoordinator([
-        'county' => 'Denver', 'hd' => 6, 'pct' => '6.1',
+        'committee' => 'Denver', 'hd' => 6, 'pct' => '6.1',
       ]);
       $this->assertSame(5, $result['cIndex']);
     }

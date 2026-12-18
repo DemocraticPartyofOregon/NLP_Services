@@ -117,7 +117,7 @@ class NlpVoterAcProcessor {
     if (!empty($missingVanids)) {
       $turf            = $this->turfsObj->getTurf($turfIndex);
       $turfName        = $turf['turfName'] ?? (string) $turfIndex;
-      $committee          = $turf['county'] ?? '';
+      $committee          = $turf['committee'] ?? '';
       $coordinatorName = $this->getCoordinatorName($turf);
 
       // The history of each missing voter, to look for a pattern.
@@ -128,9 +128,9 @@ class NlpVoterAcProcessor {
         $history->record($missingVanids, NlpAcHistory::MISSING, "voter AC check of $turfName (turfIndex $turfIndex)");
       }
       Drupal::logger('nlpservices')->notice(
-        'Missing NLPVoterAC: committee=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids.@history',
+        'Missing NLPVoterAC: committee=@committee, turf=@turf, coordinator=@coordinator, vanids=@vanids.@history',
         [
-          '@county'      => $committee,
+          '@committee'      => $committee,
           '@turf'        => $turfName,
           '@coordinator' => $coordinatorName,
           '@vanids'      => implode(', ', $missingVanids),
@@ -141,9 +141,9 @@ class NlpVoterAcProcessor {
       $adminEmail = $this->nlpConfigurationObj->getNotificationEmail();
       $subject    = t('Missing NLPVoterAC activist codes detected');
       $message    = t(
-        'Missing NLPVoterAC: committee=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids',
+        'Missing NLPVoterAC: committee=@committee, turf=@turf, coordinator=@coordinator, vanids=@vanids',
         [
-          '@county'      => $committee,
+          '@committee'      => $committee,
           '@turf'        => $turfName,
           '@coordinator' => $coordinatorName,
           '@vanids'      => implode(', ', $missingVanids),
@@ -285,7 +285,7 @@ class NlpVoterAcProcessor {
     $turfIndex       = $turfIndexes[$currentTurf];
     $turf            = $this->turfsObj->getTurf($turfIndex);
     $turfName        = $turf['turfName'] ?? (string) $turfIndex;
-    $committee          = $turf['county'] ?? '';
+    $committee          = $turf['committee'] ?? '';
     $coordinatorName = $this->getCoordinatorName($turf);
 
     $voters = array_values($this->votersObj->getVotersInTurf($turfIndex));
@@ -302,7 +302,7 @@ class NlpVoterAcProcessor {
       $context['results']['missingAcRecords'][] = [
         'vanid'       => $vanid,
         'turfName'    => $turfName,
-        'county'      => $committee,
+        'committee'   => $committee,
         'coordinator' => $coordinatorName,
       ];
       $context['results']['votersMissingAc']++;

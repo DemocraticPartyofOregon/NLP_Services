@@ -68,7 +68,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'folderName'    => 'Folder-01',
         'mapRegionName' => 'Region-01',
         'turfCd'        => 1,
-        'county'        => 'Multnomah',
+        'committee'  => 'Multnomah',
         'turfHd'        => 6,
         'turfPrecinct'  => '6.1',
         'doorCount'     => 10,

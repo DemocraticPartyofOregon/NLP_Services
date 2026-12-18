@@ -129,7 +129,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $this->buildFormInstance()->buildForm([], $formState);
 
     $this->assertTrue($formState->get('reenter'));
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
   }
 
   public function testBuildFormSetsPageToDisplayUsersOnFirstRender(): void {
@@ -153,7 +153,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('TestCounty', $formState->get('county_selected'));
+    $this->assertSame('TestCounty', $formState->get('committee_selected'));
   }
 
   public function testBuildFormSkipsInitialisationWhenReenterAlreadySet(): void {
@@ -162,7 +162,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
 
@@ -185,7 +185,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
 
@@ -222,7 +222,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
     $formState->set('search-needle', 'Test');
@@ -247,7 +247,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
 

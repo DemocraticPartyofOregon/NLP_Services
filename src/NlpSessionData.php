@@ -56,10 +56,10 @@ class NlpSessionData
     $currentUser = $this->drupalUser->getCurrentUser();
     $admin = $this->drupalUser->isNlpAdminUser();
     if(empty($committee)) {
-      $committee = empty($currentUser['county']) ? '' : $currentUser['county'];
+      $committee = empty($currentUser['committee']) ? '' : $currentUser['committee'];
       $this->set('Committee', $committee);
-    } elseif(!$admin && $committee != $currentUser['county']) {
-      $committee = $currentUser['county'];
+    } elseif(!$admin && $committee != $currentUser['committee']) {
+      $committee = $currentUser['committee'];
       $this->set('Committee', $committee);
     }
     return $committee;

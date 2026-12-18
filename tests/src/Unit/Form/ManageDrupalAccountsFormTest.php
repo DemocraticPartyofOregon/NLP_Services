@@ -93,7 +93,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       'mcid'      => 100 + $uid,
       'email'     => 'test@example.com',
       'phone'     => '555-1234',
-      'county'    => 'TestCounty',
+      'committee' => 'TestCounty',
       'userName'  => 'test.user',
     ];
   }
@@ -114,7 +114,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       'firstName' => 'Alice',
       'lastName'  => 'Smith',
       'mcid'      => 42,
-      'county'    => 0,
+      'committee' => 0,
       'hd'        => '1',
       'phone'     => '555-1234',
       'uname'     => 'alice.smith',
@@ -132,7 +132,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       'firstName'      => 'Alice',
       'lastName'       => 'Smith',
       'mcid'           => 42,
-      'county'         => 0,
+      'committee'      => 0,
       'hd'             => '1',
       'phone'          => '555-1234',
       'uname'          => 'alice.smith',
@@ -161,7 +161,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $this->buildFormInstance()->buildForm([], $formState);
 
     $this->assertTrue($formState->get('reenter'));
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
     $this->assertSame('displayUsers', $formState->get('page'));
   }
 
@@ -177,7 +177,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
 
@@ -200,7 +200,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
 
@@ -242,7 +242,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('page', 'displayUsers');
     $formState->set('hdOptions', []);
     $formState->set('search-needle', 'Test');
@@ -633,10 +633,10 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $user['roles']  = [0 => 'authenticated', 'nlp_leader' => 'nlp_leader'];
     $user['password'] = 'secret';
 
-    $countyNames  = [0 => 'TestCounty'];
+    $committeeNames  = [0 => 'TestCounty'];
     $currentValue = [];
 
-    $result = $this->buildFormInstance()->displayUser($user, $currentValue, $countyNames);
+    $result = $this->buildFormInstance()->displayUser($user, $currentValue, $committeeNames);
 
     $this->assertArrayHasKey('edit', $result);
     $this->assertArrayHasKey('firstName', $result['edit']);
@@ -656,10 +656,10 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $user['roles']  = [0 => 'authenticated'];
     $user['password'] = 'secret';
 
-    $countyNames  = [0 => 'TestCounty'];
+    $committeeNames  = [0 => 'TestCounty'];
     $currentValue = [];
 
-    $result = $this->buildFormInstance()->displayUser($user, $currentValue, $countyNames);
+    $result = $this->buildFormInstance()->displayUser($user, $currentValue, $committeeNames);
 
     $this->assertArrayNotHasKey('nlp_admin', $result['edit']['selected_roles']['#options']);
     $this->assertArrayHasKey('nlp_leader', $result['edit']['selected_roles']['#options']);
@@ -677,10 +677,10 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $user['lastName']  = 'Doe';
     $user['email']     = 'jane@example.com';
 
-    $countyNames  = [0 => 'TestCounty'];
+    $committeeNames  = [0 => 'TestCounty'];
     $currentValue = [];
 
-    $this->buildFormInstance()->displayUser($user, $currentValue, $countyNames);
+    $this->buildFormInstance()->displayUser($user, $currentValue, $committeeNames);
 
     $this->assertSame('Jane', $currentValue['firstName']);
     $this->assertSame('Doe', $currentValue['lastName']);

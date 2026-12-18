@@ -89,7 +89,7 @@ class DrupalUser {
     $userInfo['firstName'] =
     $userInfo['lastName'] =
     $userInfo['phone'] =
-    $userInfo['county'] =
+    $userInfo['committee'] =
     $userInfo['hd'] =
     $userInfo['created'] =
     $userInfo['login'] = NULL;
@@ -109,7 +109,7 @@ class DrupalUser {
     $userInfo['firstName'] = $user->get('field_first_name')->value;
     $userInfo['lastName'] = $user->get('field_last_name')->value;
     $userInfo['phone'] = $user->get('field_phone')->value;
-    $userInfo['county'] = $user->get('field_committee')->value;
+    $userInfo['committee'] = $user->get('field_committee')->value;
     $userInfo['hd'] = $user->get('field_hd')->value;
     $userInfo['created'] = $user->get('created')->value;
     $userInfo['login'] = $user->get('login')->value;
@@ -387,7 +387,7 @@ class DrupalUser {
    * - `firstName`
    * - `lastName`
    * - `phone`
-   * - `county` (the committee)
+   * - `committee`
    * - `hd`
    * - `mcid` - the MyCampaign id for the user.
    * - `magicWord` - the password for the user.
@@ -404,7 +404,7 @@ class DrupalUser {
    * - `firstName`
    * - `lastName`
    * - `phone`
-   * - `county` (the committee)
+   * - `committee`
    * - `hd`
    * - `mcid`
    * - `roles`
@@ -482,7 +482,7 @@ class DrupalUser {
 
     $newUser->set("field_first_name", $user['firstName']);
     $newUser->set("field_last_name", $user['lastName']);
-    $newUser->set("field_committee", $user['county']);
+    $newUser->set("field_committee", $user['committee']);
     $newUser->set("field_hd", $user['hd']);
     $newUser->set("field_phone", $user['phone']);
 
@@ -561,7 +561,7 @@ class DrupalUser {
         case 'mail':
           $user->setEmail($nlpValue);
           break;
-        case 'county':
+        case 'committee':
           $user->set("field_committee", $nlpValue);
           break;
         case 'hd':
@@ -619,7 +619,7 @@ class DrupalUser {
    * - `firstName`
    * - `lastName`
    * - `phone`
-   * - `county` (the committee)
+   * - `committee`
    * - `mcid`
    * - `magicWord`
    * - `roles`
@@ -643,7 +643,7 @@ class DrupalUser {
       'firstName' => $userInfo['firstName'],
       'lastName' => $userInfo['lastName'],
       'phone' => $userInfo['phone'],
-      'county' => $userInfo['county'],
+      'committee' => $userInfo['committee'],
       'hd' => $userInfo['hd'],
       'mcid' => $userInfo['mcid'],
       'magicWord' => $magicWord,

@@ -120,7 +120,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -145,7 +145,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -173,7 +173,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -194,7 +194,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       TRUE],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -221,7 +221,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', 'Jones'],
       ]);
 
@@ -250,7 +250,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -271,7 +271,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -296,7 +296,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       TRUE],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
       return $formState;

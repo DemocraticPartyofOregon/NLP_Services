@@ -92,7 +92,7 @@ class SyncActiveNlsForm extends FormBase
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
     }
-    $form_state->set('county', $committee);
+    $form_state->set('committee', $committee);
     
     // Search for any folders with the committee name somewhere in the folder name.  We do this because
     // the API can see every folder, regardless of committee, and only committee-specific folders are of
@@ -159,13 +159,13 @@ the NLP Services Admin.</p>',
   {
     $messenger = Drupal::messenger();
     $listId = (int) $form_state->getValue('file_select');
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
 
     // Only one rebuild per committee at a time. The mark also tells a turf sync
     // in this committee that the NLs are being rebuilt.
     if (!$this->nls->startActiveNlsSync($committee)) {
-      $messenger->addError(t('Someone else is already rebuilding the list of active NLs for @county. Wait a few minutes for the rebuild to finish, then sync the active NLs again if you still need to.',
-        ['@county' => $committee]));
+      $messenger->addError(t('Someone else is already rebuilding the list of active NLs for @committee. Wait a few minutes for the rebuild to finish, then sync the active NLs again if you still need to.',
+        ['@committee' => $committee]));
       return;
     }
 
@@ -210,9 +210,9 @@ the NLP Services Admin.</p>',
     $lines = $copied ? file($localFileUrl, FILE_SKIP_EMPTY_LINES) : FALSE;
     $rowCount = ($lines === FALSE) ? 'unreadable' : max(count($lines) - 1, 0);
     Drupal::logger('nlpservices')->notice(
-      'Sync active NLs: committee @county, selected listId @listId, VoteBuilder exported savedListId @exported, file @file has @rows NL rows.',
+      'Sync active NLs: committee @committee, selected listId @listId, VoteBuilder exported savedListId @exported, file @file has @rows NL rows.',
       [
-        '@county' => $committee,
+        '@committee' => $committee,
         '@listId' => $listId,
         '@exported' => $exportJob['savedListId'] ?? 'none',
         '@file' => $localFileUrl,
@@ -230,7 +230,7 @@ the NLP Services Admin.</p>',
     // active NLs.
     $args = [
       'uri'    => $localFileUrl,
-      'county' => $committee,
+      'committee' => $committee,
     ];
     $batch = [
       'title'            => t('Processing sync of active NLs.'),

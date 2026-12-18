@@ -67,7 +67,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function baseNl(array $overrides = []): array {
       return array_replace([
         'mcid'            => 1,
-        'county'          => 'Multnomah',
+        'committee'       => 'Multnomah',
         'hd'              => 6,
         'precinct'        => '6.1',
         'nickname'        => 'Jane',
@@ -158,7 +158,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $path = $this->makeTempFile();
       $this->buildService()->createNlsStatusFile($path, 'Multnomah');
       $headerLine = file($path, FILE_SKIP_EMPTY_LINES)[0];
-      foreach (['mcid', 'county', 'hd', 'email', 'Voters', 'Doors', 'Contact', 'Stamps'] as $col) {
+      foreach (['mcid', 'committee', 'hd', 'email', 'Voters', 'Doors', 'Contact', 'Stamps'] as $col) {
         $this->assertStringContainsString($col, $headerLine);
       }
     }

@@ -92,12 +92,12 @@ class NlpImpersonationTest extends UnitTestCase
   private function coordinator(array $overrides = []): array
   {
     return array_merge(['uid' => 10, 'roles' => ['authenticated', 'nlp_coordinator', 'nlp_leader'],
-      'county' => 'Lane'], $overrides);
+      'committee' => 'Lane'], $overrides);
   }
 
   private function nl(array $overrides = []): array
   {
-    return array_merge(['uid' => 20, 'roles' => ['authenticated', 'nlp_leader'], 'county' => 'Lane',
+    return array_merge(['uid' => 20, 'roles' => ['authenticated', 'nlp_leader'], 'committee' => 'Lane',
       'mcid' => 777], $overrides);
   }
 
@@ -110,21 +110,21 @@ class NlpImpersonationTest extends UnitTestCase
 
   public function testACoordinatorMayNotImpersonateAnNlInAnotherCounty(): void
   {
-    $refusal = $this->service()->impersonationRefusal($this->coordinator(), $this->nl(['county' => 'Linn']));
+    $refusal = $this->service()->impersonationRefusal($this->coordinator(), $this->nl(['committee' => 'Linn']));
     $this->assertStringContainsString('own committee', $refusal);
   }
 
   public function testACoordinatorWithNoCountyMayNotImpersonate(): void
   {
-    $refusal = $this->service()->impersonationRefusal($this->coordinator(['county' => NULL]),
-      $this->nl(['county' => NULL]));
+    $refusal = $this->service()->impersonationRefusal($this->coordinator(['committee' => NULL]),
+      $this->nl(['committee' => NULL]));
     $this->assertStringContainsString('own committee', $refusal);
   }
 
   public function testAnAdminMayImpersonateAnNlInAnyCounty(): void
   {
-    $admin = ['uid' => 10, 'roles' => ['authenticated', 'nlp_admin'], 'county' => 'Lane'];
-    $this->assertSame('', $this->service()->impersonationRefusal($admin, $this->nl(['county' => 'Linn'])));
+    $admin = ['uid' => 10, 'roles' => ['authenticated', 'nlp_admin'], 'committee' => 'Lane'];
+    $this->assertSame('', $this->service()->impersonationRefusal($admin, $this->nl(['committee' => 'Linn'])));
   }
 
   public function testAnotherCoordinatorCannotBeImpersonated(): void
@@ -136,14 +136,14 @@ class NlpImpersonationTest extends UnitTestCase
 
   public function testAnAdminCannotBeImpersonated(): void
   {
-    $admin = ['uid' => 10, 'roles' => ['authenticated', 'nlp_admin'], 'county' => 'Lane'];
+    $admin = ['uid' => 10, 'roles' => ['authenticated', 'nlp_admin'], 'committee' => 'Lane'];
     $target = $this->nl(['roles' => ['authenticated', 'nlp_leader', 'administrator']]);
     $this->assertNotSame('', $this->service()->impersonationRefusal($admin, $target));
   }
 
   public function testAnNlCannotImpersonateAnotherNl(): void
   {
-    $leader = ['uid' => 30, 'roles' => ['authenticated', 'nlp_leader'], 'county' => 'Lane'];
+    $leader = ['uid' => 30, 'roles' => ['authenticated', 'nlp_leader'], 'committee' => 'Lane'];
     $this->assertStringContainsString('Only an NLP Coordinator',
       $this->service()->impersonationRefusal($leader, $this->nl()));
   }
@@ -180,7 +180,7 @@ class NlpImpersonationTest extends UnitTestCase
   public function testSwitchToARefusedNlLeavesTheSessionAlone(): void
   {
     $this->drupalUser->method('getCurrentUser')->willReturn($this->coordinator());
-    $this->drupalUser->method('getUserByUid')->willReturn($this->nl(['county' => 'Linn']));
+    $this->drupalUser->method('getUserByUid')->willReturn($this->nl(['committee' => 'Linn']));
     $this->currentUser->expects($this->never())->method('setAccount');
 
     $service = $this->service();

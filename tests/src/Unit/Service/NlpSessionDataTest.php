@@ -104,7 +104,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // -------------------------------------------------------------------------
 
     public function testGetCommitteeLoadsFromUserWhenSessionEmpty(): void {
-      $this->drupalUserMock->method('getCurrentUser')->willReturn(['county' => 'Multnomah']);
+      $this->drupalUserMock->method('getCurrentUser')->willReturn(['committee' => 'Multnomah']);
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(FALSE);
       $service = $this->buildService();
 
@@ -114,7 +114,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testGetCommitteeReturnsStoredCommitteeForAdmin(): void {
-      $this->drupalUserMock->method('getCurrentUser')->willReturn(['county' => 'Multnomah']);
+      $this->drupalUserMock->method('getCurrentUser')->willReturn(['committee' => 'Multnomah']);
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
       $service = $this->buildService();
       $service->set('Committee', 'Clackamas');
@@ -125,7 +125,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testGetCommitteeOverridesStoredCommitteeForNonAdminWhenMismatch(): void {
-      $this->drupalUserMock->method('getCurrentUser')->willReturn(['county' => 'Washington']);
+      $this->drupalUserMock->method('getCurrentUser')->willReturn(['committee' => 'Washington']);
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(FALSE);
       $service = $this->buildService();
       $service->set('Committee', 'Clackamas');

@@ -63,7 +63,7 @@ class UploadInstructionsForm extends FormBase
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
     }
-    $form_state->set('county',$committee);
+    $form_state->set('committee',$committee);
     
     $current = $this->instructions->getInstructions($committee);
     $form_state->set('current',$current);
@@ -75,8 +75,8 @@ class UploadInstructionsForm extends FormBase
       '<i>Not yet uploaded</u>';
     $form['form-box'] = [
       '#markup' => '<div class="form-box-medium">
-<p>To send a turf to an NL, the county must upload at least one of these instructions.  Normally, the
-canvass instructions are used.   However, if some NLs in the county use postcards, both instructions have a use.
+<p>To send a turf to an NL, the committee must upload at least one of these instructions.  Normally, the
+canvass instructions are used.   However, if some NLs in the committee use postcards, both instructions have a use.
 Those using postcards should be marked in the "CO" column in the display of active NLs as "mail."  Those NLs will see
 the postcard instructions with their turf.</p>'
     ];
@@ -164,7 +164,7 @@ the postcard instructions with their turf.</p>'
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void
   {
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     $current = $form_state->get('current');
   
     $canvass = $_FILES['files']['name']['canvass'];
@@ -207,7 +207,7 @@ the postcard instructions with their turf.</p>'
     $this->fileSystem->moveUploadedFile($temp, $fullName);
     
     $req = array(
-      'county' => $committee,
+      'committee' => $committee,
       'type' => $type,
       'fileName' => $filename,
       'originalFileName' => $newFilename,

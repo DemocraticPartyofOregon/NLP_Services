@@ -246,15 +246,15 @@ class NlpConfiguration
    *
    * Get the names of the VoteBuilder committees that have an API key, other
    * than the State Committee.  In Oregon each committee is a county.  The
-   * list is saved when the API keys are configured, still under the
-   * nlpservices-county-names config key.
+   * list is saved when the API keys are configured, under the
+   * nlpservices-committee-names config key.
    *
    * @return array
    *   Returns an array of committee names.
    */
   public function getCommitteeNames(): array
   {
-    $committees = $this->nlpConfig->get('nlpservices-county-names');
+    $committees = $this->nlpConfig->get('nlpservices-committee-names');
     if (empty($committees)) {
       return [];
     }

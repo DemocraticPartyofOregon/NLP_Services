@@ -90,7 +90,7 @@ class DeleteTurfForm extends FormBase
         $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       $hdOptions = $this->turfs->getTurfHD($committee); // HDs with turfs.
       $turfCount = $this->turfs->getCommitteeTurfCount($committee);
       if($turfCount<$this->turfs::TURF_ALL_MAX ) {
@@ -99,7 +99,7 @@ class DeleteTurfForm extends FormBase
       $this->nlpSessionDataObj->setNewDistricts($hdOptions);
     }
 
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
 
     $this->nlpSessionDataObj->getSavedHdIndex();
     $currentHd = $this->nlpSessionDataObj->getSavedHd();
@@ -235,7 +235,7 @@ class DeleteTurfForm extends FormBase
         return;
 
       default:
-        $committee = $form_state->get('county');
+        $committee = $form_state->get('committee');
         // From the list of turfs in the list, find the ones to be deleted.
         $turfArray = $form_state->get('turfArray');
         $selections = $form_state->get('selections');
@@ -273,7 +273,7 @@ class DeleteTurfForm extends FormBase
             $voterCount = (int) ($turfChoice['voterCount'] ?? 0);
 
             $turf['mcid'] = $mcid;
-            $turf['county'] = $committee;
+            $turf['committee'] = $committee;
             $turf['turfIndex'] = $turfIndex;
 
 
@@ -330,17 +330,17 @@ class DeleteTurfForm extends FormBase
     $inDatabase = [];
     foreach ($missingDbTurfs as $turfIndex => $dbTurf) {
       $inDatabase[] = empty($dbTurf) ? "$turfIndex: not in database"
-        : "$turfIndex: county=" . $dbTurf['county'] . ' hd=' . $dbTurf['turfHd'] . ' mcid=' . $dbTurf['mcid'];
+        : "$turfIndex: committee=" . $dbTurf['committee'] . ' hd=' . $dbTurf['turfHd'] . ' mcid=' . $dbTurf['mcid'];
     }
     Drupal::logger('nlpservices')->notice(
       'Delete turf: turf index(es) @missing not found in the displayed turf list. Selected: @selected. '
-      . 'Turf list: @count turfs, committee=@county, hd=@hd, search=@needle, built @age seconds earlier. '
+      . 'Turf list: @count turfs, committee=@committee, hd=@hd, search=@needle, built @age seconds earlier. '
       . 'Form build @buildId, from form cache: @cached. Database: @inDatabase.',
       [
         '@missing' => implode(', ', array_keys($missingDbTurfs)),
         '@selected' => implode(', ', array_keys($selections)),
         '@count' => count($turfArray),
-        '@county' => $form_state->get('county') ?? '',
+        '@committee' => $form_state->get('committee') ?? '',
         '@hd' => $turfListInfo['hd'] ?? 'unknown',
         '@needle' => ($turfListInfo['needle'] ?? '') === '' ? 'none' : $turfListInfo['needle'],
         '@age' => isset($builtAt) ? time() - $builtAt : 'unknown',

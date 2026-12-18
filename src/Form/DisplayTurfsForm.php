@@ -81,7 +81,7 @@ class DisplayTurfsForm extends FormBase
         $this->messenger()->addWarning($this->t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       $hdOptions = $this->turfsObj->getTurfHD($committee); // HDs with turfs.
       $turfCount = $this->turfsObj->getCommitteeTurfCount($committee);
       if($turfCount<$this->turfsObj::TURF_ALL_MAX ) {
@@ -90,7 +90,7 @@ class DisplayTurfsForm extends FormBase
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
 
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     $this->sessionDataObj->getSavedHdIndex();
     $currentHd = $this->sessionDataObj->getSavedHd();
     [$pctOptions, $currentPctIndex] = $this->buildPrecinctOptions($this->turfsObj, $this->sessionDataObj, $committee, $currentHd);

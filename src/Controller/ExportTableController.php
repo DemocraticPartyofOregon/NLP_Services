@@ -56,7 +56,7 @@ class ExportTableController extends ControllerBase
       return ['#markup' => 'Invalid table name.'];
     }
     if(!$admin) {
-      $committee = $currentUser['county'];
+      $committee = $currentUser['committee'];
       $committee = (empty($committee)) ? '' : (string) $committee;
       // An empty committee exports every committee's rows, which only an
       // admin may see.

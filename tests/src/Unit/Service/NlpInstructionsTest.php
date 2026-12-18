@@ -51,7 +51,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->willReturn($this->buildMergeMock());
 
       $service->createInstructions([
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'canvass',
         'fileName' => 'instructions.pdf',
         'originalFileName' => 'instructions-original.pdf',
@@ -64,7 +64,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $mergeMock->expects($this->once())
         ->method('keys')
         ->with([
-          'county' => 'Denver',
+          'committee' => 'Denver',
           'type' => 'canvass',
         ])
         ->willReturnSelf();
@@ -83,7 +83,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->willReturn($mergeMock);
 
       $this->buildService()->createInstructions([
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'canvass',
         'fileName' => 'instructions.pdf',
         'originalFileName' => 'instructions-original.pdf',
@@ -103,7 +103,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->connectionMock->method('merge')->willReturn($mergeMock);
 
       $this->buildService()->createInstructions([
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'postcard',
         'fileName' => 'postcard.pdf',
       ]);
@@ -115,7 +115,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testCreateInstructionsExceptionDoesNotPropagate(): void {
       $this->connectionMock->method('merge')->willThrowException(new \Exception('DB error'));
       $this->buildService()->createInstructions([
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'canvass',
         'fileName' => 'instructions.pdf',
       ]);
@@ -134,7 +134,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertArrayHasKey('canvass', $result);
       $this->assertArrayHasKey('postcard', $result);
 
-      foreach (['county', 'type', 'fileName', 'originalFileName'] as $key) {
+      foreach (['committee', 'type', 'fileName', 'originalFileName'] as $key) {
         $this->assertSame('', $result['canvass'][$key]);
         $this->assertSame('', $result['postcard'][$key]);
       }
@@ -142,13 +142,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testGetInstructionsReturnsRowsKeyedByInstructionType(): void {
       $canvass = [
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'canvass',
         'fileName' => 'canvass.pdf',
         'originalFileName' => 'canvass-orig.pdf',
       ];
       $postcard = [
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'type' => 'postcard',
         'fileName' => 'postcard.pdf',
         'originalFileName' => 'postcard-orig.pdf',

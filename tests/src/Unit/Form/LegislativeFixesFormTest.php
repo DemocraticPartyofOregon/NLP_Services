@@ -52,7 +52,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         'cd'        => '7',
         'hd'        => '32',
         'precinct'  => '042',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
       ];
     }
 
@@ -78,7 +78,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', NULL],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -95,7 +95,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  ''],
+        ['committee',  ''],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -112,7 +112,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -138,7 +138,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -161,7 +161,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -178,7 +178,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -195,7 +195,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->legFixesMock->expects($this->once())
         ->method('createLegFix')
         ->with($this->callback(function (array $fix): bool {
-          return $fix['county']    === 'Denver'
+          return $fix['committee']    === 'Denver'
             && $fix['mcid']       === '10001'
             && $fix['firstName']  === 'Jane'
             && $fix['lastName']   === 'Doe'
@@ -206,7 +206,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'fix_add_submit']);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getValues')->willReturn([
         'fix_mcid'       => '10001',
         'fix_first_name' => 'Jane',
@@ -235,7 +235,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'fix_add_submit']);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getValues')->willReturn([
         'fix_mcid'       => '',
         'fix_first_name' => '',
@@ -256,8 +256,8 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
     public function testSubmitFormFixDeleteSubmitCallsDeleteLegFixForSelectedItems(): void {
       $existingFixes = [
-        '10001' => ['mcid' => 10001, 'county' => 'Denver'],
-        '10002' => ['mcid' => 10002, 'county' => 'Denver'],
+        '10001' => ['mcid' => 10001, 'committee' => 'Denver'],
+        '10002' => ['mcid' => 10002, 'committee' => 'Denver'],
       ];
 
       $this->legFixesMock->expects($this->once())
@@ -284,8 +284,8 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
     public function testSubmitFormFixDeleteSubmitDeletesMultipleSelectedItems(): void {
       $existingFixes = [
-        '10001' => ['mcid' => 10001, 'county' => 'Denver'],
-        '10002' => ['mcid' => 10002, 'county' => 'Denver'],
+        '10001' => ['mcid' => 10001, 'committee' => 'Denver'],
+        '10002' => ['mcid' => 10002, 'committee' => 'Denver'],
       ];
 
       $this->legFixesMock->expects($this->exactly(2))->method('deleteLegFix');

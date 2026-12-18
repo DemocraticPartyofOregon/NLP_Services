@@ -220,7 +220,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->turfsMock->method('getCommitteeTurfIndexes')->willReturn($indexes);
       $result = $this->buildService()->turfsToResyncCheck('King');
       $this->assertCount(1, $result);
-      $this->assertSame('King', $result[0]['county']);
+      $this->assertSame('King', $result[0]['committee']);
       $this->assertSame($indexes, $result[0]['turfIndexes']);
     }
 
@@ -238,7 +238,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->turfsMock->method('getCommitteeTurfIndexes')->willReturn($indexes);
       $result = $this->buildService()->turfsToResyncCheck('Pierce');
       foreach ($result as $chunk) {
-        $this->assertSame('Pierce', $chunk['county']);
+        $this->assertSame('Pierce', $chunk['committee']);
       }
     }
 
@@ -307,7 +307,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testResyncTurfDeleteNotifyDeletesTurfEvenWhenNlMissing(): void {
       $this->turfsMock->method('getTurf')->willReturn([
-        'county' => 'King', 'mcid' => 42, 'turfName' => 'Test Turf',
+        'committee' => 'King', 'mcid' => 42, 'turfName' => 'Test Turf',
         'nlFirstName' => 'Jane', 'nlLastName' => 'Doe',
       ]);
       $this->turfsMock->expects($this->once())->method('deleteTurf');
@@ -320,7 +320,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testResyncTurfDeleteNotifySkipsEmailWhenNoCoordinator(): void {
       $this->turfsMock->method('getTurf')->willReturn([
-        'county' => 'King', 'mcid' => 42, 'turfName' => 'Test Turf',
+        'committee' => 'King', 'mcid' => 42, 'turfName' => 'Test Turf',
         'nlFirstName' => 'Jane', 'nlLastName' => 'Doe',
       ]);
       $this->nlsMock->method('getNlById')->willReturn([
@@ -335,7 +335,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testResyncTurfDeleteNotifySendsEmailToCoordinator(): void {
       $this->turfsMock->method('getTurf')->willReturn([
-        'county' => 'King', 'mcid' => 42, 'turfName' => 'Elm Street',
+        'committee' => 'King', 'mcid' => 42, 'turfName' => 'Elm Street',
         'nlFirstName' => 'Jane', 'nlLastName' => 'Doe',
       ]);
       $this->nlsMock->method('getNlById')->willReturn([
@@ -381,7 +381,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->with('queueStart', $this->isType('int'));
 
       // Empty turfIndexes so no resyncTurf call is needed.
-      $this->buildService()->processTurfResync(['queueStart' => 'start', 'county' => 'King', 'turfIndexes' => []]);
+      $this->buildService()->processTurfResync(['queueStart' => 'start', 'committee' => 'King', 'turfIndexes' => []]);
     }
 
     public function testProcessTurfResyncEndDisplaysElapsedTime(): void {
@@ -391,7 +391,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->with($this->stringContains('Turf resync queue time:'));
 
       $service = $this->buildPartialService(['resyncTurf']);
-      $service->processTurfResync(['queueStart' => 'end', 'county' => 'King', 'turfIndexes' => []]);
+      $service->processTurfResync(['queueStart' => 'end', 'committee' => 'King', 'turfIndexes' => []]);
     }
 
     public function testProcessTurfResyncEndResetsSessionData(): void {
@@ -411,7 +411,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         });
 
       $service = $this->buildPartialService(['resyncTurf']);
-      $service->processTurfResync(['queueStart' => 'end', 'county' => 'King', 'turfIndexes' => []]);
+      $service->processTurfResync(['queueStart' => 'end', 'committee' => 'King', 'turfIndexes' => []]);
     }
 
     public function testProcessTurfResyncCallsResyncTurfForEachIndex(): void {
@@ -420,7 +420,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->method('resyncTurf')
         ->with('King', $this->anything(), TRUE);
 
-      $service->processTurfResync(['county' => 'King', 'turfIndexes' => [10, 20, 30]]);
+      $service->processTurfResync(['committee' => 'King', 'turfIndexes' => [10, 20, 30]]);
     }
 
     // -------------------------------------------------------------------------

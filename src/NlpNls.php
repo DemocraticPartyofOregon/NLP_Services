@@ -161,7 +161,7 @@ class NlpNls {
   {
     try {
       $this->connection->delete(self::NLS_TBL)
-        ->condition('county', $committee)
+        ->condition('committee', $committee)
         ->execute();
     }
     catch (Exception $e) {
@@ -229,7 +229,7 @@ class NlpNls {
       $query = $this->connection->select(self::NLS_STATUS_TBL, 's');
       $query->fields('s');
       if(!empty($committee)) {
-        $query->condition('county',$committee);
+        $query->condition('committee',$committee);
       }
       $query->condition('mcid',$mcid);
       $result = $query->execute();
@@ -262,7 +262,7 @@ class NlpNls {
     try {
       $query = $this->connection->select(self::NLS_STATUS_TBL, 's');
       $query->fields('s');
-      $query->condition('county',$committee);
+      $query->condition('committee',$committee);
       $query->condition('mcid',$mcids,'IN');
       $result = $query->execute();
       while ($nlStatus = $result->fetchAssoc()) {
@@ -299,7 +299,7 @@ class NlpNls {
       $nlStatus[$nlpKey] = NULL;
     }
     $nlStatus['mcid'] = $mcid;
-    $nlStatus['county'] = $committee;
+    $nlStatus['committee'] = $committee;
     $nlStatus['contact'] = self::CANVASS;
     $nlStatus['asked'] = self::DASH;
     return $nlStatus;
@@ -321,7 +321,7 @@ class NlpNls {
         ->fields($status)
         ->keys([
           'mcid' => $status['mcid'],
-          'county' => $status['county']])
+          'committee' => $status['committee']])
         ->execute();
     }
     catch (Exception $e) {
@@ -372,7 +372,7 @@ class NlpNls {
     try {
       $query = $this->connection->select(self::NLS_TBL, 'n');
       $query->fields('n');
-      $query->condition('n.county',$committee);
+      $query->condition('n.committee',$committee);
       if ($hd != 'All' && !empty($hd)) {
         $query->condition('n.hd',$hd);
       }
@@ -417,7 +417,7 @@ class NlpNls {
       $query = $this->connection->select(self::NLS_TBL, 'n');
       $query->addField('n', 'hd');
       $query->distinct();
-      $query->condition('n.county',$committee);
+      $query->condition('n.committee',$committee);
       $query->orderBy('hd');
       $result = $query->execute();
     }
@@ -447,7 +447,7 @@ class NlpNls {
     try {
       $query = $this->connection->select(self::NLS_TBL, 'n');
       $query->fields('n', ['mcid', 'precinct']);
-      $query->condition('n.county',$committee);
+      $query->condition('n.committee',$committee);
       $result = $query->execute();
     }
     catch (Exception $e) {
@@ -480,7 +480,7 @@ class NlpNls {
       $query = $this->connection->select(self::NLS_TBL, 'n');
       $query->addField('n', 'precinct');
       $query->distinct();
-      $query->condition('n.county',$committee);
+      $query->condition('n.committee',$committee);
       if(!empty($hd)) {
         $query->condition('hd',$hd);
       }
@@ -542,7 +542,7 @@ class NlpNls {
       $query->join(self::NLS_STATUS_TBL, 's', 'n.mcid = s.mcid');
       $query->fields('n');
       $query->fields('s');
-      $query->condition('n.'.'county',$committee);
+      $query->condition('n.committee',$committee);
       if(!empty($hd) && $hd!='All' ) {
         $query->condition('n.'.'hd',$hd);
       }
@@ -589,7 +589,7 @@ class NlpNls {
       $this->connection->update(self::NLS_STATUS_TBL)
         ->fields(['resultsReported' => 'Y',])
         ->condition('mcid',$mcid)
-        ->condition('county',$committee)
+        ->condition('committee',$committee)
         ->execute();
     }
     catch (Exception $e) {
@@ -639,7 +639,7 @@ class NlpNls {
       $query = $this->connection->select(self::NLS_TBL, 'n');
       $query->fields('n');
       if(!empty($committee)) {
-        $query->condition('county', $committee);
+        $query->condition('committee', $committee);
       } elseif (!empty($mcids)) {
         $query->condition('mcid', $mcids, 'IN');
       }
@@ -820,7 +820,7 @@ class NlpNls {
       $query = $this->connection->select(self::NLS_STATUS_TBL, 's');
       $query->addExpression('SUM(CASE WHEN s.signedUp = \'Y\' THEN 1 ELSE 0 END)', 'participatingNls');
       $query->addExpression('SUM(CASE WHEN s.resultsReported = \'Y\' THEN 1 ELSE 0 END)', 'resultsReported');
-      $query->condition('s.county', $committee);
+      $query->condition('s.committee', $committee);
       $result = $query->execute();
     } catch (Exception $e) {
       nlp_debug_msg('getCommitteeNlsParticipation', $e);

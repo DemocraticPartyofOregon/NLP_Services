@@ -17,7 +17,7 @@ class NlpAwards
   protected NlpNls $nlsObj;
   protected DatabaseFunctions $dbFunctionsObj;
 
-  public function __construct($connection, $configurationObj, $nlsObj, $dbFunctionsObj) {
+  public function __construct(Connection $connection, NlpConfiguration $configurationObj, NlpNls $nlsObj, DatabaseFunctions $dbFunctionsObj) {
     $this->connection = $connection;
     $this->configurationObj = $configurationObj;
     $this->nlsObj = $nlsObj;
@@ -222,11 +222,12 @@ class NlpAwards
    */
   public function decodeAwardHeader(array $fileHdr): array
   {
+    // A file exported before V7_4 calls the committee column 'county'.
     $hdrErr = $hdrPos =  [];
     foreach ($this->awardsHeader as $columnName) {
       $found = FALSE;
       foreach ($fileHdr as $fileCol=>$fileColName) {
-        if(trim($fileColName) == $columnName) {
+        if(trim($fileColName) == $columnName || ($columnName === 'committee' && trim($fileColName) === 'county')) {
           $hdrPos[$columnName] = $fileCol;
           $found = TRUE;
           break;

@@ -78,7 +78,7 @@ class NlpCredentialsEmail
       Drupal::logger('nlpservices')->notice('sendCredentialsEmail: NL not found for mcid: '.$mcid);
       return FALSE;
     }
-    $committee = $nl['county'];
+    $committee = $nl['committee'];
     $nlCoordinator = $coordinator ?? $this->coordinatorsObj->getAssignedCoordinator($nl);
     if (empty($nlCoordinator)) {
       $nlCoordinator = [

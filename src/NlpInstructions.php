@@ -10,7 +10,7 @@ class NlpInstructions {
   
   const string INSTRUCTIONS_TBL = "nlp_instructions";
  
-  private array $instructionsList = ['county','type','fileName','originalFileName', ];
+  private array $instructionsList = ['committee','type','fileName','originalFileName', ];
   
   protected Connection $connection;
   
@@ -31,7 +31,7 @@ class NlpInstructions {
    * Creates or updates an instruction entry in the database.
    *
    * @param array $req An associative array containing the required fields:
-   *                    - 'county' (string): The committee associated with the instruction.
+   *                    - 'committee' (string): The committee associated with the instruction.
    *                    - 'type' (string): The type of the instruction.
    *                    - 'fileName' (string): The name of the file to be recorded.
    *                    - 'originalFileName' (string|null): The original name of the file, if applicable.
@@ -43,7 +43,7 @@ class NlpInstructions {
     try {
       $this->connection->merge(self::INSTRUCTIONS_TBL)
         ->keys([
-          'county' => $req['county'],
+          'committee' => $req['committee'],
           'type' => $req['type'],
         ])
         ->fields([
@@ -77,7 +77,7 @@ class NlpInstructions {
     ];
     $query = $this->connection->select(self::INSTRUCTIONS_TBL, 'i');
     $query->fields('i');
-    $query->condition('county',$committee);
+    $query->condition('committee',$committee);
     try {
       $result = $query->execute();
     } catch (Exception $e) {

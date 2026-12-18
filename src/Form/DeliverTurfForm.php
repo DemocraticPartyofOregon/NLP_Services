@@ -125,7 +125,7 @@ class DeliverTurfForm extends FormBase
         $messenger->addError(t('You need to upload the canvass or postcard instructions first.'));
         return [];
       }
-      $form_state->set('county', $committee);
+      $form_state->set('committee', $committee);
 
       $hdOptions = $this->turfsObj->getTurfHD($committee); // HDs with turfs.
       $turfCount = $this->turfsObj->getCommitteeTurfCount($committee);
@@ -135,7 +135,7 @@ class DeliverTurfForm extends FormBase
       $this->nlpSessionDataObj->setNewDistricts($hdOptions);
     }
 
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
 
     $currentHdIndex = $this->nlpSessionDataObj->getSavedHdIndex();
     $currentHd = $this->nlpSessionDataObj->getSavedHd();
@@ -289,7 +289,7 @@ class DeliverTurfForm extends FormBase
 
         foreach ($selections as $turfIndex => $selection) {
 
-          $committee = $form_state->get('county');
+          $committee = $form_state->get('committee');
 
           if (!empty($uploadedFile)) {
             $pdfFileName = strtolower($uploadedFile->getClientOriginalName());
@@ -346,12 +346,12 @@ class DeliverTurfForm extends FormBase
     $region = [
       'hd'=>$turfChoice['turfHd'],
       'pct'=>$turfPrecinct,
-      'county'=>$committee,
+      'committee'=>$committee,
     ];
 
     $nlCoordinator = $this->coordinatorsObj->getCoordinator($region);
     if (empty($nlCoordinator)) {
-      $messenger->addError(t('A coordinator for the county must be assigned before you can send a
+      $messenger->addError(t('A coordinator for the committee must be assigned before you can send a
                       notification of a turf to @first @last', [
         '@first' => $turfChoice['nlFirstName'],
         '@last'  => $turfChoice['nlLastName'],

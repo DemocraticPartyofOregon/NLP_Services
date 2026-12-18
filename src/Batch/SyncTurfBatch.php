@@ -37,7 +37,7 @@ class SyncTurfBatch {
       }
       // The batch reported success but the sync never recorded its results, so
       // there is no NL or turf to report on.
-      if (empty($results['mcid']) || empty($results['county'])) {
+      if (empty($results['mcid']) || empty($results['committee'])) {
         Drupal::logger('nlpservices')->error('Sync turf batch finished without results. Result keys: @keys',
           ['@keys' => implode(', ', array_keys($results)) ?: 'none']);
         $messenger->addWarning(t('The turf sync finished but did not report its results. Check the NL\'s turfs to see whether the turf was checked in, and sync it again if it was not.'));
@@ -49,7 +49,7 @@ class SyncTurfBatch {
       $messages[] = t('@turfName has been successfully checked in.', ['@turfName' => $turfName]);
 
       $mcid      = (int) $results['mcid'];
-      $committee    = $results['county'];
+      $committee    = $results['committee'];
       $turfs     = $turfsObj->turfExists($mcid, $committee);
       $turfCount = $turfs['turfCnt'] ?? 0;
       $nickname  = $results['nickname'];

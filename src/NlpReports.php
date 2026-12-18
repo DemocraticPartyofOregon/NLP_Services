@@ -888,7 +888,7 @@ class NlpReports {
     try {
       $query = $this->connection->select(self::NLP_RESULTS_TBL, 'r');
       $query->fields('r');
-      $query->condition('county',$committee);
+      $query->condition('committee',$committee);
       $query->condition('cycle',$this->cycle);
       $result = $query->execute();
     }

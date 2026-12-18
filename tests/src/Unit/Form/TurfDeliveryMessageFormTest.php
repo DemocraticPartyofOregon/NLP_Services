@@ -106,7 +106,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('county_select', $formState->get('page'));
+    $this->assertSame('committee_select', $formState->get('page'));
   }
 
   public function testBuildFormFirstRenderAdminSetsAdminTrue(): void {
@@ -129,7 +129,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('edit_county', $formState->get('page'));
+    $this->assertSame('edit_committee', $formState->get('page'));
   }
 
   public function testBuildFormFirstRenderNonAdminSetsAdminFalse(): void {
@@ -152,7 +152,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('<p>Welcome @coordinatorContactInfo</p>', $formState->get('countyMsg'));
+    $this->assertSame('<p>Welcome @coordinatorContactInfo</p>', $formState->get('committeeMsg'));
   }
 
   public function testBuildFormFirstRenderNonAdminSetsCountySelected(): void {
@@ -162,7 +162,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('TestCounty', $formState->get('county_selected'));
+    $this->assertSame('TestCounty', $formState->get('committee_selected'));
   }
 
   // -------------------------------------------------------------------------
@@ -173,7 +173,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $this->drupalUserMock->expects($this->never())->method('isNlpAdminUser');
     $this->turfMsgMock->expects($this->never())->method('getTurfMsg');
 
-    $formState = $this->reenterState('county_select');
+    $formState = $this->reenterState('committee_select');
     $this->buildFormInstance()->buildForm([], $formState);
   }
 
@@ -182,36 +182,36 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
   // -------------------------------------------------------------------------
 
   public function testBuildFormCountySelectPageContainsSelectAndSubmit(): void {
-    $formState = $this->reenterState('county_select');
+    $formState = $this->reenterState('committee_select');
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertArrayHasKey('county_select', $form);
-    $this->assertSame('select', $form['county_select']['#type']);
-    $this->assertArrayHasKey('county_select_submit', $form);
-    $this->assertSame('submit', $form['county_select_submit']['#type']);
+    $this->assertArrayHasKey('committee_select', $form);
+    $this->assertSame('select', $form['committee_select']['#type']);
+    $this->assertArrayHasKey('committee_select_submit', $form);
+    $this->assertSame('submit', $form['committee_select_submit']['#type']);
   }
 
   public function testBuildFormCountySelectOffersStateOptionFirst(): void {
-    $formState = $this->reenterState('county_select');
+    $formState = $this->reenterState('committee_select');
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
 
-    $options = $form['county_select']['#options'];
+    $options = $form['committee_select']['#options'];
     $this->assertSame(TurfDeliveryMessageForm::STATE_OPTION, array_key_first($options));
     $this->assertStringContainsString('Oregon', $options[TurfDeliveryMessageForm::STATE_OPTION]);
     $this->assertSame('TestCounty', $options['TestCounty']);
   }
 
   public function testBuildFormEditCountyHeadingUsesSelectedCounty(): void {
-    $formState = $this->reenterState('edit_county', [
-      'county_selected' => 'OtherCounty',
-      'countyMsg'       => '',
+    $formState = $this->reenterState('edit_committee', [
+      'committee_selected' => 'OtherCounty',
+      'committeeMsg'       => '',
     ]);
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertStringContainsString('OtherCounty', $form['edit-box']['county-name']['#markup']);
+    $this->assertStringContainsString('OtherCounty', $form['edit-box']['committee-name']['#markup']);
   }
 
   public function testBuildFormEditStatePageContainsBodyAndSubmit(): void {
@@ -227,9 +227,9 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
   }
 
   public function testBuildFormEditCountyPageContainsBodyAndSubmit(): void {
-    $formState = $this->reenterState('edit_county', [
-      'county_selected' => 'TestCounty',
-      'countyMsg'       => '<p>County msg</p>',
+    $formState = $this->reenterState('edit_committee', [
+      'committee_selected' => 'TestCounty',
+      'committeeMsg'       => '<p>County msg</p>',
     ]);
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
@@ -237,12 +237,12 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $this->assertArrayHasKey('edit-box', $form);
     $this->assertArrayHasKey('body', $form['edit-box']);
     $this->assertSame('text_format', $form['edit-box']['body']['#type']);
-    $this->assertArrayHasKey('county_edit', $form['edit-box']);
-    $this->assertSame('submit', $form['edit-box']['county_edit']['#type']);
+    $this->assertArrayHasKey('committee_edit', $form['edit-box']);
+    $this->assertSame('submit', $form['edit-box']['committee_edit']['#type']);
   }
 
   public function testBuildFormAttachesLibrary(): void {
-    $formState = $this->reenterState('county_select');
+    $formState = $this->reenterState('committee_select');
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
 
@@ -258,8 +258,8 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
       ->onlyMethods(['setRebuild'])
       ->getMock();
     $formState->expects($this->once())->method('setRebuild');
-    $formState->set('page', 'county_select');
-    $formState->setValue('county_select', 'TestCounty');
+    $formState->set('page', 'committee_select');
+    $formState->setValue('committee_select', 'TestCounty');
 
     $this->turfMsgMock->method('getTurfMsg')->willReturn('');
 
@@ -276,8 +276,8 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
       ->willReturn('<p>State @coordinatorContactInfo</p>');
 
     $formState = new FormState();
-    $formState->set('page', 'county_select');
-    $formState->setValue('county_select', TurfDeliveryMessageForm::STATE_OPTION);
+    $formState->set('page', 'committee_select');
+    $formState->setValue('committee_select', TurfDeliveryMessageForm::STATE_OPTION);
 
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
@@ -293,15 +293,15 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
       ->willReturn('<p>County @coordinatorContactInfo</p>');
 
     $formState = new FormState();
-    $formState->set('page', 'county_select');
-    $formState->setValue('county_select', 'TestCounty');
+    $formState->set('page', 'committee_select');
+    $formState->setValue('committee_select', 'TestCounty');
 
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
-    $this->assertSame('edit_county', $formState->get('page'));
-    $this->assertSame('TestCounty', $formState->get('county_selected'));
-    $this->assertSame('<p>County @coordinatorContactInfo</p>', $formState->get('countyMsg'));
+    $this->assertSame('edit_committee', $formState->get('page'));
+    $this->assertSame('TestCounty', $formState->get('committee_selected'));
+    $this->assertSame('<p>County @coordinatorContactInfo</p>', $formState->get('committeeMsg'));
   }
 
   public function testSubmitFormEditStateMissingTagAddsErrorAndDoesNotCallPutTurfMsg(): void {
@@ -341,7 +341,7 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
-    $this->assertSame('county_select', $formState->get('page'));
+    $this->assertSame('committee_select', $formState->get('page'));
   }
 
   public function testSubmitFormEditStateTagAtStartIsAccepted(): void {
@@ -362,8 +362,8 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $this->messengerMock->expects($this->once())->method('addError');
 
     $formState = new FormState();
-    $formState->set('page', 'edit_county');
-    $formState->set('county_selected', 'TestCounty');
+    $formState->set('page', 'edit_committee');
+    $formState->set('committee_selected', 'TestCounty');
     $formState->set('admin', TRUE);
     $formState->setValue('body', ['value' => '<p>No tag here</p>']);
 
@@ -378,8 +378,8 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
       ->with('TestCounty', $msg);
 
     $formState = new FormState();
-    $formState->set('page', 'edit_county');
-    $formState->set('county_selected', 'TestCounty');
+    $formState->set('page', 'edit_committee');
+    $formState->set('committee_selected', 'TestCounty');
     $formState->set('admin', TRUE);
     $formState->setValue('body', ['value' => $msg]);
 
@@ -392,15 +392,15 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $this->turfMsgMock->method('putTurfMsg');
 
     $formState = new FormState();
-    $formState->set('page', 'edit_county');
-    $formState->set('county_selected', 'TestCounty');
+    $formState->set('page', 'edit_committee');
+    $formState->set('committee_selected', 'TestCounty');
     $formState->set('admin', TRUE);
     $formState->setValue('body', ['value' => $msg]);
 
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
-    $this->assertSame('county_select', $formState->get('page'));
+    $this->assertSame('committee_select', $formState->get('page'));
   }
 
   public function testSubmitFormEditCountyNonAdminStaysOnEditCountyAfterSave(): void {
@@ -408,15 +408,15 @@ class TurfDeliveryMessageFormTest extends UnitTestCase {
     $this->turfMsgMock->method('putTurfMsg');
 
     $formState = new FormState();
-    $formState->set('page', 'edit_county');
-    $formState->set('county_selected', 'TestCounty');
+    $formState->set('page', 'edit_committee');
+    $formState->set('committee_selected', 'TestCounty');
     $formState->set('admin', FALSE);
     $formState->setValue('body', ['value' => $msg]);
 
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
-    $this->assertSame('edit_county', $formState->get('page'));
+    $this->assertSame('edit_committee', $formState->get('page'));
   }
 
 }

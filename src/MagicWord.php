@@ -18,7 +18,7 @@ class MagicWord {
   protected Connection $connection;
   protected NlpEncryption $nlpEncryptObj;
 
-  public function __construct( $config,  $connection, $nlpEncryptObj) {
+  public function __construct(ConfigFactoryInterface $config, Connection $connection, NlpEncryption $nlpEncryptObj) {
     $this->config = $config;
     $this->connection = $connection;
     $this->nlpEncryptObj = $nlpEncryptObj;
@@ -170,7 +170,7 @@ class MagicWord {
       'mcid' => $mcid,
       'userName' => $userName,
       'email' => $email,
-      'county' => '',
+      'committee' => '',
       'hd' => 0,
       'roles' => '',
       'access' => 0,

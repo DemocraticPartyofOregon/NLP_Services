@@ -182,7 +182,7 @@ class NlpMinivan {
       $result['nickname'] = (empty($nl['nickname']))?$nl['firstName']:$nl['nickname'];
       $result['firstName'] = $nl['firstName'];
       $result['lastName'] = $nl['lastName'];
-      $result['county'] = $nl['county'];
+      $result['committee'] = $nl['committee'];
       $result['cd'] = $cd;
     }
     return $result;
@@ -288,7 +288,7 @@ class NlpMinivan {
       $nl = $this->nlsObj->getNlById($mcid);
       if(!empty($nl)) {  // The voter's turf can outlive the NL's record.
         $result['nickname'] = (empty($nl['nickname']))?$nl['firstName']:$nl['nickname'];
-        $result['county'] = $nl['county'];
+        $result['committee'] = $nl['committee'];
       }
       $result['cd'] = $cd;
       $report['mcid'] = $mcid;
@@ -462,7 +462,7 @@ class NlpMinivan {
     $this->nlpReportsObj->setNlReport($result);
 
     // Results reported by this NL.
-    $this->nlsObj->resultsReported($mcid,$result['county']);
+    $this->nlsObj->resultsReported($mcid,$result['committee']);
 
     // Remember the state of the NLP Hostile.
     $voterStatus = $this->voterObj->getVoterStatus($vanid);
@@ -525,7 +525,7 @@ class NlpMinivan {
 
     $nl = $this->nlsObj->getNlById($mcid);
     if(!empty($nl)) {
-      $result['county'] = $nl['county'];
+      $result['committee'] = $nl['committee'];
     }
 
     // Record the new note.
@@ -772,7 +772,7 @@ class NlpMinivan {
       $report = json_decode($reportRaw,true);
       $counts['recordCount']++;
       // Clear the previous report's NL so it isn't credited for this one.
-      $commonResult['county'] = NULL;
+      $commonResult['committee'] = NULL;
       $commonResult['firstName'] = NULL;
       $commonResult['lastName'] = NULL;
       $vanid = $report['vanid'];
@@ -782,7 +782,7 @@ class NlpMinivan {
         if(!empty($nl)) {
           $commonResult['firstName'] = $nl['firstName'];
           $commonResult['lastName'] = $nl['lastName'];
-          $commonResult['county'] = $nl['county'];
+          $commonResult['committee'] = $nl['committee'];
         } else {
           // The voter's turf is assigned to an NL who is no longer in the NLs table.  Skip the
           // report.  MiniVAN sends it again each night for at least a week, so it is saved
@@ -852,8 +852,8 @@ class NlpMinivan {
           $turfVoter[$action['type']] = $rIndex;
         }
         $nl = $this->nlsObj->getNlById($mcid);
-        $nlCommittee = $nl['county'] ?? '';
-        $turfVoter['county'] = $nlCommittee;
+        $nlCommittee = $nl['committee'] ?? '';
+        $turfVoter['committee'] = $nlCommittee;
         $turfIndex = $this->voterObj->getTurfIndexByVanid($vanid);
 
         $turfVoter['turfIndex'] = $turfIndex;
@@ -889,13 +889,13 @@ class NlpMinivan {
     $this->state->set(self::MISSING_NL_STATE, $notified);
 
     $nl = $this->apiNlsObj->getApiNls('', $mcid);
-    if(empty($nl) || empty($nl['county'])) {
+    if(empty($nl) || empty($nl['committee'])) {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL, mcid: '.$mcid.
         '. VAN has no record or committee for this NL, so no coordinator was notified.');
       return FALSE;
     }
     $region = [
-      'county' => $nl['county'],
+      'committee' => $nl['committee'],
       'hd' => !empty($nl['hd']) ? ltrim($nl['hd'], '0') : 0,
       'precinct' => !empty($nl['precinct']) ? trim($nl['precinct']) : 0,
     ];
@@ -903,7 +903,7 @@ class NlpMinivan {
     $nlName = $nl['firstName'].' '.$nl['lastName'];
     if(empty($coordinator)) {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL '.$nlName.', mcid: '.$mcid.
-        '. No coordinator is assigned for '.$nl['county'].' committee.');
+        '. No coordinator is assigned for '.$nl['committee'].' committee.');
       return FALSE;
     }
 

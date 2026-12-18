@@ -26,10 +26,10 @@ class SyncActiveNlsBatch {
    * @return void
    */
   public static function finished(bool $success, array $results, array $operations): void {
-    if (!empty($results['county'])) {
+    if (!empty($results['committee'])) {
       /** @var NlpNls $nlsObj */
       $nlsObj = Drupal::service('nlpservices.nls');
-      $nlsObj->endActiveNlsSync($results['county']);
+      $nlsObj->endActiveNlsSync($results['committee']);
     }
     $messenger = Drupal::messenger();
     if ($success) {

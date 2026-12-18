@@ -78,13 +78,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'nickname' => 'Alice',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
-        'county' => 'Denver',
+        'committee' => 'Denver',
       ], $overrides);
     }
 
     private function baseResult(array $overrides = []): array {
       return array_replace([
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
         'cycle' => '2026',
@@ -458,7 +458,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $this->reportsMock->method('reportExists')->willReturn(FALSE);
       $this->reportsMock->expects($this->once())->method('setNlReport')
-        ->with($this->callback(fn(array $r) => $r['type'] === 'Comment' && $r['county'] === 'Denver'))
+        ->with($this->callback(fn(array $r) => $r['type'] === 'Comment' && $r['committee'] === 'Denver'))
         ->willReturn(5);
       $this->votersMock->method('getVoterCd')->willReturn(1);
       $this->votersMock->method('getTurfIndexByVanid')->willReturn(10);
@@ -593,7 +593,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'mcid' => 42,
         'firstName' => 'Bob',
         'lastName' => 'Jones',
-        'county' => 'Lane',
+        'committee' => 'Lane',
         'hd' => '08',
         'precinct' => ' 1234 ',
       ], $overrides);
@@ -615,7 +615,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->method('get')->willReturn([]);
       $this->apiNlsMock->method('getApiNls')->with('', 42)->willReturn($this->vanNl());
       $this->coordinatorsMock->expects($this->once())->method('getAssignedCoordinator')
-        ->with(['county' => 'Lane', 'hd' => '8', 'precinct' => '1234'])
+        ->with(['committee' => 'Lane', 'hd' => '8', 'precinct' => '1234'])
         ->willReturn($this->coordinator());
       $this->sendEmailMock->expects($this->once())->method('sendEmail')
         ->with('missing_nl_notification', 'coord@example.com', $this->anything(),

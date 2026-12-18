@@ -46,10 +46,7 @@ class NlpExportCredentials
     if ($key !== false) {
       $columns[$key] = 'magicWord';
     }
-    // The table's county column holds the committee; the file names the
-    // column for what it holds.  The import also reads 'county'.
-    $header = array_map(fn($column) => $column === 'county' ? 'committee' : $column, $columns);
-    fputcsv($fh, $header, escape: '');
+    fputcsv($fh, $columns, escape: '');
 
     $mcids = $this->magicWordObj->getKeys();
     foreach ($mcids as $mcid) {

@@ -322,6 +322,71 @@ function nlpservices_update_10010(): string
 }
 
 /**
+ * Renames the county column to committee where it holds the VoteBuilder
+ * committee.
+ *
+ * In Oregon each committee is a county, so the column was named county.  In
+ * other states (North Dakota) a committee covers several counties or parts
+ * of them.  The tables whose county column is the geographic county (the
+ * crosstab counts and nlp_voter_address) keep it.  Also renames the
+ * coordinator scope 'county' to 'committee' and moves the committee names
+ * to the nlpservices-committee-names config key.  Each step is skipped if
+ * it has already been done.
+ */
+function nlpservices_update_10011(): string
+{
+  $tables = ['nlp_awards', 'nlp_coordinator', 'nlp_instructions', 'nlp_legislative_fixes',
+    'nlp_magic_word', 'nlp_nls', 'nlp_nls_status', 'nlp_results', 'nlp_turf',
+    'nlp_turf_assignment', 'nlp_voter_turf'];
+  $schema = nlpservices_schema();
+  $database = Drupal::database();
+  $dbSchema = $database->schema();
+  $renamed = [];
+  foreach ($tables as $table) {
+    if (!$dbSchema->tableExists($table)) {
+      continue;
+    }
+    if ($dbSchema->fieldExists($table, 'county') && !$dbSchema->fieldExists($table, 'committee')) {
+      // MySQL keeps the column in its primary key and indexes.
+      $dbSchema->changeField($table, 'county', 'committee', $schema[$table]['fields']['committee']);
+      $renamed[] = $table;
+    }
+    // An index on the column keeps its old name; rebuild it under the new one.
+    if ($dbSchema->indexExists($table, 'county')) {
+      $dbSchema->dropIndex($table, 'county');
+    }
+    $indexFields = $schema[$table]['indexes']['committee'] ?? NULL;
+    if ($indexFields && !$dbSchema->indexExists($table, 'committee')) {
+      $dbSchema->addIndex($table, 'committee', $indexFields, $schema[$table]);
+    }
+  }
+  $messages = [empty($renamed)
+    ? 'The county columns were already renamed.'
+    : 'Renamed county to committee in ' . implode(', ', $renamed) . '.'];
+
+  if ($dbSchema->tableExists('nlp_coordinator')) {
+    $scopes = $database->update('nlp_coordinator')
+      ->fields(['scope' => 'committee'])
+      ->condition('scope', 'county')
+      ->execute();
+    if ($scopes) {
+      $messages[] = "Changed $scopes coordinator scopes from county to committee.";
+    }
+  }
+
+  $config = Drupal::configFactory()->getEditable('nlpservices.configuration');
+  $countyNames = $config->get('nlpservices-county-names');
+  if ($countyNames !== NULL) {
+    if ($config->get('nlpservices-committee-names') === NULL) {
+      $config->set('nlpservices-committee-names', $countyNames);
+    }
+    $config->clear('nlpservices-county-names')->save();
+    $messages[] = 'Moved the committee names to nlpservices-committee-names.';
+  }
+  return implode(' ', $messages);
+}
+
+/**
  * Creates field_committee from config/install if it's missing, and puts it
  * on the user forms and displays that show field_county.
  *
@@ -426,7 +491,7 @@ function nlpservices_schema(): array
     'description' => 'Participation award status.',
     'fields' => [
       'mcid' => [ 'type' => 'int',  'unsigned' => TRUE, 'not null' => TRUE, ],
-      'county' => [ 'type' => 'varchar', 'length' => 128, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 128, ],
       'nickname' => [ 'type' => 'varchar', 'length' => 32, ],
       'lastName' => [ 'type' => 'varchar', 'length' => 32, ],
       'electionCount' => [ 'type' => 'int', 'size'=> 'tiny', 'unsigned' => TRUE, 'description' => 'Count of elections this NL reported voter contacts.'],
@@ -499,13 +564,13 @@ function nlpservices_schema(): array
     'description' => 'The table to keep track of coordinators.',
     'fields' => [
       'cIndex' => [ 'type' => 'serial', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, 'description' => 'Unique identifier for this coordinator.',],
-      'county' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
       'firstName' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'lastName' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, 'not null' => TRUE, ],
       'phone' => [ 'type' => 'varchar', 'length' => 20,  ],
-      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'county, hd or precinct.',],
+      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd or precinct.',],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'description' => 'House district assigned to this coordinator.',],
       'precinctList' => [ 'type' => 'varchar', 'length' => 256, 'description' => 'List of precinct names assigned to this coordinator.', ],
     ],
@@ -541,18 +606,18 @@ function nlpservices_schema(): array
   $schema['nlp_instructions'] = [
     'description' => 'Keeps track of the instructions for the counties.',
     'fields' => [
-      'county' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'type' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'canvass or postcard.',],
       'fileName' => [ 'type' => 'varchar', 'length' => 160,  ],
       'originalFileName' => [ 'type' => 'varchar', 'length' => 160,  ],
     ],
-    'primary key' => [ 'county', 'type', ],
+    'primary key' => [ 'committee', 'type', ],
   ];
 
   $schema['nlp_legislative_fixes'] = [
     'description' => 'repairs for damaged legislative districts.',
     'fields' => [
-      'county' => [ 'type' => 'varchar', 'length' => 32,'not null' => TRUE, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32,'not null' => TRUE, ],
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
       'firstName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'lastName' => [ 'type' => 'varchar', 'length' => 32,  ],
@@ -583,7 +648,7 @@ function nlpservices_schema(): array
       'magicWordEncrypted' => [ 'type' => 'varchar', 'length' => 256, ],
       'userName' => [ 'type' => 'varchar', 'length' => 128, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, ],
-      'county' => [ 'type' => 'varchar', 'length' => 32, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, ],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, ],
       'created' => [ 'type' => 'int', 'size' => 'big', 'unsigned' => TRUE, ],
       'access' => [ 'type' => 'int', 'size' => 'big', 'unsigned' => TRUE, ],
@@ -614,7 +679,7 @@ function nlpservices_schema(): array
       'firstName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'middleName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'nickname' => [ 'type' => 'varchar', 'length' => 32,  ],
-      'county' => [ 'type' => 'varchar', 'length' => 32, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, ],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', ],
       'precinct' => [ 'type' => 'varchar', 'length' => 32, ],
       'address' => [ 'type' => 'varchar', 'length' => 128, ],
@@ -631,7 +696,7 @@ function nlpservices_schema(): array
     ],
     'primary key' => [ 'mcid', ],
     'indexes' => [
-      'county' => [ 'county', ],
+      'committee' => [ 'committee', ],
     ],
   ];
 
@@ -639,7 +704,7 @@ function nlpservices_schema(): array
     'description' => 'Status of this NL.',
     'fields' => [
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
-      'county' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'loginDate' => [ 'mysql_type' => 'date', 'length' => 32, ],
       'contact' => [ 'type' => 'varchar', 'length' => 32,  'description' => 'Contact type; canvass, postcard, phone.', ],
       'signedUp' => [ 'type' => 'char', 'length' => 1, ],
@@ -650,7 +715,7 @@ function nlpservices_schema(): array
       'asked' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'Options: -,asked,yes,no,quit.'],
       'notes' => [ 'type' => 'varchar', 'length' => 256, ],
     ],
-    'primary key' => [ 'county', 'mcid', ],
+    'primary key' => [ 'committee', 'mcid', ],
   ];
 
   $schema['nlp_results'] = [
@@ -660,7 +725,7 @@ function nlpservices_schema(): array
       'vanid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, ],
       'cycle' => [ 'type' => 'varchar', 'length' => 10, 'not null' => TRUE, ],
       'cd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, ],
-      'county' => [ 'type' => 'varchar', 'length' => 32, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, ],
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, ],
       'nickname' => [ 'type' => 'varchar', 'length' => 64, ],
       'lastName' => [ 'type' => 'varchar', 'length' => 64, ],
@@ -681,7 +746,7 @@ function nlpservices_schema(): array
       'mcid' => [ 'mcid', ],
       'type' => [ 'type', ],
       'cycle' => [ 'cycle', ],
-      'county' => [ 'county', ],
+      'committee' => [ 'committee', ],
       'contactId' => [ 'contactId', ],
     ],
     'primary key' => [ 'reportIndex', ],
@@ -691,7 +756,7 @@ function nlpservices_schema(): array
     'description' => 'Turf description.',
     'fields' => [
       'turfIndex' => [ 'type' => 'serial', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
-      'county' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'cycle' => [ 'type' => 'varchar', 'length' => 10, ],
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE,  ],
       'nlLastName' => [ 'type' => 'varchar', 'length' => 32,  ],
@@ -718,7 +783,7 @@ function nlpservices_schema(): array
       'resync' => [ 'type' => 'char', 'length' => 1, ],
     ],
     'indexes' => [
-      'county' => [ 'county', ],
+      'committee' => [ 'committee', ],
       'listId' => [ 'listId', ],
     ],
     'primary key' => [ 'turfIndex', ],
@@ -738,7 +803,7 @@ function nlpservices_schema(): array
       'folderName' => [ 'type' => 'varchar', 'length' => 160,  ],
       'firstName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'lastName' => [ 'type' => 'varchar', 'length' => 32,  ],
-      'county' => [ 'type' => 'varchar', 'length' => 32,  ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32,  ],
       'dateAssigned' => [ 'mysql_type' => 'date', ],
 
     ],
@@ -835,7 +900,7 @@ function nlpservices_schema(): array
       'vtIndex' => [ 'type' => 'serial', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
       'vanid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
       'cycle' => [ 'type' => 'varchar', 'length' => 10,  ],
-      'county' => [ 'type' => 'varchar', 'length' => 32,  ],
+      'committee' => [ 'type' => 'varchar', 'length' => 32,  ],
       'mcid' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE,  ],
       'turfIndex' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE, 'not null' => TRUE, ],
       'attemptedContact' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE,  ],
@@ -850,7 +915,7 @@ function nlpservices_schema(): array
       'vanid' => [ 'vanid', ],
       'mcid' => [ 'mcid', ],
       'turfIndex' => [ 'turfIndex', ],
-      'county' => [ 'county', ],
+      'committee' => [ 'committee', ],
     ],
   ];
 

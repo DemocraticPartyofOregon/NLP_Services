@@ -130,7 +130,7 @@ class CoordinatorsFormTest extends UnitTestCase {
       'lastName'  => 'Smith',
       'email'     => 'ali@example.com',
       'phone'     => '555-1234',
-      'county'    => 'TestCounty',
+      'committee' => 'TestCounty',
       'hd'        => 'HD1',
     ];
   }
@@ -142,7 +142,7 @@ class CoordinatorsFormTest extends UnitTestCase {
       'firstName' => 'Ali',
       'lastName'  => 'Smith',
       'phone'     => '555-1234',
-      'county'    => 'TestCounty',
+      'committee' => 'TestCounty',
       'hd'        => 'HD1',
     ];
   }
@@ -168,7 +168,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     );
     $formState->method('getValue')->willReturnMap($valueMap);
     $getMap = array_merge(
-      [['county', 'TestCounty'], ['scope', $scope]],
+      [['committee', 'TestCounty'], ['scope', $scope]],
       $extraGetMap,
     );
     $formState->method('get')->willReturnMap($getMap);
@@ -227,7 +227,7 @@ class CoordinatorsFormTest extends UnitTestCase {
 
     $this->assertTrue($formState->get('reenter'));
     $this->assertSame('unknown', $formState->get('scope'));
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
   }
 
   public function testBuildFormSkipsNlInitialisationWhenReenterAlreadySet(): void {
@@ -236,7 +236,7 @@ class CoordinatorsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('scope', 'unknown');
 
     $this->buildFormInstance()->buildForm([], $formState);
@@ -299,7 +299,7 @@ class CoordinatorsFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('scope', 'unknown');
     $formState->set('search-needle', 'Smith');
 
@@ -316,7 +316,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState = $this->createMock(FormStateInterface::class);
     $formState->method('getTriggeringElement')->willReturn(['#name' => 'hd-select-add']);
     $formState->method('getValue')->with('hd-select-add')->willReturn(3);
-    $formState->method('get')->with('county')->willReturn('TestCounty');
+    $formState->method('get')->with('committee')->willReturn('TestCounty');
 
     $form = [];
     $this->buildFormInstance()->validateForm($form, $formState);
@@ -329,7 +329,7 @@ class CoordinatorsFormTest extends UnitTestCase {
   public function testValidateFormAddCoordinatorNoSelectionSetsError(): void {
     $this->listDisplayMock->method('validateCoordinatorSelection')->willReturn([]);
 
-    $formState = $this->addCoordinatorFormState('county');
+    $formState = $this->addCoordinatorFormState('committee');
     $formState->expects($this->once())
       ->method('setErrorByName')
       ->with('add_coordinator_assignment', $this->anything());
@@ -342,7 +342,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->listDisplayMock->method('validateCoordinatorSelection')
       ->willReturn([['mcid' => 1], ['mcid' => 2]]);
 
-    $formState = $this->addCoordinatorFormState('county');
+    $formState = $this->addCoordinatorFormState('committee');
     $formState->expects($this->once())
       ->method('setErrorByName')
       ->with('add_coordinator_assignment', $this->anything());
@@ -371,7 +371,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->coordinatorsMock->method('duplicateScope')->willReturn(FALSE);
 
     $captured = [];
-    $formState = $this->addCoordinatorFormState('county');
+    $formState = $this->addCoordinatorFormState('committee');
     $formState->expects($this->never())->method('setErrorByName');
     $formState->method('set')->willReturnCallback(
       function ($key, $value) use (&$captured): void { $captured[$key] = $value; }
@@ -381,17 +381,17 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->buildFormInstance()->validateForm($form, $formState);
 
     $this->assertArrayHasKey('assignmentRole', $captured);
-    $this->assertSame('county', $captured['assignmentRole']['scope']);
+    $this->assertSame('committee', $captured['assignmentRole']['scope']);
     $this->assertNull($captured['assignmentRole']['hd']);
   }
 
   public function testValidateFormAddCoordinatorCountyScopeDuplicateSetsError(): void {
     $this->listDisplayMock->method('validateCoordinatorSelection')->willReturn([['mcid' => 42]]);
     $this->coordinatorsMock->method('getAllCoordinators')
-      ->willReturn(['TestCounty' => [['scope' => 'county', 'value' => 'TestCounty']]]);
+      ->willReturn(['TestCounty' => [['scope' => 'committee', 'value' => 'TestCounty']]]);
     $this->coordinatorsMock->method('duplicateScope')->willReturn(TRUE);
 
-    $formState = $this->addCoordinatorFormState('county');
+    $formState = $this->addCoordinatorFormState('committee');
     $formState->method('set');
     $formState->expects($this->atLeastOnce())
       ->method('setErrorByName')
@@ -510,7 +510,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $this->coordinatorsMock->method('duplicateScope')->willReturn(FALSE);
     $this->emailValidatorMock->method('isValid')->willReturn(FALSE);
 
-    $formState = $this->addCoordinatorFormState('county', [
+    $formState = $this->addCoordinatorFormState('committee', [
       ['altEmail', NULL, 'not-an-email'],
     ]);
     $formState->method('set');
@@ -537,7 +537,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->method('getTriggeringElement')
       ->willReturn(['#name' => 'remove_coordinator_assignment']);
     $formState->method('getValue')->with('display')->willReturn([]);
-    $formState->method('get')->with('county')->willReturn('TestCounty');
+    $formState->method('get')->with('committee')->willReturn('TestCounty');
     $formState->expects($this->once())
       ->method('setErrorByName')
       ->with('remove_coordinator_assignment', $this->anything());
@@ -555,7 +555,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->method('getTriggeringElement')
       ->willReturn(['#name' => 'remove_coordinator_assignment']);
     $formState->method('getValue')->with('display')->willReturn([]);
-    $formState->method('get')->with('county')->willReturn('TestCounty');
+    $formState->method('get')->with('committee')->willReturn('TestCounty');
     $formState->method('set')->willReturnCallback(
       function ($key, $value) use (&$captured): void { $captured[$key] = $value; }
     );
@@ -575,7 +575,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState = $this->createMock(FormStateInterface::class);
     $formState->method('getTriggeringElement')->willReturn(['#name' => 'scope-select']);
     $formState->method('getValue')->with('scope-select')->willReturn('hd');
-    $formState->method('get')->with('county')->willReturn('TestCounty');
+    $formState->method('get')->with('committee')->willReturn('TestCounty');
     $formState->method('set')->willReturnCallback(
       function ($key, $value) use (&$captured): void { $captured[$key] = $value; }
     );
@@ -642,7 +642,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->set('addCoordinators', [['mcid' => 42]]);
     $formState->set('altEmail', '');
     $formState->set('assignmentRole', [
-      'county' => 'TestCounty', 'scope' => 'county', 'hd' => NULL, 'precinctList' => NULL,
+      'committee' => 'TestCounty', 'scope' => 'committee', 'hd' => NULL, 'precinctList' => NULL,
     ]);
     $formState->setTriggeringElement(['#name' => 'add_coordinator_assignment']);
 
@@ -672,7 +672,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->set('addCoordinators', [['mcid' => 42]]);
     $formState->set('altEmail', 'alt@example.com');
     $formState->set('assignmentRole', [
-      'county' => 'TestCounty', 'scope' => 'county', 'hd' => NULL, 'precinctList' => NULL,
+      'committee' => 'TestCounty', 'scope' => 'committee', 'hd' => NULL, 'precinctList' => NULL,
     ]);
     $formState->setTriggeringElement(['#name' => 'add_coordinator_assignment']);
 
@@ -704,7 +704,7 @@ class CoordinatorsFormTest extends UnitTestCase {
     $formState->set('addCoordinators', [['mcid' => 42]]);
     $formState->set('altEmail', '');
     $formState->set('assignmentRole', [
-      'county' => 'TestCounty', 'scope' => 'county', 'hd' => NULL, 'precinctList' => NULL,
+      'committee' => 'TestCounty', 'scope' => 'committee', 'hd' => NULL, 'precinctList' => NULL,
     ]);
     $formState->setTriggeringElement(['#name' => 'add_coordinator_assignment']);
 

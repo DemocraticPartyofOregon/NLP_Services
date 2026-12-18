@@ -197,7 +197,7 @@ class DeliverTurfFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
   }
 
   public function testBuildFormSkipsInitialisationWhenReenterIsSet(): void {
@@ -206,7 +206,7 @@ class DeliverTurfFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
 
     $this->buildFormInstance()->buildForm([], $formState);
   }
@@ -218,7 +218,7 @@ class DeliverTurfFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
 
     $form = $this->buildFormInstance()->buildForm([], $formState);
 
@@ -306,7 +306,7 @@ class DeliverTurfFormTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('search-needle', 'Smith');
 
     $this->buildFormInstance()->buildForm([], $formState);
@@ -322,7 +322,7 @@ class DeliverTurfFormTest extends UnitTestCase {
   private function reenterFormState(): FormState {
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     return $formState;
   }
 

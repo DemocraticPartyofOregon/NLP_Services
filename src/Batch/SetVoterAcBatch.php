@@ -40,7 +40,7 @@ class SetVoterAcBatch {
             fputcsv($fileData['fh'], [
               $record['vanid'],
               $record['turfName'],
-              $record['county'],
+              $record['committee'],
               $record['coordinator'],
             ], escape: '');
           }

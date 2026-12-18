@@ -102,10 +102,10 @@ class SyncTurfForm extends FormBase {
         $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       // Set up the possible values for HD and Pct for the search for an NL.
       $hdList = $this->nlsObj->getHdList($committee);
-      $pctList = $this->nlsObj->getPctList($committee); // All precincts in the county.
+      $pctList = $this->nlsObj->getPctList($committee); // All precincts in the committee.
       $this->nlpSessionDataObj->setNewDistricts($hdList,$pctList);
       // POST-requests (AJAX or submit-button) must restore from session so AJAX callbacks
       // see the correct page. Sort links (GET + ?sort=) also restore from session.
@@ -139,7 +139,7 @@ class SyncTurfForm extends FormBase {
         $this->nlpSessionDataObj->set('turfId', NULL);
       }
     }
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     $page = $form_state->get('page');
     switch ($page) {
 
@@ -247,7 +247,7 @@ class SyncTurfForm extends FormBase {
         ];
         // Selecting a precinct clears the HD selection and vice versa, but the saved
         // indexes stay behind, so the flags decide which one narrows the list.  The
-        // precinct list has no 'All' entry, so index 0 is the county's first precinct.
+        // precinct list has no 'All' entry, so index 0 is the committee's first precinct.
         $hdSelected = (bool)$this->nlpSessionDataObj->get('hdSelected');
         $precinctSelected = (bool)$this->nlpSessionDataObj->get('precinctSelected');
         $selectedHd = $hdSelected ? $this->nlpSessionDataObj->getSavedHd() : 0;
@@ -515,7 +515,7 @@ class SyncTurfForm extends FormBase {
     //  This turf can be synced.
     if($syncTurf) {
       $mcid = $form_state->get('mcid');
-      $committee = $form_state->get('county');
+      $committee = $form_state->get('committee');
 
       // PHP deletes uploaded temp files at the end of the request. Move the walksheet
       // to persistent storage now so the batch (a later request) can access it.
@@ -552,7 +552,7 @@ class SyncTurfForm extends FormBase {
       $showLists = $form_state->get('showLists');
 
       $args = [
-        'county' => $committee,
+        'committee' => $committee,
         'folderId' => $folderId,
         'folderName' => $folderOptions[$folderId],
         'turfId' => $turfId,

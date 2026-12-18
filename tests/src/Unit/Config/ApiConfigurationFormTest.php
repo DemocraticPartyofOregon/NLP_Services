@@ -481,7 +481,7 @@ class ApiConfigurationFormTest extends UnitTestCase {
 
     $configMock->expects($this->atLeastOnce())
       ->method('set')
-      ->with('nlpservices-county-names', ['Clackamas', 'Multnomah'])
+      ->with('nlpservices-committee-names', ['Clackamas', 'Multnomah'])
       ->willReturnSelf();
 
     $data = [

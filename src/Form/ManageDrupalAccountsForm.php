@@ -76,7 +76,7 @@ class ManageDrupalAccountsForm extends FormBase
       $form_state->set('page', 'displayUsers');
       
       $committee = $this->sessionDataObj->getCommittee();
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       
       $users = $this->drupalUserObj->getUsers($committee);
       $userCount = count($users);
@@ -90,7 +90,7 @@ class ManageDrupalAccountsForm extends FormBase
     }
     
     $hdOptions  = $this->sessionDataObj->getHdOptions();
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     if(empty($committee)) {
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
@@ -121,7 +121,7 @@ class ManageDrupalAccountsForm extends FormBase
         $needle = $form_state->get('search-needle');
         if(!empty($needle)) {
           $form_state->set('search-needle', NULL);
-          $users = $this->drupalUserObj->getUsers($committee);  // All the uses in the county for the search.
+          $users = $this->drupalUserObj->getUsers($committee);  // All the users in the committee for the search.
           $users = $this->searchBarObj->searchInfoArray($needle,$users);  // just the ones with the needle.
         } else {
           $this->hdsWithUsers($users,$currentHd);
@@ -255,7 +255,7 @@ class ManageDrupalAccountsForm extends FormBase
       
       case 'edit_submit':
         
-        $editable = ['firstName', 'lastName', 'mcid', 'county',
+        $editable = ['firstName', 'lastName', 'mcid', 'committee',
           'hd', 'phone', 'uname', 'magic-word', 'mail',];
         $values = $form_state->getValues();
         $currentValue = $form_state->get('currentValue');
@@ -387,9 +387,9 @@ class ManageDrupalAccountsForm extends FormBase
             case 'magic-word':
               $editUpdate['magicWord'] = $value;
               break;
-            case 'county':
-              $committeeNames = $form_state->get('countyNames');
-              $editUpdate['county'] = $committeeNames[$value];
+            case 'committee':
+              $committeeNames = $form_state->get('committeeNames');
+              $editUpdate['committee'] = $committeeNames[$value];
               break;
             case 'roles':
               $editUpdate['roles'] = $changed['roles'];
@@ -515,11 +515,11 @@ class ManageDrupalAccountsForm extends FormBase
       '#description' => "Edit (or add) the MyCampaign ID number.",
     ];
 
-    $committee = $user['county'];
+    $committee = $user['committee'];
     $committeeIndex = array_flip($committeeNames)[$committee];
-    $currentValue['county'] = $committeeIndex;
+    $currentValue['committee'] = $committeeIndex;
 
-    $form_element['edit']['county'] = [
+    $form_element['edit']['committee'] = [
       '#type' => 'select',
       '#title' => t('Committee'),
       '#options' => $committeeNames,

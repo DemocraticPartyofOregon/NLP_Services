@@ -133,7 +133,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testGetUserAccountsFileNamesTheCommitteeColumnCommittee(): void {
-      $user = $this->baseUser(['county' => 'Multnomah']);
+      $user = $this->baseUser(['committee' => 'Multnomah']);
       $this->nlsMock->method('getNlById')->willReturn([]);
       $this->magicWordMock->method('getMagicWord')->willReturn('pw');
       $path = $this->setupSuccessCase(['Multnomah'], ['Multnomah' => [$user]]);

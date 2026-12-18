@@ -84,7 +84,7 @@ class ActiveNlsDisplayForm extends FormBase
       $form_state->set('page','data_entry');
 
       $committee = $this->sessionDataObj->getCommittee();
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
 
       $allNlRecords = $this->nlsObj->getNls($committee, 'All');
       $nlCount = count($allNlRecords);
@@ -97,7 +97,7 @@ class ActiveNlsDisplayForm extends FormBase
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
 
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     if(empty($committee)) {
       $messenger = Drupal::messenger();
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
@@ -147,7 +147,7 @@ class ActiveNlsDisplayForm extends FormBase
       }
       if(!empty($nlRecords)) {
         // Load the progress and award records for all the NLs up front; one
-        // query per NL made a large county's page slow enough to be cut off.
+        // query per NL made a large committee's page slow enough to be cut off.
         $nlKeys = array_keys($nlRecords);
         $progress = $this->reportsObj->getNlsProgress($nlKeys);
         $doorCounts = $this->turfsObj->getDoorCounts($nlKeys);
@@ -277,7 +277,7 @@ class ActiveNlsDisplayForm extends FormBase
     }
 
     if ($elementClicked == 'save_changes') {
-      $committee = $form_state->get('county');
+      $committee = $form_state->get('committee');
       $contacts = $form_state->getValue('contacts');
       $originalValues = $form_state->get('original_values') ?? [];
       if (!empty($contacts)) {

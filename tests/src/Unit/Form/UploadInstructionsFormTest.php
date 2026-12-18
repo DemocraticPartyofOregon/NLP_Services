@@ -118,7 +118,7 @@ class UploadInstructionsFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
   }
 
   public function testBuildFormCallsGetInstructionsWithCounty(): void {
@@ -321,7 +321,7 @@ class UploadInstructionsFormTest extends UnitTestCase {
     $this->instructionsMock->method('createInstructions');
 
     $formState = new FormState();
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('current', ['canvass' => [], 'postcard' => []]);
 
     $form = [];
@@ -339,14 +339,14 @@ class UploadInstructionsFormTest extends UnitTestCase {
     $this->instructionsMock->expects($this->once())
       ->method('createInstructions')
       ->with($this->callback(function (array $req): bool {
-        return $req['county'] === 'TestCounty'
+        return $req['committee'] === 'TestCounty'
           && $req['type'] === 'canvass'
           && $req['originalFileName'] === 'canvass.pdf'
           && str_ends_with($req['fileName'], '.pdf');
       }));
 
     $formState = new FormState();
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('current', ['canvass' => [], 'postcard' => []]);
 
     $form = [];
@@ -364,13 +364,13 @@ class UploadInstructionsFormTest extends UnitTestCase {
     $this->instructionsMock->expects($this->once())
       ->method('createInstructions')
       ->with($this->callback(function (array $req): bool {
-        return $req['county'] === 'TestCounty'
+        return $req['committee'] === 'TestCounty'
           && $req['type'] === 'postcard'
           && $req['originalFileName'] === 'postcard.pdf';
       }));
 
     $formState = new FormState();
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('current', ['canvass' => [], 'postcard' => []]);
 
     $form = [];
@@ -385,7 +385,7 @@ class UploadInstructionsFormTest extends UnitTestCase {
     $this->instructionsMock->expects($this->never())->method('createInstructions');
 
     $formState = new FormState();
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('current', ['canvass' => [], 'postcard' => []]);
 
     $form = [];
@@ -407,7 +407,7 @@ class UploadInstructionsFormTest extends UnitTestCase {
       }));
 
     $formState = new FormState();
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('current', ['canvass' => [], 'postcard' => []]);
 
     $form = [];

@@ -82,8 +82,8 @@ class NlpSyncActiveNlsProcessor {
    */
   public function processBatch(array $arg, array &$context): void {
     $uri    = $arg['uri'];
-    $committee = $arg['county'];
-    $context['results']['county'] = $committee;
+    $committee = $arg['committee'];
+    $context['results']['committee'] = $committee;
     $this->nlsObj->markActiveNlsSync($committee);
     $legislativeFixes = $this->legislativeFixesObj->getLegFixes($committee);
 
@@ -226,9 +226,10 @@ class NlpSyncActiveNlsProcessor {
     $zip = !empty($nlRecord['zip']) ? ', ' . $nlRecord['zip'] : '';
     $nlRecord['address'] = $nlRecord['address'] . ', ' . $nlRecord['city'] . $zip;
     unset($nlRecord['city'], $nlRecord['zip']);
-    // nlp_nls.county holds the committee.  This replaces the geographic
-    // county of the NL's address that ApiNls read from VAN.
-    $nlRecord['county'] = $committee;
+    $nlRecord['committee'] = $committee;
+    // ApiNls reads the geographic county of the NL's address from VAN, but
+    // nlp_nls has no column for it.
+    unset($nlRecord['county']);
 
     if (empty($nlRecord['nickname'])) {
       $nlRecord['nickname'] = $nlRecord['firstName'];
@@ -557,10 +558,10 @@ class NlpSyncActiveNlsProcessor {
    *
    * @param array $nlRecord
    *   The source data containing updated user information.
-   *   Must include keys such as 'county', 'firstName', 'lastName', 'phone', 'hd', and optionally 'email'.
+   *   Must include keys such as 'committee', 'firstName', 'lastName', 'phone', 'hd', and optionally 'email'.
    * @param array $drupalUser
    *   The current Drupal user data to be checked against the source data.
-   *   Must include keys such as 'uid', 'county', 'firstName', 'lastName', 'phone', 'hd', and 'email'.
+   *   Must include keys such as 'uid', 'committee', 'firstName', 'lastName', 'phone', 'hd', and 'email'.
    *
    * @return array
    *   Returns an associative array indicating the result of the account update:
@@ -570,7 +571,7 @@ class NlpSyncActiveNlsProcessor {
    */
   private function updateDrupalAccount(array $nlRecord, array $drupalUser): array {
     $userUpdate = [];
-    foreach (['county', 'firstName', 'lastName', 'phone', 'hd'] as $field) {
+    foreach (['committee', 'firstName', 'lastName', 'phone', 'hd'] as $field) {
       if (!empty($nlRecord[$field]) && $nlRecord[$field] != $drupalUser[$field]) {
         $userUpdate[$field] = $nlRecord[$field];
       }
@@ -594,7 +595,7 @@ class NlpSyncActiveNlsProcessor {
    * Creates a new NLS (Non-Legislative System) record and updates its status if applicable.
    *
    * @param array $nlRecord
-   *   The record to be processed for creation. The array must include keys such as 'mcid' and 'county'.
+   *   The record to be processed for creation. The array must include keys such as 'mcid' and 'committee'.
    *   The 'userName' key, if present, will be removed from the array before further processing.
    *
    * @return bool
@@ -605,7 +606,7 @@ class NlpSyncActiveNlsProcessor {
     unset($nlRecord['userName']);
     $insertOk = $this->nlsObj->createNl($nlRecord);
     if (!$insertOk) { return FALSE; }
-    $nlStatus = $this->nlsObj->getNlsStatus($nlRecord['mcid'], $nlRecord['county']);
+    $nlStatus = $this->nlsObj->getNlsStatus($nlRecord['mcid'], $nlRecord['committee']);
     if (!empty($nlStatus)) {
       $this->nlsObj->setNlsStatus($nlStatus);
     }
@@ -651,7 +652,7 @@ class NlpSyncActiveNlsProcessor {
    * @param array $drupalUser
    *   The Drupal user account data, containing:
    *   - 'userName': Username for the account.
-   *   - 'county': User's committee.
+   *   - 'committee': User's committee.
    *   - 'hd': User's house district.
    *   - 'roles': Roles assigned to the user.
    *   - 'created': Timestamp of account creation.
@@ -664,7 +665,7 @@ class NlpSyncActiveNlsProcessor {
   private function createNewCredentials(array $nlRecord, array $drupalUser, string $magicWord): void {
     $credentials              = $this->magicWordObj->createNewCredentials($nlRecord['mcid'], $drupalUser['userName'], $nlRecord['email']);
     $credentials['vfid']      = $nlRecord['vfid'] ?? 0;
-    $credentials['county']    = $drupalUser['county'];
+    $credentials['committee'] = $drupalUser['committee'];
     $credentials['hd']        = $drupalUser['hd'];
     $credentials['roles']     = $this->roleConvert($drupalUser['roles']);
     $credentials['created']   = $drupalUser['created'];
@@ -686,7 +687,7 @@ class NlpSyncActiveNlsProcessor {
    * @param array $nlRecord
    *   The record containing new data for updating credentials. It must include the 'vfid' and 'mcid' keys.
    * @param array $drupalUser
-   *   The current user data from the Drupal system. It must include fields such as 'email', 'county', 'hd',
+   *   The current user data from the Drupal system. It must include fields such as 'email', 'committee', 'hd',
    *   'created', 'access', and 'roles', which will be used to update the credentials.
    * @param array $credentials
    *   The current credentials array to be updated with values from $nlRecord and $drupalUser.
@@ -700,7 +701,7 @@ class NlpSyncActiveNlsProcessor {
     if ($vfid != $credentials['vfid']) {
       $credentials['vfid'] = $vfid;
     }
-    foreach (['userName', 'email', 'county', 'hd', 'created', 'access'] as $field) {
+    foreach (['userName', 'email', 'committee', 'hd', 'created', 'access'] as $field) {
       if (($credentials[$field] ?? NULL) != $drupalUser[$field]) {
         $credentials[$field] = $drupalUser[$field];
       }
@@ -725,7 +726,7 @@ class NlpSyncActiveNlsProcessor {
    *   - 'firstName': First name of the user. If 'nickname' exists, it will be used instead.
    *   - 'lastName': Last name of the user.
    *   - 'phone': Phone number of the user.
-   *   - 'county': Committee associated with the user.
+   *   - 'committee': Committee associated with the user.
    *   - 'hd': House district of the user.
    *
    * @return array
@@ -742,7 +743,7 @@ class NlpSyncActiveNlsProcessor {
       'firstName' => empty($nlRecord['nickname']) ? $nlRecord['firstName'] : $nlRecord['nickname'],
       'lastName'  => $nlRecord['lastName'],
       'phone'     => $nlRecord['phone'],
-      'county'    => $nlRecord['county'],
+      'committee' => $nlRecord['committee'],
       'hd'        => $nlRecord['hd'],
     ];
     if (!empty($savedCredentials['userName']) && !empty($savedCredentials['magicWord'])) {

@@ -99,7 +99,7 @@ namespace Drupal\Tests\nlpservices\Unit\Batch {
       $container->set('messenger', $this->messengerMock);
       $container->set('nlpservices.nls', $nlsMock);
       Drupal::setContainer($container);
-      SyncActiveNlsBatch::finished(FALSE, ['county' => 'Denver'], []);
+      SyncActiveNlsBatch::finished(FALSE, ['committee' => 'Denver'], []);
     }
 
     // -------------------------------------------------------------------------

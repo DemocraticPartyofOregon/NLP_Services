@@ -77,7 +77,7 @@ class LoginCredentialsReminderForm extends FormBase
       $form_state->set('hd', 0);
 
       $committee = $this->nlpSessionDataObj->getCommittee();
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       if(empty($committee)) {
         $messenger = Drupal::messenger();
         $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab
@@ -101,7 +101,7 @@ class LoginCredentialsReminderForm extends FormBase
     $currentHdIndex = $form_state->get('currentHdIndex');
     $hdOptions = $form_state->get('hdOptions');
     $currentHd = $hdOptions[$currentHdIndex];
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
 
     $page = $form_state->get('page');
     $users = $this->addPrecincts($this->drupalUser->getUsers($committee), $committee);

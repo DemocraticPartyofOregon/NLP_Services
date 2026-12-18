@@ -481,7 +481,7 @@ class AwakeForm extends FormBase {
     $turf = $report['turf'];
     $nl = trim(($turf['nlFirstName'] ?? '') . ' ' . ($turf['nlLastName'] ?? ''));
     $lines = [
-      $this->t('Turf: @name (@county), NL: @nl', ['@name' => $turf['turfName'] ?? '', '@county' => $turf['county'] ?? '', '@nl' => $nl]),
+      $this->t('Turf: @name (@county), NL: @nl', ['@name' => $turf['turfName'] ?? '', '@county' => $turf['committee'] ?? '', '@nl' => $nl]),
       $this->t('Voters: @voters, doors: @doors, matched: @matched, not matched: @unmatched', [
         '@voters' => $report['voterCount'],
         '@doors' => count($report['doors']),

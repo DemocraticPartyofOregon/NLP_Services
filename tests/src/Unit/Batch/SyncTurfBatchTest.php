@@ -65,7 +65,7 @@ namespace Drupal\Tests\nlpservices\Unit\Batch {
         'result'      => 'success',
         'turfName'    => 'Elm Street',
         'mcid'        => 42,
-        'county'      => 'Denver',
+        'committee'   => 'Denver',
         'voterCount'  => 10,
         'turfCnt'     => 10,
         'nickname'    => 'Alice',
@@ -121,7 +121,7 @@ namespace Drupal\Tests\nlpservices\Unit\Batch {
         'message'    => ['Something went wrong.'],
         'turfIndex'  => 7,
         'mcid'       => 42,
-        'county'     => 'Denver',
+        'committee'  => 'Denver',
       ], []);
     }
 

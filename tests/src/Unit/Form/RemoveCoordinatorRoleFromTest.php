@@ -134,7 +134,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('Denver', $formState->get('county'));
+    $this->assertSame('Denver', $formState->get('committee'));
   }
 
   public function testBuildFormAddsWarningAndReturnsEmptyWhenCountyIsEmpty(): void {
@@ -159,7 +159,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
 
     $this->buildFormInstance()->buildForm([], $formState);
   }
@@ -260,7 +260,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
 
     $formState = new FormState();
     $formState->set('reenter', TRUE);
-    $formState->set('county', 'TestCounty');
+    $formState->set('committee', 'TestCounty');
     $formState->set('search-needle', 'Test');
 
     $this->buildFormInstance()->buildForm([], $formState);

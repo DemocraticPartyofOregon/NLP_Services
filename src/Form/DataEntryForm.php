@@ -576,7 +576,7 @@ class DataEntryForm extends FormBase
         $report = [
           'vanid' => $vanid,
           'mcid' => $mcid,
-          'county' => $committee,
+          'committee' => $committee,
           'cd' => $voterArrays[$vanid]['cd'],
           'contactDate' => $canvassDate,
           'firstName' => $nlsInfo['firstName'],
@@ -1120,7 +1120,7 @@ not checked have already received a postcard for this election.</p></div>',
 
     $report  = [
       'mcid' => $mcid,
-      'county' => $committee,
+      'committee' => $committee,
       'turfIndex' => $turfIndex,
       'contactMethod' => ['name'=>$contactMethodName,'code'=>$cid],
       'contactDate' => $canvassDate,
@@ -1157,7 +1157,7 @@ not checked have already received a postcard for this election.</p></div>',
     $messenger = Drupal::messenger();
 
     $committee = $this->sessionDataObj->getCommittee();
-    $form_state->set('county',$committee);
+    $form_state->set('committee',$committee);
 
     $hdOptions = $this->turfsObj->getTurfHD($committee); // HDs with turfs.
     $this->sessionDataObj->setNewDistricts($hdOptions);

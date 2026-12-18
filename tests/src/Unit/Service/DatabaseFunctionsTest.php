@@ -98,7 +98,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $selectMock = $this->createMock(Select::class);
       $selectMock->method('fields')->willReturnSelf();
-      $selectMock->expects($this->once())->method('condition')->with('county', 'Denver')->willReturnSelf();
+      $selectMock->expects($this->once())->method('condition')->with('committee', 'Denver')->willReturnSelf();
       $selectMock->method('orderBy')->willReturnSelf();
       $selectMock->method('execute')->willReturn($stmtMock);
       $this->connectionMock->method('select')->willReturn($selectMock);
@@ -115,7 +115,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $selectMock = $this->createMock(Select::class);
       $selectMock->method('fields')->willReturnSelf();
       $selectMock->method('condition')->willReturnSelf();
-      $selectMock->expects($this->once())->method('orderBy')->with('county')->willReturnSelf();
+      $selectMock->expects($this->once())->method('orderBy')->with('committee')->willReturnSelf();
       $selectMock->method('execute')->willReturn($stmtMock);
       $this->connectionMock->method('select')->willReturn($selectMock);
 

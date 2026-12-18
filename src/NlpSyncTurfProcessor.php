@@ -115,7 +115,7 @@ class NlpSyncTurfProcessor {
    *
    * @param array $arg
    *   An associative array containing necessary parameters for the process. Expected keys include:
-   *   - 'county': The committee identifier.
+   *   - 'committee': The committee identifier.
    *   - 'folderId': The folder ID associated with the turf.
    *   - 'folderName': The name of the folder.
    *   - 'turfId': The turf ID to be processed.
@@ -170,7 +170,7 @@ class NlpSyncTurfProcessor {
    * @return bool - FALSE if the sync was aborted.
    */
   private function startSync(array $arg, array &$context): bool {
-    $committee   = $arg['county'];
+    $committee   = $arg['committee'];
     if ($this->nlsObj->activeNlsSyncInProgress($committee)
       || empty($this->nlsObj->getNlById($arg['mcid']))) {
       $this->abortSync($arg, $context, $this->nlUnavailableMessage($arg['mcid'], $committee));
@@ -312,7 +312,7 @@ class NlpSyncTurfProcessor {
       'committed'   => TRUE,
       'mcid'        => $arg['mcid'],
       'turfName'    => $arg['turfName'],
-      'county'      => $arg['county'],
+      'committee'   => $arg['committee'],
       'voterCount'  => $arg['voterCount'],
       'turfCnt'     => count($sandbox['voters']),
       'nickname'    => $nl['nickname'] ?? '',
@@ -334,7 +334,7 @@ class NlpSyncTurfProcessor {
    * @throws NlpSyncTurfException
    */
   private function writeTurf(array $arg, array $sandbox, array &$movedVoters): int {
-    $committee    = $arg['county'];
+    $committee    = $arg['committee'];
     $folderId  = $arg['folderId'];
     $turfId    = $arg['turfId'];
     $turfName  = $arg['turfName'];
@@ -364,7 +364,7 @@ class NlpSyncTurfProcessor {
     // assignments to another turf.
     $this->votersObj->deleteOrphanTurfVoters($vanids);
 
-    // An active NL sync deletes and rebuilds the county's NLs, so the NL
+    // An active NL sync deletes and rebuilds the committee's NLs, so the NL
     // can disappear while the voters are fetched.
     $nl = $this->nlsObj->getNlById($mcid);
     if (empty($nl)) {
@@ -439,7 +439,7 @@ class NlpSyncTurfProcessor {
 
       $turfVoter = [
         'mcid'      => $mcid,
-        'county'    => $committee,
+        'committee' => $committee,
         'turfIndex' => $turfIndex,
         'vanid'     => $vanid,
       ];
@@ -551,7 +551,7 @@ class NlpSyncTurfProcessor {
    * Identifies and retrieves duplicate voters based on the provided voter data.
    *
    * @param array $voters An associative array of voters where the keys are voter IDs.
-   * @return array An array of duplicate voters with additional metadata such as 'mcid', 'turfIndex', and 'county'.
+   * @return array An array of duplicate voters with additional metadata such as 'mcid', 'turfIndex', and 'committee'.
    */
   private function getDuplicates(array $voters): array {
     $vanids        = array_keys($voters);
@@ -562,7 +562,7 @@ class NlpSyncTurfProcessor {
     foreach ($dupVanids as $vanid) {
       $dupVoters[$vanid]['mcid']      = $dupVoterTurfs[$vanid]['mcid'];
       $dupVoters[$vanid]['turfIndex'] = $dupVoterTurfs[$vanid]['turfIndex'];
-      $dupVoters[$vanid]['county']    = $dupVoterTurfs[$vanid]['county'];
+      $dupVoters[$vanid]['committee'] = $dupVoterTurfs[$vanid]['committee'];
     }
     return $dupVoters;
   }
@@ -640,7 +640,7 @@ class NlpSyncTurfProcessor {
   private function buildTurfRecord(array $arg, array $sandbox, array $nl): array {
     $legislativeDistricts = $sandbox['legislativeDistricts'];
     $turf = [
-      'county'        => $arg['county'],
+      'committee'     => $arg['committee'],
       'mcid'          => $arg['mcid'],
       'turfName'      => $arg['turfName'],
       'turfPDF'       => '',
@@ -666,7 +666,7 @@ class NlpSyncTurfProcessor {
 
   /**
    * Builds the error shown when the NL can't be used for the turf, either
-   * because the county's list of active NLs is being rebuilt or because the
+   * because the committee's list of active NLs is being rebuilt or because the
    * NL is no longer in it.
    *
    * @param int $mcid The MCID of the NL.
@@ -675,11 +675,11 @@ class NlpSyncTurfProcessor {
    */
   private function nlUnavailableMessage(int $mcid, string $committee): TranslatableMarkup {
     if ($this->nlsObj->activeNlsSyncInProgress($committee)) {
-      return t('The list of active NLs for @county is being rebuilt. Wait a few minutes for the rebuild to finish, then sync the turf again.',
-        ['@county' => $committee]);
+      return t('The list of active NLs for @committee is being rebuilt. Wait a few minutes for the rebuild to finish, then sync the turf again.',
+        ['@committee' => $committee]);
     }
-    return t('The NL (MCID @mcid) is no longer in the active NL list for @county.',
-      ['@mcid' => $mcid, '@county' => $committee]);
+    return t('The NL (MCID @mcid) is no longer in the active NL list for @committee.',
+      ['@mcid' => $mcid, '@committee' => $committee]);
   }
 
   /**
@@ -689,7 +689,7 @@ class NlpSyncTurfProcessor {
    * the sync transaction.
    *
    * @param array $arg An associative array containing turf-related details, including:
-   *                   - 'county': The committee associated with the turf.
+   *                   - 'committee': The committee associated with the turf.
    *                   - 'folderId': The ID of the folder to which the turf belongs.
    *                   - 'folderName': The name of the folder.
    *                   - 'showLists': Indicates whether to show the list of voters.
@@ -704,7 +704,7 @@ class NlpSyncTurfProcessor {
    * @return void
    */
   private function finalizeTurf(array $arg, array $nl): void {
-    $committee        = $arg['county'];
+    $committee        = $arg['committee'];
     $folderId      = $arg['folderId'];
     $folderName    = $arg['folderName'];
     $turfName      = $arg['turfName'];
@@ -731,7 +731,7 @@ class NlpSyncTurfProcessor {
       'folderName'    => $folderName,
       'firstName'     => $nl['firstName'],
       'lastName'      => $nl['lastName'],
-      'county'        => $committee,
+      'committee'     => $committee,
       'dateAssigned'  => $isoDate[0],
     ];
 
@@ -762,7 +762,7 @@ class NlpSyncTurfProcessor {
   /**
    * storeWalksheet
    *
-   * Moves the uploaded walksheet, if any, to the county's PDF folder.  Done after the
+   * Moves the uploaded walksheet, if any, to the committee's PDF folder.  Done after the
    * commit since file operations cannot be rolled back.
    *
    * @param array $arg
@@ -774,7 +774,7 @@ class NlpSyncTurfProcessor {
     if (empty($walksheetInfo['tempName'])) { return; }
     $uniqueWalksheetName = 'MCID' . $arg['mcid'] . '_' . $walksheetInfo['fileNameBase']
       . '_TI' . $turfIndex . '.' . $walksheetInfo['fileType'];
-    $uri = $this->pathsObj->getPath('PDF', $arg['county']) . $uniqueWalksheetName;
+    $uri = $this->pathsObj->getPath('PDF', $arg['committee']) . $uniqueWalksheetName;
     copy($walksheetInfo['tempName'], $uri);
     unlink($walksheetInfo['tempName']);
     $this->turfsObj->updateTurf($turfIndex, 'turfPDF', $uniqueWalksheetName);

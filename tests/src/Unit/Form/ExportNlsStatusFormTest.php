@@ -140,7 +140,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $result = $this->buildForm()->buildForm([], $formState);
       $this->assertArrayHasKey('districtSelect', $result['hdSelect']);
-      $this->assertArrayNotHasKey('countySelect', $result);
+      $this->assertArrayNotHasKey('committeeSelect', $result);
       $this->assertArrayHasKey('save', $result);
     }
 
@@ -156,9 +156,9 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->with('reenter')->willReturn(NULL);
 
       $result = $this->buildForm()->buildForm([], $formState);
-      $options = $result['countySelect']['#options'];
+      $options = $result['committeeSelect']['#options'];
       $this->assertSame(['all', 'Denver', 'Boulder'], array_keys($options));
-      $this->assertSame('::committeeSelectedCallback', $result['countySelect']['#ajax']['callback']);
+      $this->assertSame('::committeeSelectedCallback', $result['committeeSelect']['#ajax']['callback']);
       $this->assertArrayNotHasKey('districtSelect', $result['hdSelect']);
     }
 
@@ -173,7 +173,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->with('reenter')->willReturn(NULL);
-      $formState->method('getValue')->with('countySelect')->willReturn('Denver');
+      $formState->method('getValue')->with('committeeSelect')->willReturn('Denver');
 
       $result = $this->buildForm()->buildForm([], $formState);
       $this->assertSame(['All' => 'All', 1 => 1, 2 => 2], $result['hdSelect']['districtSelect']['#options']);
@@ -201,7 +201,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['reenter',  TRUE],
         ['fileName', 'public://temp/nls-status.csv'],
-        ['county',   'all'],
+        ['committee',   'all'],
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
@@ -221,7 +221,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['reenter',  TRUE],
         ['fileName', 'public://temp/nls-status.csv'],
-        ['county',   'Boulder'],
+        ['committee',   'Boulder'],
         ['hd',       0],
       ]);
 
@@ -241,7 +241,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['reenter',  TRUE],
         ['fileName', 'public://temp/nls-status.csv'],
-        ['county',   'Denver'],
+        ['committee',   'Denver'],
         ['hd',       '42'],
       ]);
 
@@ -262,7 +262,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['reenter',  TRUE],
         ['fileName', 'public://temp/nls-status.csv'],
-        ['county',   'Denver'],
+        ['committee',   'Denver'],
         ['hd',       ''],
       ]);
 
@@ -282,7 +282,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['reenter',  TRUE],
         ['fileName', 'public://temp/nls-status.csv'],
-        ['county',   'Denver'],
+        ['committee',   'Denver'],
         ['hd',       '01'],
       ]);
 
@@ -300,7 +300,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('all');
+      $formState->method('get')->with('committee')->willReturn('all');
 
       $this->exportNlsStatusMock->expects($this->once())
         ->method('createNlsStatusFile')
@@ -319,7 +319,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(FALSE);
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getValue')->with('districtSelect')->willReturn('3');
 
       $this->exportNlsStatusMock->expects($this->once())
@@ -340,7 +340,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getValue')->willReturnMap([
-        ['countySelect',   NULL, 'Denver'],
+        ['committeeSelect',   NULL, 'Denver'],
         ['districtSelect', NULL, '5'],
       ]);
 
@@ -362,7 +362,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getValue')->willReturnMap([
-        ['countySelect',   NULL, 'Denver'],
+        ['committeeSelect',   NULL, 'Denver'],
         ['districtSelect', NULL, 'All'],
       ]);
 
@@ -383,7 +383,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(FALSE);
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getValue')->willReturn('1');
 
       $this->messengerMock->expects($this->once())->method('addError');
@@ -402,12 +402,12 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('all');
+      $formState->method('get')->with('committee')->willReturn('all');
       $formState->expects($this->once())->method('setRebuild');
       $formState->expects($this->atLeastOnce())->method('set')
         ->with($this->logicalOr(
           $this->equalTo('reenter'),
-          $this->equalTo('county'),
+          $this->equalTo('committee'),
           $this->equalTo('hd'),
           $this->equalTo('fileName'),
         ), $this->anything());

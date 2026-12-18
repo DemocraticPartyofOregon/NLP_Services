@@ -69,7 +69,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
 
     private function leader(array $overrides = []): array {
       return array_merge(['userName' => 'alice', 'roles' => ['authenticated', 'nlp_leader'], 'mcid' => 42,
-        'county' => 'Lane'], $overrides);
+        'committee' => 'Lane'], $overrides);
     }
 
     public function testALeaderWithATurfGoesToDataEntry(): void {
@@ -95,7 +95,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
     }
 
     public function testALeaderWithoutACountyGoesToTheAccountPage(): void {
-      $this->drupalUserMock->method('getCurrentUser')->willReturn($this->leader(['county' => NULL]));
+      $this->drupalUserMock->method('getCurrentUser')->willReturn($this->leader(['committee' => NULL]));
       $this->drupalUserMock->method('isLeaderOnly')->willReturn(TRUE);
       $this->turfsMock->expects($this->never())->method('turfExists');
 

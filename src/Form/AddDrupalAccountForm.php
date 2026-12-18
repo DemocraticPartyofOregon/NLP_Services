@@ -56,12 +56,12 @@ class AddDrupalAccountForm extends FormBase
       $form_state->set('page', 'addUser');
       $sessionObj = Drupal::getContainer()->get('nlpservices.session_data');
       $committee = $sessionObj->getCommittee();
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       $adminRole = $this->drupalUser->isNlpAdminUser();
       $form_state->set('admin',$adminRole);
     }
 
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     $page = $form_state->get('page');
 
     switch ($page) {
@@ -72,7 +72,7 @@ class AddDrupalAccountForm extends FormBase
           $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
           break;
         }
-        $form['county-name'] = [
+        $form['committee-name'] = [
           '#markup' => "<h1>Committee: ".$committee."</h1>",
         ];
         $form['needle'] = [
@@ -171,7 +171,7 @@ want to participate as an NL.  This case is rare.</p>",
           'phone' => $nl['phone'],
           'mcid' => $mcid,
           'password' => $this->magicWord->createMagicWord(),
-          'county' => $nl['county'],
+          'committee' => $nl['committee'],
           'hd' => $nl['hd'],
         ];
         $form['adduser'] = $this->addUser($user);
@@ -204,7 +204,7 @@ want to participate as an NL.  This case is rare.</p>",
     $messenger = Drupal::messenger();
     $form_state->set('reenter', TRUE);
     $form_state->setRebuild();
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
 
     $triggering_element = $form_state->getTriggeringElement();
     $element_clicked = $triggering_element['#name'];
@@ -260,7 +260,7 @@ want to participate as an NL.  This case is rare.</p>",
           'firstName' => $firstName,
           'lastName' => $lastName,
           'phone' => $form_state->getValue('phone'),
-          'county' => $form_state->get('county'),
+          'committee' => $form_state->get('committee'),
           'hd' => $form_state->getValue('hd'),
           'mcid' => $mcid,
           'magicWord' => $magicWord,
@@ -296,8 +296,8 @@ want to participate as an NL.  This case is rare.</p>",
   private function addUser(array $user): array
   {
     $form_element = [];
-    $form_element['county-name'] = [
-      '#markup' => "<h1>Committee: ".$user['county']."</h1>",
+    $form_element['committee-name'] = [
+      '#markup' => "<h1>Committee: ".$user['committee']."</h1>",
     ];
 
     $form_element['add'] = [

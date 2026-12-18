@@ -148,7 +148,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -172,7 +172,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -201,7 +201,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -232,7 +232,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -255,7 +255,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -275,7 +275,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       TRUE],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
 
@@ -301,7 +301,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       NULL],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', 'Smith'],
       ]);
 
@@ -333,7 +333,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       TRUE],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', 'Smith'],
       ]);
 
@@ -348,7 +348,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',       TRUE],
-        ['county',        'Denver'],
+        ['committee',        'Denver'],
         ['search-needle', NULL],
       ]);
       return $formState;
@@ -524,7 +524,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState->method('get')->willReturnMap([
         ['turfArray', [7 => $this->baseTurfRecord()]],
         ['turfListInfo', ['builtAt' => time() - 30, 'hd' => 'HD1', 'needle' => '']],
-        ['county', 'Denver'],
+        ['committee', 'Denver'],
       ]);
       $formState->method('isCached')->willReturn(TRUE);
       $formState->expects($this->never())->method('setErrorByName');
@@ -553,7 +553,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     // -------------------------------------------------------------------------
 
     public function testValidateFormMissingTurfStillInDatabaseSetsFormError(): void {
-      $this->expectLoggedNotice('/73: county=Denver hd=HD2 mcid=99$/');
+      $this->expectLoggedNotice('/73: committee=Denver hd=HD2 mcid=99$/');
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
@@ -567,7 +567,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $this->turfDisplayMock->method('validateTurfSelection')->willReturn([73 => 73]);
       $this->turfsMock->method('getTurf')->with(73)
-        ->willReturn(['turfIndex' => 73, 'county' => 'Denver', 'turfHd' => 'HD2', 'mcid' => 99]);
+        ->willReturn(['turfIndex' => 73, 'committee' => 'Denver', 'turfHd' => 'HD2', 'mcid' => 99]);
       $this->messengerMock->expects($this->never())->method('addWarning');
 
       $form = [];
@@ -575,7 +575,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     }
 
     public function testValidateFormOneDeletedAndOneStillInDatabaseSetsFormError(): void {
-      $this->expectLoggedNotice('/73: not in database; 74: county=Denver hd=HD2 mcid=99$/');
+      $this->expectLoggedNotice('/73: not in database; 74: committee=Denver hd=HD2 mcid=99$/');
 
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
@@ -588,7 +588,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ->with('submit', $this->anything());
 
       $this->turfDisplayMock->method('validateTurfSelection')->willReturn([73 => 73, 74 => 74]);
-      $this->stubDatabaseTurfs([74 => ['turfIndex' => 74, 'county' => 'Denver', 'turfHd' => 'HD2', 'mcid' => 99]]);
+      $this->stubDatabaseTurfs([74 => ['turfIndex' => 74, 'committee' => 'Denver', 'turfHd' => 'HD2', 'mcid' => 99]]);
       $this->messengerMock->expects($this->never())->method('addWarning');
 
       $form = [];
@@ -603,7 +603,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  [7 => $this->baseTurfRecord()]],
         ['selections', [73 => 73]],
       ]);
@@ -620,7 +620,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  [7 => $this->baseTurfRecord()]],
         ['selections', [7 => 7]],
       ]);
@@ -639,7 +639,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  [7 => $this->baseTurfRecord()]],
         ['selections', [7 => 7]],
       ]);
@@ -681,7 +681,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  $turfArray],
         ['selections', [7 => 7]],
       ]);
@@ -707,7 +707,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  [7 => $turf]],
         ['selections', [7 => 7]],
       ]);
@@ -715,7 +715,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->stubDatabaseTurfs([7 => $turf]);
       $this->turfsMock->expects($this->once())
         ->method('deleteTurf')
-        ->with(['mcid' => 42, 'county' => 'Denver', 'turfIndex' => 7])
+        ->with(['mcid' => 42, 'committee' => 'Denver', 'turfIndex' => 7])
         ->willReturn(TRUE);
       $this->messengerMock->expects($this->once())
         ->method('addStatus')
@@ -735,7 +735,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  $turfArray],
         ['selections', [7 => 7]],
       ]);
@@ -762,7 +762,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'delete_submit']);
       $formState->method('get')->willReturnMap([
-        ['county',     'Denver'],
+        ['committee',     'Denver'],
         ['turfArray',  $turfArray],
         ['selections', [7 => 7, 8 => 8]],
       ]);

@@ -291,7 +291,7 @@ sent.  There is no need to report this an additional time.</p>',
       'vanid'=>$vanid,
       'cycle'=>$cycle,
       'cd'=>$cd,
-      'county'=>$committee,
+      'committee'=>$committee,
       'mcid'=>$mcid,
       'nickname'=>$nlsInfo['nickname'],
       'lastName'=>$nlsInfo['lastName'],
@@ -317,7 +317,7 @@ sent.  There is no need to report this an additional time.</p>',
     $turfVoter = [];
     $turfVoter['vanid'] = $vanid;
     $turfVoter['mcid'] = $mcid;
-    $turfVoter['county'] = $committee;
+    $turfVoter['committee'] = $committee;
     $turfVoter['turfIndex'] = $turfIndex;
     $turfVoter['attemptedContact'] = $rIndex;
     $this->votersObj->updateTurfVoter($turfVoter);

@@ -84,7 +84,7 @@ class NlpSyncTurfAddVoter
     $this->votersObj->setVoterStatus($vanid, $voterStatus);
     $turfVoter = [
       'mcid' => $mcid,
-      'county' => $committee,
+      'committee' => $committee,
       'turfIndex' => $turfIndex,
       'vanid' => $vanid,
     ];

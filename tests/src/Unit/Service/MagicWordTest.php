@@ -77,7 +77,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'mcid'               => 42,
         'userName'           => 'alice.smith',
         'email'              => 'alice@example.com',
-        'county'             => 'Denver',
+        'committee'          => 'Denver',
         'hd'                 => 6,
         'magicWordEncrypted' => 'ENC:secret7',
         'roles'              => '{"nlp_leader":"NLP Leader"}',
@@ -100,7 +100,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testCreateNewCredentialsHasExpectedDefaults(): void {
       $result = $this->buildMagicWord()->createNewCredentials(1, 'u', 'u@x.com');
-      $this->assertSame('', $result['county']);
+      $this->assertSame('', $result['committee']);
       $this->assertSame(0, $result['hd']);
       $this->assertSame('', $result['roles']);
       $this->assertSame(0, $result['access']);

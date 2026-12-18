@@ -31,8 +31,7 @@ class CoordinatorsForm extends FormBase
   private array $scopeOptions = [
     'choose'=>'Select scope',
     'none' => 'None',
-    // The stored value stays 'county' until the database is migrated.
-    'county'=>'Committee',
+    'committee'=>'Committee',
     'hd'=>'House District',
     'precinct'=>'Group of Precincts',
   ];
@@ -87,7 +86,7 @@ class CoordinatorsForm extends FormBase
         $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       
       $allNlRecords = $this->nlsObj->getNls($committee, 'All');
       $nlCount = count($allNlRecords);
@@ -99,7 +98,7 @@ class CoordinatorsForm extends FormBase
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
     
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     
     $sortRequest  = [];
     $sort = (!empty($_GET['sort']))?$_GET['sort']:'';
@@ -197,7 +196,7 @@ coordinator and not to the NLP Site admin.</p>"),
     $triggeringElement = $form_state->getTriggeringElement();
     $elementClicked = $triggeringElement['#name'];
     //nlp_debug_msg('elementClicked',$elementClicked);
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     switch ($elementClicked) {
       
       case 'hd-select-add':
@@ -221,7 +220,7 @@ coordinator and not to the NLP Site admin.</p>"),
         $committeeCoordinators = (empty($allCommitteeCoordinators[$committee]))?[]:$allCommitteeCoordinators[$committee];
         $scope = $form_state->get('scope');
         $assignmentRole = [
-          'county' => $committee,
+          'committee' => $committee,
           'scope' => $scope,
           'hd' => NULL,
           'precincts' => [],
@@ -269,8 +268,8 @@ coordinator and not to the NLP Site admin.</p>"),
             $assignmentRole['hd'] = $hd;
             $assignmentRole['precinctList'] = NULL;
             break;
-          case 'county':
-            if($this->coordinatorsObj->duplicateScope('county',$committee,$committeeCoordinators)) {
+          case 'committee':
+            if($this->coordinatorsObj->duplicateScope('committee',$committee,$committeeCoordinators)) {
               $form_state->setErrorByName('scope',t('A committee-wide contact coordinator is already assigned.'));
             }
             $assignmentRole['hd'] = NULL;
@@ -348,7 +347,7 @@ coordinator and not to the NLP Site admin.</p>"),
         $firstName = (!empty($nlsRecord['nickname']))?$nlsRecord['nickname']:$nlsRecord['firstName'];
         
         $req = [
-          'county' => $assignmentRole['county'],
+          'committee' => $assignmentRole['committee'],
           'mcid' => $mcid,
           'firstName' => $firstName,
           'lastName' => $nlsRecord['lastName'],
@@ -479,7 +478,7 @@ coordinator to groups of NLs.</p>',
       'firstName' => $coordinator['firstName'],
       'lastName' => $coordinator['lastName'],
       'phone' => $coordinator['phone'],
-      'county' => $coordinator['county'],
+      'committee' => $coordinator['committee'],
       'mcid' => $coordinator['mcid'],
       'hd' => $coordinator['hd'],
       'magicWord' => $magicWord,

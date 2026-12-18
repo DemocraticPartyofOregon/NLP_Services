@@ -72,9 +72,9 @@ class DatabaseFunctions
       $query = $this->connection->select($tableName, 'n');
       $query->fields('n');
       if(!empty($committee)) {
-        $query->condition('county', $committee);
+        $query->condition('committee', $committee);
       } elseif($sort) {
-        $query->orderBy('county');
+        $query->orderBy('committee');
       }
       $result = $query->execute();
     } catch (Exception $e) {

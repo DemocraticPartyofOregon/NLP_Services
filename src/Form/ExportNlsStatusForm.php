@@ -71,8 +71,8 @@ class ExportNlsStatusForm extends FormBase
         foreach ($this->nlpConfigurationObj->getCommitteeNames() as $committeeName) {
           $committeeOptions[$committeeName] = $committeeName;
         }
-        $committee = $form_state->getValue('countySelect') ?? 'all';
-        $form['countySelect'] = [
+        $committee = $form_state->getValue('committeeSelect') ?? 'all';
+        $form['committeeSelect'] = [
           '#type' => 'select',
           '#options' => $committeeOptions,
           '#default_value' => 'all',
@@ -89,7 +89,7 @@ class ExportNlsStatusForm extends FormBase
           return [];
         }
       }
-      $form_state->set('county', $committee);
+      $form_state->set('committee', $committee);
 
       // The HD select is only offered when a single committee is selected.
       $form['hdSelect'] = [
@@ -113,14 +113,14 @@ class ExportNlsStatusForm extends FormBase
       ];
     } else {
       $tempFileName = $form_state->get('fileName');
-      $committee = $form_state->get('county');
+      $committee = $form_state->get('committee');
       if ($committee === 'all') {
         $page = '<h2>' . $this->t('Export of NLs status for all committees.') . '</h2>';
       } else {
         $hd = $form_state->get('hd');
         $hd = empty($hd) ? 'All' : $hd;
-        $page = '<h2>' . $this->t('Export of NLs status for @county, HD @hd', [
-            '@county' => Html::escape($committee),
+        $page = '<h2>' . $this->t('Export of NLs status for @committee, HD @hd', [
+            '@committee' => Html::escape($committee),
             '@hd'     => $hd,
           ]) . '</h2>';
       }
@@ -142,9 +142,9 @@ class ExportNlsStatusForm extends FormBase
     $form_state->set('reenter', TRUE);
 
     $committee = $this->drupalUserObj->isNlpAdminUser()
-      ? ($form_state->getValue('countySelect') ?? 'all')
-      : $form_state->get('county');
-    $form_state->set('county', $committee);
+      ? ($form_state->getValue('committeeSelect') ?? 'all')
+      : $form_state->get('committee');
+    $form_state->set('committee', $committee);
     // The 'All' HD option casts to 0, which exports every HD in the committee.
     $hd = ($committee === 'all') ? 0 : (int) $form_state->getValue('districtSelect');
     $form_state->set('hd', $hd);

@@ -382,7 +382,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testBuildDistrictDisplayHdAddsNote(): void {
-      $result = $this->buildService()->buildDistrictDisplay('HD', ['county' => 'Lane', 'hd' => 7], [], ['line a']);
+      $result = $this->buildService()->buildDistrictDisplay('HD', ['committee' => 'Lane', 'hd' => 7], [], ['line a']);
 
       $this->assertStringContainsString('Lane County, House District 7', $result['cdName']['#markup']);
       $this->assertStringContainsString(NlpResultsSummary::HD_NOTE, $result['participation']['#markup']);

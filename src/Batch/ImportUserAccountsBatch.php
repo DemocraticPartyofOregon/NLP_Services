@@ -100,7 +100,7 @@ class ImportUserAccountsBatch {
 
         $editUpdate = [
           'uid'       => $existingUser['uid'],
-          'county'    => $committee,
+          'committee' => $committee,
           'hd'        => $user[$fieldPos['hd']]        ?? '',
           'firstName' => $user[$fieldPos['firstName']] ?? '',
           'lastName'  => $user[$fieldPos['lastName']]  ?? '',
@@ -132,7 +132,7 @@ class ImportUserAccountsBatch {
         }
         $account['magicWord'] = $password;
         $account['roles']  = $roles;
-        $account['county'] = $committee;
+        $account['committee'] = $committee;
         $newUser = $drupalUserObj->addUser($account);
         if($newUser['status'] == 'complete') {
           if(!empty($newUser['mcid'])) {

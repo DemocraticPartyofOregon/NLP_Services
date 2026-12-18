@@ -90,7 +90,7 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
 
   private function headerColumns(): array {
     return ['userName', 'email', 'created', 'access', 'login', 'firstName',
-      'lastName', 'phone', 'county', 'hd', 'mcid', 'roles', 'password'];
+      'lastName', 'phone', 'committee', 'hd', 'mcid', 'roles', 'password'];
   }
 
   private function baseRow(array $overrides = []): array {
@@ -103,7 +103,7 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
       'firstName' => 'Jane',
       'lastName'  => 'Doe',
       'phone'     => '555-1234',
-      'county'    => 'Denver',
+      'committee' => 'Denver',
       'hd'        => '12',
       'mcid'      => '6001',
       'roles'     => '',
@@ -190,7 +190,7 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
       ->method('updateUser')
       ->with([
         'uid'       => 55,
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'hd'        => '12',
         'firstName' => 'Jane',
         'lastName'  => 'Doe',
@@ -242,7 +242,7 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
   // -------------------------------------------------------------------------
 
   public function testBatchSkipsANewUserWhoseCommitteeHasNoKey(): void {
-    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['county' => 'Hood River'])]);
+    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['committee' => 'Hood River'])]);
     $this->drupalUserMock->method('getUserByName')->willReturn([]);
     $this->drupalUserMock->expects($this->never())->method('addUser');
     $this->messengerMock->expects($this->once())->method('addError');
@@ -254,7 +254,7 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
   }
 
   public function testBatchSkipsAnExistingUserWhoseCommitteeHasNoKey(): void {
-    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['county' => 'Region 10'])]);
+    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['committee' => 'Region 10'])]);
     $this->drupalUserMock->method('getUserByName')->willReturn(['uid' => 55, 'roles' => ['nlp_leader']]);
     $this->drupalUserMock->expects($this->never())->method('updateUser');
     $this->messengerMock->expects($this->once())->method('addError');
@@ -264,8 +264,8 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
   }
 
   public function testBatchReadsTheCommitteeColumnOfAV73Export(): void {
-    $headers = array_map(fn($col) => $col === 'county' ? 'committee' : $col, $this->headerColumns());
-    $path = $this->writeCsv($headers, [$this->baseRow(['county' => 'Boulder'])]);
+    $headers = array_map(fn($col) => $col === 'committee' ? 'committee' : $col, $this->headerColumns());
+    $path = $this->writeCsv($headers, [$this->baseRow(['committee' => 'Boulder'])]);
     $this->drupalUserMock->method('getUserByName')->willReturn([]);
     $captured = NULL;
     $this->drupalUserMock->expects($this->once())->method('addUser')
@@ -277,11 +277,11 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
     $context = $this->baseContext();
     ImportUserAccountsBatch::process(['uri' => $path], $context);
 
-    $this->assertSame('Boulder', $captured['county']);
+    $this->assertSame('Boulder', $captured['committee']);
   }
 
   public function testBatchReadsTheCountyColumnOfAV721Export(): void {
-    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['county' => 'Boulder'])]);
+    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['committee' => 'Boulder'])]);
     $this->drupalUserMock->method('getUserByName')->willReturn(['uid' => 55, 'roles' => ['nlp_leader']]);
     $captured = NULL;
     $this->drupalUserMock->expects($this->once())->method('updateUser')
@@ -293,12 +293,12 @@ class ImportUserAccountsBatchTest extends UnitTestCase {
     $context = $this->baseContext();
     ImportUserAccountsBatch::process(['uri' => $path], $context);
 
-    $this->assertSame('Boulder', $captured['county']);
+    $this->assertSame('Boulder', $captured['committee']);
   }
 
   public function testBatchImportsAUserWithNoCommittee(): void {
     // An admin account has no committee.
-    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['county' => ''])]);
+    $path = $this->writeCsv($this->headerColumns(), [$this->baseRow(['committee' => ''])]);
     $this->drupalUserMock->method('getUserByName')->willReturn([]);
     $this->drupalUserMock->expects($this->once())->method('addUser')->willReturn(['status' => 'complete']);
     $this->messengerMock->expects($this->never())->method('addError');

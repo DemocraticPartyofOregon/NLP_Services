@@ -78,14 +78,14 @@ class RemoveCoordinatorRoleFrom extends FormBase
         $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
       
       $hdOptions = $this->nlsObj->getHdList($committee);
       array_unshift($hdOptions , 'All');
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
     
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     
     $hdOptions = $this->sessionDataObj->getHdOptions();
     $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();

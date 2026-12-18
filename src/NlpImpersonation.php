@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  * kept in the session so they can return to their own account without logging
  * in again.  Logging out while impersonating ends the session as usual.
  *
- * A coordinator may impersonate only the NLs of their own county; an admin may
+ * A coordinator may impersonate only the NLs of their own committee; an admin may
  * impersonate any NL.  Only accounts that are just NLP Leaders can be
  * impersonated, so nobody gains a coordinator's or admin's access this way.
  *
@@ -89,7 +89,7 @@ class NlpImpersonation implements TrustedCallbackInterface
     if (!in_array(NLP_COORDINATOR_ROLE_ID, $impersonator['roles'] ?? [], TRUE)) {
       return 'Only an NLP Coordinator or NLP Admin can impersonate an NL.';
     }
-    if (empty($impersonator['county']) || $impersonator['county'] !== ($target['county'] ?? '')) {
+    if (empty($impersonator['committee']) || $impersonator['committee'] !== ($target['committee'] ?? '')) {
       return 'You can only impersonate NLs in your own committee.';
     }
     return '';

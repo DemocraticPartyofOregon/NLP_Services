@@ -88,7 +88,7 @@ class NlpTurfs
     try {
       $query = $this->connection->select(self::TURF_TBL, 'i');
       $query->fields('i');
-      $query->condition('county', $committee);
+      $query->condition('committee', $committee);
       $query->condition('mcid', $mcid);
       $result = $query->execute();
     } catch (Exception $e) {
@@ -142,9 +142,9 @@ class NlpTurfs
       $query = $this->connection->select(self::TURF_TBL, 'i');
       $query->fields('i');
       if ($committee == 'all') {
-        $query->orderBy('county');
+        $query->orderBy('committee');
       } else {
-        $query->condition('county', $committee);
+        $query->condition('committee', $committee);
       }
       $result = $query->execute();
     } catch (Exception $e) {
@@ -180,7 +180,7 @@ class NlpTurfs
       $query->addField('i', 'folderId');
       $query->addField('i', 'syncDate');
       $query->orderBy('mapRegionId');
-      $query->condition('county', $committee);
+      $query->condition('committee', $committee);
       $result = $query->execute();
     } catch (Exception $e) {
       nlp_debug_msg('getCommitteeTurfIndexes', $e);
@@ -249,7 +249,7 @@ class NlpTurfs
       $query->addField('n', 'precinct');
       $query->addField('n', 'hd');
       $query->distinct();
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       if(!empty($precinct)) {
         $query->condition('precinct', $precinct);
       } elseif (!empty($hd)) {
@@ -284,7 +284,7 @@ class NlpTurfs
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 'i');
-      $query->condition('county', $committee);
+      $query->condition('committee', $committee);
       if ($hd != 0) {
         $query->condition('turfHd', $hd);
         if(!empty($pct)) {
@@ -582,7 +582,7 @@ class NlpTurfs
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
       $query->addField('t', 'turfHd');
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       $result = $query->execute();
     } catch (Exception $e) {
       nlp_debug_msg('getTurfHdNames', $e);
@@ -618,7 +618,7 @@ class NlpTurfs
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
       $query->addField('t', 'turfPrecinct');
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       if(!empty($hd)) {
         $query->condition('t.turfHd', $hd);
       }
@@ -661,7 +661,7 @@ class NlpTurfs
       $query->fields('t');
       if ($includeRemovedNls) {
         $query->leftJoin($this->nlsObj::NLS_TBL, 'n', 'n.mcid = t.mcid');
-        // Name the NL columns rather than n.*: mcid and county (the committee) are in both tables,
+        // Name the NL columns rather than n.*: mcid and committee are in both tables,
         // and the NULLs from a missing NL would overwrite the turf's own values.
         $query->fields('n', ['lastName', 'firstName', 'middleName', 'nickname', 'hd',
           'precinct', 'address', 'email', 'phone', 'homePhone', 'homePhoneId',
@@ -670,7 +670,7 @@ class NlpTurfs
         $query->join($this->nlsObj::NLS_TBL, 'n', 'n.mcid = t.mcid');
         $query->fields('n');
       }
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       if (!empty($hd) && $hd != 'All') {
         $query->condition('t.turfHd', $hd);
       }
@@ -727,7 +727,7 @@ class NlpTurfs
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
-      $query->addField('t', 'county');
+      $query->addField('t', 'committee');
       $query->distinct();
       $result = $query->execute();
     } catch (Exception $e) {
@@ -739,7 +739,7 @@ class NlpTurfs
     do {
       $committeeName = $result->fetchAssoc();
       if (empty($committeeName)) { break; }
-      $committeeNames[] = $committeeName['county'];
+      $committeeNames[] = $committeeName['committee'];
     } while (TRUE);
     return $committeeNames;
   }
@@ -774,7 +774,7 @@ class NlpTurfs
   public function removeTurf(array $turf): bool
   {
     $turfIndex = $turf['turfIndex'];
-    $committee = $turf['county'];
+    $committee = $turf['committee'];
     // Get the filenames the PDF walksheet, mail list, and call list.
     try {
       $query = $this->connection->select(self::TURF_TBL, 'i');
@@ -820,7 +820,7 @@ class NlpTurfs
    */
   public function deleteTurf(array $turf): bool
   {
-    $committee = $turf['county'];
+    $committee = $turf['committee'];
     $turfIndex = $turf['turfIndex'];
     $mcid = $turf['mcid'];
 
@@ -864,7 +864,7 @@ class NlpTurfs
   {
     $query = $this->connection->select(self::TURF_TBL, 'i');
     $query->fields('i');
-    $query->condition('county', $committee);
+    $query->condition('committee', $committee);
     $query->condition('mcid', $mcid);
     try {
       $result = $query->execute();
@@ -996,7 +996,7 @@ class NlpTurfs
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
       $query->addField('t', 'turfIndex');
-      $query->addField('t', 'county');
+      $query->addField('t', 'committee');
 
       $Group1 = $query->orConditionGroup()
         ->condition('t.syncDate', $votebuilderUpdateDate, '<')
@@ -1206,7 +1206,7 @@ class NlpTurfs
    *
    * @param string $type - Possible keys: CD, County, HD, NL, Turf.
    * @param mixed $value - the value of the type.  For HD, an array with the
-   *   keys 'county' and 'hd'.
+   *   keys 'committee' and 'hd'.
    * @param string $scope - Possible keys: All, Attempted, Contacted, Postcard.
    * @param bool $voted - If TRUE, only return the count of voters who have turned in a ballot.
    * @return int - A count of the voters meeting the criteria.
@@ -1255,10 +1255,10 @@ class NlpTurfs
           $query->distinct();
           break;
         case 'County':
-          $query->condition('g.county', (string) $value);
+          $query->condition('g.committee', (string) $value);
           break;
         case 'HD':
-          $query->condition('g.county', (string) $value['county']);
+          $query->condition('g.committee', (string) $value['committee']);
           $query->condition('a.hd', (int) $value['hd']);
           $query->distinct();
           break;
@@ -1312,7 +1312,7 @@ class NlpTurfs
       // Total voters assigned to turfs in the committee.
       $query = $this->connection->select($this->votersObj::VOTER_TURF_TBL, 'g');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->distinct();
       $stats['total'] = (int) $query->countQuery()->execute()->fetchField();
 
@@ -1320,7 +1320,7 @@ class NlpTurfs
       $query = $this->connection->select($this->votersObj::VOTER_TURF_TBL, 'g');
       $query->leftJoin($this->nlpMatchbacksObj::MATCHBACK_TBL, 'm', 'm.vanid = g.vanid');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->isNotNull('m.date');
       $query->distinct();
       $stats['totalVoted'] = (int) $query->countQuery()->execute()->fetchField();
@@ -1329,7 +1329,7 @@ class NlpTurfs
       $query = $this->connection->select($this->votersObj::VOTER_TURF_TBL, 'g');
       $query->join($this->nlpReportsObj::NLP_RESULTS_TBL, 'r', 'r.vanid = g.vanid');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->condition('r.cycle', $cycle);
       $contactGroup = $query->orConditionGroup()
         ->condition('r.type', $this->nlpReportsObj::SURVEY)
@@ -1343,7 +1343,7 @@ class NlpTurfs
       $query->join($this->nlpReportsObj::NLP_RESULTS_TBL, 'r', 'r.vanid = g.vanid');
       $query->leftJoin($this->nlpMatchbacksObj::MATCHBACK_TBL, 'm', 'm.vanid = g.vanid');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->condition('r.cycle', $cycle);
       $contactGroup = $query->orConditionGroup()
         ->condition('r.type', $this->nlpReportsObj::SURVEY)
@@ -1357,7 +1357,7 @@ class NlpTurfs
       $query = $this->connection->select($this->votersObj::VOTER_TURF_TBL, 'g');
       $query->join($this->nlpReportsObj::NLP_RESULTS_TBL, 'r', 'r.vanid = g.vanid');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->condition('r.cycle', $cycle);
       $query->condition('r.type', $this->nlpReportsObj::SURVEY);
       $query->distinct();
@@ -1368,7 +1368,7 @@ class NlpTurfs
       $query->join($this->nlpReportsObj::NLP_RESULTS_TBL, 'r', 'r.vanid = g.vanid');
       $query->leftJoin($this->nlpMatchbacksObj::MATCHBACK_TBL, 'm', 'm.vanid = g.vanid');
       $query->addField('g', 'vanid');
-      $query->condition('g.county', $committee);
+      $query->condition('g.committee', $committee);
       $query->condition('r.cycle', $cycle);
       $query->condition('r.type', $this->nlpReportsObj::SURVEY);
       $query->isNotNull('m.date');
@@ -1444,7 +1444,7 @@ class NlpTurfs
       $query = $this->connection->select(self::TURF_TBL, 't');
       $query->join($this->nlsObj::NLS_TBL, 'n', 'n.mcid = t.mcid');
       $query->addField('n', 'mcid');
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       $query->condition('t.turfHd', $hd);
       $query->distinct();
       $count = $query->countQuery()->execute()->fetchField();
@@ -1469,9 +1469,9 @@ class NlpTurfs
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
-      $query->join($this->nlsObj::NLS_STATUS_TBL, 'n', 'n.mcid = t.mcid AND n.county = t.county');
+      $query->join($this->nlsObj::NLS_STATUS_TBL, 'n', 'n.mcid = t.mcid AND n.committee = t.committee');
       $query->addField('n', 'mcid');
-      $query->condition('t.county', $committee);
+      $query->condition('t.committee', $committee);
       $query->condition('t.turfHd', $hd);
       $query->condition('n.resultsReported', 'Y');
       $query->distinct();

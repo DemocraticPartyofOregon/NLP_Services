@@ -14,7 +14,7 @@ use Drupal\nlpservices\NlpTurfs;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Lists the county's NLs so a coordinator or admin can impersonate one and see
+ * Lists the committee's NLs so a coordinator or admin can impersonate one and see
  * their turfs without knowing the NL's password.
  *
  * @noinspection PhpUnused
@@ -129,7 +129,7 @@ class ImpersonateNlForm extends FormBase
   /**
    * committeeNls
    *
-   * Returns the county's accounts that can be impersonated: NLs who aren't
+   * Returns the committee's accounts that can be impersonated: NLs who aren't
    * also coordinators or admins, sorted by last then first name.  Drupal
    * accounts don't hold a precinct, so each NL's is taken from their NL record
    * ('' if they have none).
@@ -191,7 +191,7 @@ class ImpersonateNlForm extends FormBase
    * nlsWithTurfs
    *
    * @param string $committee
-   * @return array - the MCIDs of the county's NLs who have a turf, as keys.
+   * @return array - the MCIDs of the committee's NLs who have a turf, as keys.
    */
   private function nlsWithTurfs(string $committee): array
   {

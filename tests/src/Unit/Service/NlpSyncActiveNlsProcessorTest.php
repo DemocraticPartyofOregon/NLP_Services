@@ -118,7 +118,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     private function baseArg(string $uri): array {
-      return ['uri' => $uri, 'county' => 'Denver'];
+      return ['uri' => $uri, 'committee' => 'Denver'];
     }
 
     private function baseNlRecord(array $overrides = []): array {
@@ -132,7 +132,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'address'   => '123 Main St',
         'city'      => 'Denver',
         'zip'       => '80201',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'hd'        => '06',
         'precinct'  => '6.1',
         'vfid'      => 50,
@@ -148,7 +148,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'firstName' => 'Alice',
         'lastName'  => 'Smith',
         'phone'     => '555-1234',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'hd'        => '6',
         'roles'     => ['nlp_leader'],
         'created'   => 0,
@@ -188,13 +188,13 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchRefreshesActiveNlsSyncMarkAndReportsCounty(): void {
       $uri = $this->writeTempCsv([$this->csvHeader()]);
-      $county = $this->baseArg($uri)['county'];
+      $county = $this->baseArg($uri)['committee'];
       $this->nlsMock->expects($this->once())->method('markActiveNlsSync')->with($county);
 
       $context = [];
       $this->buildProcessor()->processBatch($this->baseArg($uri), $context);
 
-      $this->assertSame($county, $context['results']['county']);
+      $this->assertSame($county, $context['results']['committee']);
     }
 
     // -------------------------------------------------------------------------
@@ -313,7 +313,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->willReturn($this->baseDrupalUser());
       $this->magicWordMock->method('createNewCredentials')
         ->willReturn(['mcid' => 101, 'userName' => 'asmith', 'email' => 'alice@example.com',
-                      'vfid' => 50, 'county' => 'Denver', 'hd' => '6',
+                      'vfid' => 50, 'committee' => 'Denver', 'hd' => '6',
                       'roles' => [], 'created' => 0, 'access' => 0]);
       $this->nlsMock->method('createNl')->willReturn(TRUE);
       $this->nlsMock->method('getNlsStatus')->willReturn([]);
@@ -449,7 +449,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       // createNewCredentials: return a minimal credentials record.
       $this->magicWordMock->method('createNewCredentials')
         ->willReturn(['mcid' => 101, 'userName' => 'asmith', 'email' => 'alice@example.com',
-                      'vfid' => 50, 'county' => 'Denver', 'hd' => '6',
+                      'vfid' => 50, 'committee' => 'Denver', 'hd' => '6',
                       'roles' => [], 'created' => 0, 'access' => 0]);
 
       // createNlsRecord dependencies.
@@ -484,7 +484,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ->willReturn($this->baseDrupalUser());
       $this->magicWordMock->method('createNewCredentials')
         ->willReturn(['mcid' => 101, 'userName' => 'asmith', 'email' => 'alice@example.com',
-                      'vfid' => 50, 'county' => 'Denver', 'hd' => '6',
+                      'vfid' => 50, 'committee' => 'Denver', 'hd' => '6',
                       'roles' => [], 'created' => 0, 'access' => 0]);
 
       $this->nlsMock->method('createNl')->willReturn(FALSE);
@@ -540,7 +540,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function savedCredentials(array $overrides = []): array {
       return array_merge([
         'mcid' => 101, 'userName' => 'asmith', 'email' => 'alice@example.com', 'magicWord' => 'planet7',
-        'vfid' => 50, 'county' => 'Denver', 'hd' => '6', 'roles' => [], 'created' => 0, 'access' => 0,
+        'vfid' => 50, 'committee' => 'Denver', 'hd' => '6', 'roles' => [], 'created' => 0, 'access' => 0,
       ], $overrides);
     }
 
@@ -741,7 +741,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->drupalUserMock->method('createDrupalAccount')->willReturn($this->baseDrupalUser());
       $this->magicWordMock->method('createNewCredentials')
         ->willReturn(['mcid' => 101, 'userName' => 'asmith', 'email' => 'alice@example.com',
-                      'vfid' => 50, 'county' => 'Denver', 'hd' => '6',
+                      'vfid' => 50, 'committee' => 'Denver', 'hd' => '6',
                       'roles' => [], 'created' => 0, 'access' => 0]);
       $this->nlsMock->method('getNlsStatus')->willReturn([]);
 

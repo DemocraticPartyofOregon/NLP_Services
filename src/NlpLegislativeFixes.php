@@ -9,7 +9,7 @@ use Exception;
 class NlpLegislativeFixes
 {
   const string LEG_FIX_TBL = 'nlp_legislative_fixes';
-  private array $legList = ['county','mcid','firstName','lastName','cd','hd','precinct'];
+  private array $legList = ['committee','mcid','firstName','lastName','cd','hd','precinct'];
   
   protected Connection $connection;
   
@@ -30,7 +30,7 @@ class NlpLegislativeFixes
    * Creates or updates a legislative fix entry in the database.
    *
    * @param array $fix An associative array containing the required fields:
-   *                    - 'county' (string): The committee associated with the legislative fix.
+   *                    - 'committee' (string): The committee associated with the legislative fix.
    *                    - 'mcid' (string): The unique identifier for the legislative fix.
    *                    - 'firstName' (string): The first name of the legislator.
    *                    - 'lastName' (string): The last name of the legislator.
@@ -70,7 +70,7 @@ class NlpLegislativeFixes
     try {
       $query = $this->connection->select(self::LEG_FIX_TBL, 'l');
       $query->fields('l');
-      $query->condition('county', $committee);
+      $query->condition('committee', $committee);
       $query->orderBy('hd');
       $query->orderBy('precinct');
       $query->orderBy('lastName');

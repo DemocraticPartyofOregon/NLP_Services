@@ -91,7 +91,7 @@ class NlpCreateWalksheet
 
     $this->turfInfo = [
       'turfIndex' => $turfIndex,
-      'county' => $this->nlpSessionDataObj->getCommittee(),
+      'committee' => $this->nlpSessionDataObj->getCommittee(),
       'turfName' => $turf['turfName'],
       'voterCount' => $turf['voterCount'],
       'doorCount' => $turf['doorCount'],
@@ -339,7 +339,7 @@ class NlpCreateWalksheet
   public function createWalksheetPdf(array $walksheetData): string
   {
     
-    $committee = $this->turfInfo['county'];
+    $committee = $this->turfInfo['committee'];
     $turfName = $this->turfInfo['turfName'];
     $html = $this->createTheWalksheetInfo($this->turfInfo);
     
@@ -469,7 +469,7 @@ class NlpCreateWalksheet
    */
   private function createTheWalksheetInfo(array $turfInfo): string
   {
-    $committee = $turfInfo['county'];
+    $committee = $turfInfo['committee'];
     $turfName = $turfInfo['turfName'];
     $people = $turfInfo['voterCount'];
     $doors = $turfInfo['doorCount'];

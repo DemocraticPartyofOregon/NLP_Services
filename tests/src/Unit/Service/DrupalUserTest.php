@@ -128,7 +128,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'firstName' => 'Alice',
         'lastName'  => 'Smith',
         'phone'     => '555-1234',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'hd'        => '06',
         'created'   => 900,
         'login'     => 800,
@@ -309,7 +309,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
           'firstName' => 'Alice',
           'lastName'  => 'Smith',
           'phone'     => '555-1234',
-          'county'    => 'Denver',
+          'committee' => 'Denver',
           'hd'        => '06',
           'mcid'      => 42,
         ]);

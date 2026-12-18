@@ -317,7 +317,7 @@ class NlpResultsSummary
     $hdCounts = $this->initNlpCounts();
     $hdParticipation = $this->initParticipation();
     foreach ($hdOptions as $hdNumber) {
-      $sections[] = $this->buildDistrictSection('HD', ['county' => $district, 'hd' => $hdNumber],
+      $sections[] = $this->buildDistrictSection('HD', ['committee' => $district, 'hd' => $hdNumber],
         $hdCounts, $hdParticipation);
     }
     $title = ($hd === self::ALL)
@@ -331,7 +331,7 @@ class NlpResultsSummary
    * totals.
    *
    * @param string $type - 'CD', 'County', or 'HD'.
-   * @param mixed $value - the CD number, committee name, or ['county', 'hd'].
+   * @param mixed $value - the CD number, committee name, or ['committee', 'hd'].
    * @param array $nlpCounts - accumulator for the vote counts.
    * @param array $nlpParticipation - accumulator for the participation counts.
    * @return array - the section.
@@ -373,7 +373,7 @@ class NlpResultsSummary
    * The title of a section.
    *
    * @param string $type - 'CD', 'County', 'HD', or 'NLP'.
-   * @param mixed $value - the CD number, committee name, ['county', 'hd'], or for
+   * @param mixed $value - the CD number, committee name, ['committee', 'hd'], or for
    *   NLP an optional title.
    * @return string
    */
@@ -382,7 +382,7 @@ class NlpResultsSummary
     return match ($type) {
       'CD' => 'Congressional District ' . $value,
       'County' => $value . ' County',
-      'HD' => $value['county'] . ' County, House District ' . $value['hd'],
+      'HD' => $value['committee'] . ' County, House District ' . $value['hd'],
       default => empty($value) ? 'NLP Results Summary' : (string) $value,
     };
   }
@@ -627,7 +627,7 @@ class NlpResultsSummary
    * Build the form elements for the display of the results for a committee, CD, HD, or NLP total.
    *
    * @param string $type - the type of display: 'County', 'CD', 'HD', or 'NLP'.
-   * @param mixed $value - the committee, CD, ['county', 'hd'], or for NLP an optional title.
+   * @param mixed $value - the committee, CD, ['committee', 'hd'], or for NLP an optional title.
    * @param array $rows - the rows of data to display.
    * @param array $participationLines - optional participation summary lines.
    * @return array - renderable array for Drupal.
@@ -676,7 +676,7 @@ class NlpResultsSummary
    * Build the result table array for a committee, CD, or HD.
    *
    * @param string $type - 'County', 'CD', or 'HD'.
-   * @param mixed $value - the committee, CD, or ['county', 'hd'].
+   * @param mixed $value - the committee, CD, or ['committee', 'hd'].
    * @param array $nlpCounts - accumulator for totals across districts.
    * @return array - the rows of data for the result table.
    */
@@ -690,7 +690,7 @@ class NlpResultsSummary
     $counts = match ($type) {
       'County' => $this->crosstabsObj->getCountsByCounty($value),
       'CD' => $this->crosstabsObj->getCountsByCd($value),
-      'HD' => $this->crosstabsObj->getCountsByHd($value['county'], (int) $value['hd']),
+      'HD' => $this->crosstabsObj->getCountsByHd($value['committee'], (int) $value['hd']),
       default => [],
     };
     // When the file had HDs but not this one, its VoteBuilder rows are zeroes.
@@ -889,7 +889,7 @@ class NlpResultsSummary
    * Gather the participation data for a committee, CD, HD, or the total NLP program.
    *
    * @param string $type - the type of participation: 'CD', 'County', 'HD', or 'NLP'.
-   * @param mixed $value - the committee, CD, or ['county', 'hd'].
+   * @param mixed $value - the committee, CD, or ['committee', 'hd'].
    * @param array $nlpParticipation - the array to accumulate the participation data.
    * @return array - an array with the participation data for display.
    */
@@ -909,9 +909,9 @@ class NlpResultsSummary
         $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value);
         break;
       case 'HD':
-        $participatingNls = $this->turfsObj->countOfNlsWithTurfsInHd($value['county'], (int) $value['hd']);
-        $resultsReported = $this->turfsObj->countOfNlsInHdThatReportedResults($value['county'], (int) $value['hd']);
-        $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value['county'], (int) $value['hd']);
+        $participatingNls = $this->turfsObj->countOfNlsWithTurfsInHd($value['committee'], (int) $value['hd']);
+        $resultsReported = $this->turfsObj->countOfNlsInHdThatReportedResults($value['committee'], (int) $value['hd']);
+        $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value['committee'], (int) $value['hd']);
         break;
       default:  // All NLP districts, the sums are already complete.
         $participatingNls = $nlpParticipation['participatingNls'];

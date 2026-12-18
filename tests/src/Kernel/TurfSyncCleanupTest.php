@@ -38,13 +38,13 @@ class TurfSyncCleanupTest extends KernelTestBase {
 
   private function addTurf(array $fields): int {
     return (int) $this->connection->insert('nlp_turf')
-      ->fields($fields + ['county' => 'Denver'])
+      ->fields($fields + ['committee' => 'Denver'])
       ->execute();
   }
 
   private function addTurfVoter(int $vanid, int $turfIndex): void {
     $this->connection->insert('nlp_voter_turf')
-      ->fields(['vanid' => $vanid, 'turfIndex' => $turfIndex, 'mcid' => 42, 'county' => 'Denver'])
+      ->fields(['vanid' => $vanid, 'turfIndex' => $turfIndex, 'mcid' => 42, 'committee' => 'Denver'])
       ->execute();
     $this->connection->insert('nlp_voter_address')
       ->fields(['vanid' => $vanid, 'turfIndex' => $turfIndex, 'county' => 'Denver'])

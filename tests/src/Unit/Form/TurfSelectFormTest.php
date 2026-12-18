@@ -257,7 +257,7 @@ class TurfSelectFormTest extends UnitTestCase {
     $formState = new FormState();
     $this->buildFormInstance()->buildForm([], $formState);
 
-    $this->assertSame('TestCounty', $formState->get('county'));
+    $this->assertSame('TestCounty', $formState->get('committee'));
   }
 
   // -------------------------------------------------------------------------

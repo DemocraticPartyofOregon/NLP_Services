@@ -61,7 +61,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $service->createLegFix([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
         'cd' => '1',
@@ -89,7 +89,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $result = $this->buildService()->createLegFix([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
         'cd' => '1',
@@ -102,7 +102,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame(['mcid' => 42], $capturedKeys);
       $this->assertCount(7, $capturedFields);
       $this->assertArrayNotHasKey('extra', $capturedFields);
-      $this->assertSame('Denver', $capturedFields['county']);
+      $this->assertSame('Denver', $capturedFields['committee']);
       $this->assertSame('Alice', $capturedFields['firstName']);
     }
 
@@ -111,7 +111,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $this->assertFalse($this->buildService()->createLegFix([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
         'cd' => '1',
@@ -125,7 +125,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls(
         [
           'mcid' => 10,
-          'county' => 'Denver',
+          'committee' => 'Denver',
           'firstName' => 'Alice',
           'lastName' => 'Smith',
           'cd' => '1',
@@ -134,7 +134,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         ],
         [
           'mcid' => 20,
-          'county' => 'Denver',
+          'committee' => 'Denver',
           'firstName' => 'Bob',
           'lastName' => 'Jones',
           'cd' => '1',
@@ -205,7 +205,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturn([
         'mcid' => 42,
-        'county' => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Alice',
         'lastName' => 'Smith',
         'cd' => '1',

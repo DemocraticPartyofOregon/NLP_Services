@@ -72,11 +72,11 @@ class LeaderStartController extends ControllerBase {
     if (empty($user['mcid'])) {
       return 'no MCID on the account';
     }
-    if (empty($user['county'])) {
+    if (empty($user['committee'])) {
       return 'no committee on the account';
     }
-    if (empty($this->turfsObj->turfExists((int) $user['mcid'], (string) $user['county']))) {
-      return 'no turf for MCID ' . $user['mcid'] . ' in committee ' . $user['county'];
+    if (empty($this->turfsObj->turfExists((int) $user['mcid'], (string) $user['committee']))) {
+      return 'no turf for MCID ' . $user['mcid'] . ' in committee ' . $user['committee'];
     }
     return '';
   }

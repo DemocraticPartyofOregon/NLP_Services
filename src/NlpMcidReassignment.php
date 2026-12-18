@@ -94,14 +94,14 @@ class NlpMcidReassignment {
 
       // Status is keyed by committee and MCID.
       $committees = $this->connection->select('nlp_nls_status', 's')
-        ->fields('s', ['county'])
+        ->fields('s', ['committee'])
         ->condition('mcid', $oldMcid)
         ->execute()
         ->fetchCol();
       if (!empty($committees)) {
         $this->connection->delete('nlp_nls_status')
           ->condition('mcid', $newMcid)
-          ->condition('county', $committees, 'IN')
+          ->condition('committee', $committees, 'IN')
           ->execute();
         $this->moveMcid('nlp_nls_status', $oldMcid, $newMcid);
       }

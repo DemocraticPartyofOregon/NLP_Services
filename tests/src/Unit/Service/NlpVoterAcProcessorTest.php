@@ -115,7 +115,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 101], ['vanid' => 102]]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([101, 102]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Elm Street', 'county' => 'King', 'mcid' => 0,
+        'turfName' => 'Elm Street', 'committee' => 'King', 'mcid' => 0,
       ]);
       $this->activistCodesMock->expects($this->once())
         ->method('setApiActivistCodeBatch')
@@ -127,7 +127,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testProcessTurfUsesToIndexAsNameWhenTurfNameMissing(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 201]]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([201]);
-      $this->turfsMock->method('getTurf')->willReturn(['county' => 'Pierce', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['committee' => 'Pierce', 'mcid' => 0]);
       $this->activistCodesMock->expects($this->once())->method('setApiActivistCodeBatch');
 
       $this->buildService()->processTurf(7);
@@ -137,7 +137,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 301]]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([301]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Oak Ave', 'county' => 'Snohomish', 'mcid' => 42,
+        'turfName' => 'Oak Ave', 'committee' => 'Snohomish', 'mcid' => 42,
       ]);
       $this->nlsMock->method('getNlById')->with(42)->willReturn(['firstName' => 'Jane', 'lastName' => 'Doe']);
       $this->coordinatorsMock->method('getAssignedCoordinator')->willReturn([
@@ -153,7 +153,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 401]]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([401]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Pine Rd', 'county' => 'Clark', 'mcid' => 99,
+        'turfName' => 'Pine Rd', 'committee' => 'Clark', 'mcid' => 99,
       ]);
       $this->nlsMock->method('getNlById')->willReturn([]);
       $this->coordinatorsMock->expects($this->never())->method('getAssignedCoordinator');
@@ -167,7 +167,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 501]]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([501]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Maple Dr', 'county' => 'Adams', 'mcid' => 55,
+        'turfName' => 'Maple Dr', 'committee' => 'Adams', 'mcid' => 55,
       ]);
       $this->nlsMock->method('getNlById')->willReturn(['firstName' => 'Bob', 'lastName' => 'Lee']);
       $this->coordinatorsMock->method('getAssignedCoordinator')->willReturn([]);
@@ -183,7 +183,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchInitializesSandboxOnFirstCall(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = [];
@@ -194,7 +194,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchInitializesResultsOnFirstCall(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = [];
@@ -207,7 +207,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchSetsFinishedWhenAllTurfsProcessed(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = ['sandbox' => ['initialized' => TRUE, 'currentTurf' => 1]];
@@ -219,7 +219,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testProcessBatchCountsVotersChecked(): void {
       $voters = [['vanid' => 101], ['vanid' => 102], ['vanid' => 103]];
       $this->votersMock->method('getVotersInTurf')->willReturn($voters);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T1', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = [];
@@ -231,7 +231,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testProcessBatchRecordsMissingVanids(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 101], ['vanid' => 102]]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Elm St', 'county' => 'King', 'mcid' => 0,
+        'turfName' => 'Elm St', 'committee' => 'King', 'mcid' => 0,
       ]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([101, 102]);
       $this->activistCodesMock->expects($this->once())->method('setApiActivistCodeBatch')->with([101, 102], 'NLPVoterAC');
@@ -242,12 +242,12 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame(2, $context['results']['votersMissingAc']);
       $this->assertCount(2, $context['results']['missingAcRecords']);
       $this->assertSame('Elm St', $context['results']['missingAcRecords'][0]['turfName']);
-      $this->assertSame('King', $context['results']['missingAcRecords'][0]['county']);
+      $this->assertSame('King', $context['results']['missingAcRecords'][0]['committee']);
     }
 
     public function testProcessBatchSkipsApplyingCodesInReportOnlyMode(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 201]]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Oak', 'county' => 'Pierce', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Oak', 'committee' => 'Pierce', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([201]);
       $this->activistCodesMock->expects($this->never())->method('setApiActivistCodeBatch');
 
@@ -259,7 +259,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchStopsEarlyWhenStopAtLimitReached(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 301]]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Pine', 'county' => 'Adams', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Pine', 'committee' => 'Adams', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([301]);
 
       $context = [
@@ -278,7 +278,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchIncrementsTurfsProcessed(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = [];
@@ -289,7 +289,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     public function testProcessBatchProgressFractionReflectsCompletion(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'T', 'committee' => 'King', 'mcid' => 0]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([]);
 
       $context = [];
@@ -301,7 +301,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testProcessBatchIncludesCoordinatorNameInMissingAcRecord(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([['vanid' => 401]]);
       $this->turfsMock->method('getTurf')->willReturn([
-        'turfName' => 'Cedar', 'county' => 'Thurston', 'mcid' => 77,
+        'turfName' => 'Cedar', 'committee' => 'Thurston', 'mcid' => 77,
       ]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([401]);
       $this->nlsMock->method('getNlById')->with(77)->willReturn(['firstName' => 'Lee', 'lastName' => 'Grant']);
@@ -338,7 +338,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testProcessTurfRecordsMissingVotersAndLogsTheirHistory(): void {
       $this->votersMock->method('getVotersInTurf')->willReturn([101 => 101, 102 => 102]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([102]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Elm Street', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Elm Street', 'committee' => 'King', 'mcid' => 0]);
       $historyMock = $this->createMock(NlpAcHistory::class);
       $historyMock->method('describe')->willReturn('102: Remove from turf delete (turfIndex 3) at 10:02:15');
       $historyMock->expects($this->once())->method('record')
@@ -361,7 +361,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'turfs' => 2, 'voters' => 100, 'missing' => 1];
       $this->votersMock->method('getVotersInTurf')->willReturn([101 => 101, 102 => 102, 103 => 103]);
       $this->activistCodesMock->method('hasApiActivistCodeBatch')->willReturn([102]);
-      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Elm Street', 'county' => 'King', 'mcid' => 0]);
+      $this->turfsMock->method('getTurf')->willReturn(['turfName' => 'Elm Street', 'committee' => 'King', 'mcid' => 0]);
 
       $this->buildService()->processTurf(5);
 

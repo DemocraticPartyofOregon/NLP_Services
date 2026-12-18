@@ -78,7 +78,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         'email'     => 'jane@example.com',
         'mcid'      => 10001,
         'hd'        => '32',
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'userName'  => 'jane.doe',
         'phone'     => '555-1234',
       ];
@@ -130,7 +130,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        NULL],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All', '32']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  NULL],
       ]);
@@ -159,7 +159,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        TRUE],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  NULL],
       ]);
@@ -183,7 +183,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        TRUE],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All', '32']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  NULL],
       ]);
@@ -234,7 +234,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        TRUE],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All', '32']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  NULL],
       ]);
@@ -279,7 +279,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        TRUE],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All', '32']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  'Doe'],
       ]);
@@ -300,7 +300,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['reenter',        TRUE],
         ['currentHdIndex', 0],
         ['hdOptions',      ['All']],
-        ['county',         'Denver'],
+        ['committee',         'Denver'],
         ['page',           'displayUsers'],
         ['search-needle',  NULL],
       ]);

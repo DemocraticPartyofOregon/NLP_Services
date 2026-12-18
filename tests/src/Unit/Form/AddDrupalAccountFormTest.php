@@ -63,7 +63,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         'email'     => 'alice@example.com',
         'phone'     => '555-1234',
         'mcid'      => 42,
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'hd'        => '06',
       ];
     }
@@ -88,7 +88,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', NULL],
-        ['county',  ''],
+        ['committee',  ''],
         ['page',    'addUser'],
       ]);
 
@@ -107,7 +107,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', NULL],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
         ['page',    'addUser'],
       ]);
 
@@ -126,7 +126,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter', TRUE],
-        ['county',  'Denver'],
+        ['committee',  'Denver'],
         ['page',    'addUser'],
       ]);
 
@@ -145,7 +145,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'userSelect'],
         ['nlList',       $nlList],
         ['selectedMcid', NULL],
@@ -167,7 +167,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'userSelect'],
         ['nlList',       $nlList],
         ['selectedMcid', NULL],
@@ -188,7 +188,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'userSelect'],
         ['nlList',       $nlList],
         ['selectedMcid', NULL],
@@ -210,7 +210,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'userSelect'],
         ['nlList',       $nlList],
         ['selectedMcid', 42],
@@ -233,7 +233,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'displayUserAdd'],
         ['selectedMcid', 42],
       ]);
@@ -261,7 +261,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'displayUserAdd'],
         ['selectedMcid', 42],
       ]);
@@ -283,7 +283,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
         ['reenter',      TRUE],
-        ['county',       'Denver'],
+        ['committee',       'Denver'],
         ['page',         'displayUserAdd'],
         ['selectedMcid', 42],
       ]);
@@ -304,7 +304,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-submit']);
       $formState->method('getValue')->with('needle')->willReturn('Smith');
       $formState->method('set')->willReturnCallback(
@@ -328,7 +328,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-submit']);
       $formState->method('getValue')->with('needle')->willReturn('Smith');
       $formState->method('set')->willReturnCallback(
@@ -349,7 +349,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     public function testSubmitFormGoBackSetsPageToAddUser(): void {
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'go-back']);
       $formState->method('set')->willReturnCallback(
         function ($key, $value) use (&$captured): void { $captured[] = [$key, $value]; }
@@ -368,7 +368,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     public function testSubmitFormGoBack2SetsPageToAddUser(): void {
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'go-back2']);
       $formState->method('set')->willReturnCallback(
         function ($key, $value) use (&$captured): void { $captured[] = [$key, $value]; }
@@ -390,7 +390,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
-        ['county',      'Denver'],
+        ['committee',      'Denver'],
         ['loginExists', [42 => TRUE]],
       ]);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-selected']);
@@ -414,7 +414,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $captured = [];
       $formState = $this->createMock(FormStateInterface::class);
       $formState->method('get')->willReturnMap([
-        ['county',      'Denver'],
+        ['committee',      'Denver'],
         ['loginExists', [42 => FALSE]],
       ]);
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-selected']);
@@ -441,7 +441,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->messengerMock->expects($this->once())->method('addStatus');
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-user-submit']);
       $formState->method('getValue')->willReturnCallback(
         fn($key) => ['firstName' => 'Alice', 'lastName' => 'Smith', 'password' => 'magic5',
@@ -465,7 +465,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->messengerMock->expects($this->once())->method('addError');
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-user-submit']);
       $formState->method('getValue')->willReturnCallback(
         fn($key) => ['firstName' => 'Alice', 'lastName' => 'Smith', 'password' => 'magic5',
@@ -488,7 +488,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->messengerMock->expects($this->once())->method('addError');
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-user-submit']);
       $formState->method('getValue')->willReturnCallback(
         fn($key) => ['firstName' => 'Alice', 'lastName' => 'Smith', 'password' => 'magic5',
@@ -511,7 +511,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->messengerMock->expects($this->once())->method('addError');
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-user-submit']);
       $formState->method('getValue')->willReturnCallback(
         fn($key) => ['firstName' => 'Alice', 'lastName' => 'Smith', 'password' => 'magic5',
@@ -541,7 +541,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->magicWordMock->method('setMagicWord')->willReturn(TRUE);
 
       $formState = $this->createMock(FormStateInterface::class);
-      $formState->method('get')->with('county')->willReturn('Denver');
+      $formState->method('get')->with('committee')->willReturn('Denver');
       $formState->method('getTriggeringElement')->willReturn(['#name' => 'add-user-submit']);
       $formState->method('getValue')->willReturnCallback(
         fn($key) => ['firstName' => 'Alice', 'lastName' => 'Smith', 'password' => 'magic5',

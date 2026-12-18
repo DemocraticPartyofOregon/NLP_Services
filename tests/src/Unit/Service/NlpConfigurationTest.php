@@ -269,7 +269,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $counties = ['Multnomah', 'Washington'];
       $this->setupNlpConfigGet([
         ['nlpservices_canvass_response_codes', null],
-        ['nlpservices-county-names', $counties],
+        ['nlpservices-committee-names', $counties],
       ]);
       $this->assertSame($counties, $this->buildConfiguration()->getCommitteeNames());
     }
@@ -281,7 +281,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testGetCommitteeNamesReturnsKeysOfV721Map(): void {
       $this->setupNlpConfigGet([
         ['nlpservices_canvass_response_codes', null],
-        ['nlpservices-county-names', [
+        ['nlpservices-committee-names', [
           'State' => 'Special',
           'Multnomah' => ['HD 33', 'HD 36'],
           'Washington' => ['HD 26'],

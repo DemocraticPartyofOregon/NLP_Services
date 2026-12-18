@@ -494,7 +494,7 @@ class DataEntryPostcardsFormTest extends UnitTestCase {
 
     $this->assertSame(11111, $capturedReport['vanid']);
     $this->assertSame('2026', $capturedReport['cycle']);
-    $this->assertSame('TestCounty', $capturedReport['county']);
+    $this->assertSame('TestCounty', $capturedReport['committee']);
     $this->assertSame(99, $capturedReport['mcid']);
     $this->assertSame('Postcard', $capturedReport['contactType']);
     $this->assertSame('Mailed', $capturedReport['value']);
@@ -551,7 +551,7 @@ class DataEntryPostcardsFormTest extends UnitTestCase {
 
     $this->assertSame(11111, $capturedTurfVoter['vanid']);
     $this->assertSame(99, $capturedTurfVoter['mcid']);
-    $this->assertSame('TestCounty', $capturedTurfVoter['county']);
+    $this->assertSame('TestCounty', $capturedTurfVoter['committee']);
     $this->assertSame(7, $capturedTurfVoter['turfIndex']);
     $this->assertSame(77, $capturedTurfVoter['attemptedContact']);
   }

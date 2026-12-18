@@ -57,7 +57,7 @@ class TurfSelectForm extends FormBase
   {
     $messenger = Drupal::messenger();
     $committee = $this->sessionDataObj->getCommittee();
-    $form_state->set('county',$committee);
+    $form_state->set('committee',$committee);
     $currentUser = $this->drupalUserObj->getCurrentUser();
     $mcid = $currentUser['mcid'];
     if(empty($mcid)) {

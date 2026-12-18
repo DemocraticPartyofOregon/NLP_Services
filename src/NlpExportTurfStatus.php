@@ -123,7 +123,7 @@ class NlpExportTurfStatus
         $turfRecord['folderName'],
         $turfRecord['mapRegionName'],
         $turfRecord['turfCd'],
-        $turfRecord['county'],
+        $turfRecord['committee'],
         $turfRecord['turfHd'],
         $turfRecord['turfPrecinct'],
         $mcid,

@@ -109,7 +109,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = new FormState();
       $formState->set('reenter', TRUE);
-      $formState->set('county', 'Denver');
+      $formState->set('committee', 'Denver');
       $formState->set('page', 'data_entry');
 
       $form = $this->buildForm()->buildForm([], $formState);
@@ -135,7 +135,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $formState = new FormState();
       $formState->set('reenter', TRUE);
-      $formState->set('county', 'Denver');
+      $formState->set('committee', 'Denver');
       $formState->set('page', 'data_entry');
 
       $form = $this->buildForm()->buildForm([], $formState);

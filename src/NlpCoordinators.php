@@ -57,7 +57,7 @@ class NlpCoordinators {
   {
     $query = $this->connection->select(self::COORDINATOR_TBL, 'c');
     $query->fields('c');
-    $query->condition('county',$committee);
+    $query->condition('committee',$committee);
     try {
       $result = $query->execute();
     } catch (Exception $e) {
@@ -102,13 +102,13 @@ class NlpCoordinators {
    * The coordinator is identified by the committee, hd, and precinct.
    * The coordinator is assigned a unique index.
    *
-   * @param array $location - array with keys 'county', 'pct', 'hd'
+   * @param array $location - array with keys 'committee', 'pct', 'hd'
    * @return array - the coordinator for the NL based on the committee/hd/precinct of the NL.
    */
   public function getCoordinator( array $location ): array
   {
     return $this->getAssignedCoordinator([
-      'county'   => $location['county'],
+      'committee' => $location['committee'],
       'hd'       => $location['hd'],
       'precinct' => $location['pct'],
     ]);
@@ -121,14 +121,14 @@ class NlpCoordinators {
    * The coordinator is identified by the committee, hd, and precinct.
    * The coordinator is assigned a unique index.
    *
-   * @param array $nls - array with keys 'county', 'hd', 'precinct'
+   * @param array $nls - array with keys 'committee', 'hd', 'precinct'
    * @return array - the coordinator assigned to the NL's committee/hd/precinct.
    */
   public function getAssignedCoordinator( array $nls ): array
   {
     $hd = $nls['hd'];
     $precinct = $nls['precinct'];
-    $committee = $nls['county'];
+    $committee = $nls['committee'];
 
     $coordinatorsInCommittee = $this->getAllCoordinators($committee);
     if(empty($coordinatorsInCommittee)) {return [];}
@@ -141,8 +141,8 @@ class NlpCoordinators {
       $coordinator = $committeeCoordinator['pct'][$precinct];
     } elseif(isset($committeeCoordinator['hd'][$hd])) {
       $coordinator = $committeeCoordinator['hd'][$hd];
-    } elseif(isset($committeeCoordinator['county'])) {
-      $coordinator = $committeeCoordinator['county'];
+    } elseif(isset($committeeCoordinator['committee'])) {
+      $coordinator = $committeeCoordinator['committee'];
     }
     return $coordinator;
   }
@@ -162,8 +162,8 @@ class NlpCoordinators {
   public function duplicateScope(string $scope, string $value, array $committeeCoordinators): bool
   {
     switch ($scope) {
-      case 'county':
-        if(!empty($committeeCoordinators['county'])) {return TRUE;}
+      case 'committee':
+        if(!empty($committeeCoordinators['committee'])) {return TRUE;}
         break;
       case 'hd':
         if(!empty($committeeCoordinators['hd'][$value])) {return TRUE;}
@@ -189,7 +189,7 @@ class NlpCoordinators {
     $query = $this->connection->select(self::COORDINATOR_TBL, 'c');
     $query->fields('c');
     if(!empty($committee)) {
-      $query->condition('county',$committee);
+      $query->condition('committee',$committee);
     }
     try {
       $result = $query->execute();
@@ -203,7 +203,7 @@ class NlpCoordinators {
       $coordinator = $result->fetchAssoc();
       if(empty($coordinator)) {break;}
       $coordinators[$coordinator['cIndex']] = $coordinator;
-      $rowCommittee = $coordinator['county'];
+      $rowCommittee = $coordinator['committee'];
       $scope = $coordinator['scope'];
       switch ($scope) {
         case 'precinct':
@@ -220,9 +220,9 @@ class NlpCoordinators {
             $coordinators[$rowCommittee]['hd'][$hd] = $coordinator;
           }
           break;
-        case 'county':
-          if(!isset($coordinators[$rowCommittee]['county'])) {
-            $coordinators[$rowCommittee]['county'] = $coordinator;
+        case 'committee':
+          if(!isset($coordinators[$rowCommittee]['committee'])) {
+            $coordinators[$rowCommittee]['committee'] = $coordinator;
           }
           break;
       }

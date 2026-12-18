@@ -186,7 +186,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
     private function baseArg(): array {
       return [
-        'county'        => 'Denver',
+        'committee'     => 'Denver',
         'folderId'      => 5,
         'folderName'    => 'Test Folder',
         'turfId'        => 10,
@@ -259,7 +259,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function stubDuplicates(array $vanids): void {
       $dups = $voters = [];
       foreach ($vanids as $vanid) {
-        $dups[$vanid]   = ['mcid' => 55, 'turfIndex' => 3, 'county' => 'Denver'];
+        $dups[$vanid]   = ['mcid' => 55, 'turfIndex' => 3, 'committee' => 'Denver'];
         $voters[$vanid] = ['vanid' => $vanid, 'firstName' => 'Bob', 'lastName' => 'Jones'];
       }
       $this->votersMock->method('duplicateVoters')->willReturn($dups);
@@ -594,7 +594,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testIncompleteTurfFromFailedSyncIsReplaced(): void {
       $this->useCsv([101]);
       $this->stubForSuccess();
-      $residue = ['turfIndex' => 3, 'county' => 'Denver', 'mcid' => 42, 'turfName' => 'Elm Street',
+      $residue = ['turfIndex' => 3, 'committee' => 'Denver', 'mcid' => 42, 'turfName' => 'Elm Street',
         'nlFirstName' => NULL, 'nlLastName' => NULL, 'turfHd' => NULL];
       $this->turfsMock->method('getTurfsForSync')->with(5, 10, 'Elm Street')->willReturn([3 => $residue]);
       $this->turfsMock->method('isIncompleteTurf')->willReturn(TRUE);

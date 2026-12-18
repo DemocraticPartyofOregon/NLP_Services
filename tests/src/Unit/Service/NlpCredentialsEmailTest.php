@@ -77,7 +77,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function baseNl(): array {
       return [
         'mcid'      => 42,
-        'county'    => 'Denver',
+        'committee' => 'Denver',
         'firstName' => 'Bob',
         'lastName'  => 'Smith',
         'nickname'  => 'Bob',

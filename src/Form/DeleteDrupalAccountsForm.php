@@ -65,11 +65,11 @@ class DeleteDrupalAccountsForm extends FormBase
       $form_state->set('reenter', TRUE);
 
       $committee = $this->sessionDataObj->getCommittee();
-      $form_state->set('county',$committee);
+      $form_state->set('committee',$committee);
 
       $form_state->set('page', 'displayUsers');
       if(!$this->drupalUser->isNlpAdminUser()) {
-        $form_state->set('county_selected',$committee);
+        $form_state->set('committee_selected',$committee);
       }
 
       $users = $this->drupalUser->getUsers($committee);
@@ -84,7 +84,7 @@ class DeleteDrupalAccountsForm extends FormBase
     }
 
     $page = $form_state->get('page');
-    $committee = $form_state->get('county');
+    $committee = $form_state->get('committee');
     if(empty($committee)) {
       $messenger = Drupal::messenger();
       $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));

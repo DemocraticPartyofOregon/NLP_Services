@@ -119,9 +119,9 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testCreateNlCredentialsFileNamesTheCountyColumnCommittee(): void {
-      $columns = ['mcid', 'userName', 'county'];
+      $columns = ['mcid', 'userName', 'committee'];
       $path = $this->setupSuccessCase($columns, [5001],
-        [5001 => ['mcid' => 5001, 'userName' => 'jdoe', 'county' => 'Denver', 'roles' => []]]);
+        [5001 => ['mcid' => 5001, 'userName' => 'jdoe', 'committee' => 'Denver', 'roles' => []]]);
       $this->buildService()->createNlCredentialsFile();
       $csv = $this->readCsv($path);
       $this->assertSame(['mcid', 'userName', 'committee'], $csv[0]);

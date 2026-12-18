@@ -293,7 +293,7 @@ class ApiConfigurationForm extends FormBase {
     }
     sort($committeeNames);
     $iConfig = Drupal::configFactory()->getEditable('nlpservices.configuration');
-    $iConfig->set('nlpservices-county-names', $committeeNames)->save();
+    $iConfig->set('nlpservices-committee-names', $committeeNames)->save();
 
     $this->folderSetupObj->initializeFolders($committeeNames);
 

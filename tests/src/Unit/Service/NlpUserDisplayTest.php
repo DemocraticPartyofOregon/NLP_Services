@@ -39,7 +39,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'access'    => mktime(0, 0, 0, 10, 1, 2024),
         'phone'     => '503-555-1234',
         'email'     => 'jane@example.com',
-        'county'    => 'Multnomah',
+        'committee' => 'Multnomah',
         'roles'     => ['authenticated' => 'Authenticated', 'coordinator' => 'Coordinator'],
       ];
     }
@@ -184,7 +184,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testDisplayUsersLoginReminderModeOmitsUidAndCounty(): void {
       $result = $this->service->displayUsers([$this->baseUser()], TRUE);
       $this->assertArrayNotHasKey('uid', $result['contacts'][1]);
-      $this->assertArrayNotHasKey('county', $result['contacts'][1]);
+      $this->assertArrayNotHasKey('committee', $result['contacts'][1]);
 
       $labels = array_map(fn($cell) => (string) $cell['data'], $result['contacts']['#header']);
       $this->assertSame('', $labels[0]);
@@ -197,7 +197,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testDisplayUsersStandardModeKeepsUidAndCounty(): void {
       $result = $this->service->displayUsers([$this->baseUser()]);
       $this->assertArrayHasKey('uid', $result['contacts'][1]);
-      $this->assertArrayHasKey('county', $result['contacts'][1]);
+      $this->assertArrayHasKey('committee', $result['contacts'][1]);
 
       $labels = array_map(fn($cell) => (string) $cell['data'], $result['contacts']['#header']);
       $this->assertSame(['cb', 'UID'], array_slice($labels, 0, 2));

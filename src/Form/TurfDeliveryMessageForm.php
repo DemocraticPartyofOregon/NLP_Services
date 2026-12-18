@@ -60,31 +60,31 @@ class TurfDeliveryMessageForm extends FormBase
   {
     if (empty($form_state->get('reenter'))) {
       if($this->drupalUser->isNlpAdminUser()) {
-        $form_state->set('page', 'county_select');
+        $form_state->set('page', 'committee_select');
         $form_state->set('admin', TRUE);
       } else {
         $committee = $this->sessionData->getCommittee();
-        $form_state->set('page', 'edit_county');
+        $form_state->set('page', 'edit_committee');
         $form_state->set('admin', FALSE);
-        $form_state->set('county_selected', $committee);
+        $form_state->set('committee_selected', $committee);
         $committeeMsg = $this->turfMsg->getTurfMsg($committee);
-        $form_state->set('countyMsg', $committeeMsg);
+        $form_state->set('committeeMsg', $committeeMsg);
       }
     }
 
     $page = $form_state->get('page');
     switch ($page) {
 
-      case 'county_select':
-        $form['county_select'] = array(
+      case 'committee_select':
+        $form['committee_select'] = array(
           '#type' => 'select',
           '#title' => t('State/Committee'),
           '#options' => $this->committeeOptions(),
           '#description' => t('Select either the state or a specific committee.'),
         );
-        $form['county_select_submit'] = array(
+        $form['committee_select_submit'] = array(
           '#type' => 'submit',
-          '#name' => 'county-submit',
+          '#name' => 'committee-submit',
           '#value' => t('Create the email message. >>'),
         );
         break;
@@ -115,29 +115,29 @@ class TurfDeliveryMessageForm extends FormBase
         ];
         break;
 
-      case 'edit_county':
-        $committee = $form_state->get('county_selected');
+      case 'edit_committee':
+        $committee = $form_state->get('committee_selected');
         $form['edit-box'] = [
           '#type' => 'fieldset',
           '#prefix' => " \n" . '<div class="edit-text">' . " \n",
           '#suffix' => " \n" . '</div>' . " \n",
         ];
-        $form['edit-box']['county-name'] = [
+        $form['edit-box']['committee-name'] = [
           '#markup' => "<h1>Edit the turf-delivery message for ".$committee.".</h1>",
         ];
         $form['edit-box']['help'] = $this->editHelp();
-        $committeeSelected = $form_state->get('county_selected');
+        $committeeSelected = $form_state->get('committee_selected');
         $form['edit-box']['body'] = [
           '#type' => 'text_format',
           '#title' => $committeeSelected.' Email Template',
-          '#default_value' => $form_state->get('countyMsg'),
+          '#default_value' => $form_state->get('committeeMsg'),
           '#format' => 'full_html',
           '#rows' => 25,
           '#description' => t('Template for the committee email for turf delivery.'),
         ];
-        $form['edit-box']['county_edit'] = [
+        $form['edit-box']['committee_edit'] = [
           '#type' => 'submit',
-          '#name' => 'county-edit',
+          '#name' => 'committee-edit',
           '#value' => t('Create or update the @committee email message. >>', ['@committee' => $committeeSelected]),
         ];
         break;
@@ -159,8 +159,8 @@ class TurfDeliveryMessageForm extends FormBase
     $page = $form_state->get('page');
     switch ($page) {
 
-      case 'county_select':
-        $committeeSelected = $form_state->getValue('county_select');
+      case 'committee_select':
+        $committeeSelected = $form_state->getValue('committee_select');
 
         if($committeeSelected == self::STATE_OPTION) {
           $stateMsg = $this->turfMsg->getTurfMsg();
@@ -169,9 +169,9 @@ class TurfDeliveryMessageForm extends FormBase
           $form_state->set('page', 'edit_state');
         } else {
           $committeeMsg = $this->turfMsg->getTurfMsg($committeeSelected);
-          $form_state->set('county_selected', $committeeSelected);
-          $form_state->set('countyMsg', $committeeMsg);
-          $form_state->set('page', 'edit_county');
+          $form_state->set('committee_selected', $committeeSelected);
+          $form_state->set('committeeMsg', $committeeMsg);
+          $form_state->set('page', 'edit_committee');
         }
         break;
 
@@ -183,11 +183,11 @@ class TurfDeliveryMessageForm extends FormBase
           return;
         }
         $this->turfMsg->putTurfMsg('',$stateMsg);
-        $form_state->set('page', 'county_select');
+        $form_state->set('page', 'committee_select');
         break;
 
-      case 'edit_county':
-        $committeeSelected = $form_state->get('county_selected');
+      case 'edit_committee':
+        $committeeSelected = $form_state->get('committee_selected');
         $committeeMsg = $form_state->getValue('body')['value'];
         if(!str_contains($committeeMsg,'@coordinatorContactInfo')) {
           $messenger->addError('The @coordinatorContactInfo tag is missing.  This tag must be somewhere
@@ -196,16 +196,16 @@ class TurfDeliveryMessageForm extends FormBase
         }
         $this->turfMsg->putTurfMsg($committeeSelected,$committeeMsg);
         if($form_state->get('admin')) {
-          $form_state->set('page', 'county_select');
+          $form_state->set('page', 'committee_select');
         } else {
-          $form_state->set('page', 'edit_county');
+          $form_state->set('page', 'edit_committee');
         }
         break;
     }
   }
 
   /**
-   * countyOptions
+   * committeeOptions
    *
    * The statewide default message is followed by each committee, keyed by name.
    * The configured committee names no longer include a 'State' entry (the State
@@ -232,14 +232,14 @@ class TurfDeliveryMessageForm extends FormBase
    */
   function editHelp(): array
   {
-    $form['county-help'] = [
+    $form['committee-help'] = [
       '#markup' => '<p>
 The message to the NL can be any text you prefer.  In addition, you can personalize
 the message by using tokens.  These tokens are changed to actual values before the email is sent.   The following
  is available:</p>',
       '#prefix' => '<div class="turf-delivery-message-help" id="turf-delivery-message-help">',
     ];
-    $form['county-tokens'] = [
+    $form['committee-tokens'] = [
       '#markup' => "<p>
 <b>@nickname:</b> \t\tNL's nickname, or first name if the nickname is not known.<br>
 <b>@county:</b> The name of the NL's committee.<br>

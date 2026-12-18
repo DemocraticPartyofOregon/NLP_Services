@@ -59,7 +59,7 @@ class NlpExportNlsStatus
   {
     $hdr = [
       'mcid',
-      'county',
+      'committee',
       'hd',
       'precinct',
       'First Name',
@@ -141,7 +141,7 @@ class NlpExportNlsStatus
 
         $nlRecord = [
           $nl['mcid'],
-          $nl['county'],
+          $nl['committee'],
           $nl['hd'],
           $nl['precinct'],
           $nickname,

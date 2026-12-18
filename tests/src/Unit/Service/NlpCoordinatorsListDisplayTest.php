@@ -35,7 +35,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'phone'        => '555-1234',
         'hd'           => 6,
         'cIndex'       => 5,
-        'scope'        => 'county',
+        'scope'        => 'committee',
         'precinctList' => '6.1',
         'precinct'     => '6.1',
         'roles'        => ['NLP Coordinator'],
