@@ -425,6 +425,25 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->buildForm()->submitForm($form, $formState);
     }
 
+    public function testSubmitFormReminderSelectReportsAFailedEmailAsAnError(): void {
+      $user = $this->sampleUser(1);
+      $this->drupalUserMock->method('getUserByUid')->with(1)->willReturn($user);
+      $this->credentialsEmailMock->method('hasKnownLogin')->willReturn(TRUE);
+      $this->credentialsEmailMock->method('sendCredentialsEmail')->willReturn(FALSE);
+      $this->messengerMock->expects($this->never())->method('addStatus');
+      $this->messengerMock->expects($this->once())->method('addError')
+        ->with($this->callback(fn($message): bool => str_contains((string) $message, 'failed')));
+
+      $formState = $this->createMock(FormStateInterface::class);
+      $formState->method('getTriggeringElement')->willReturn(['#name' => 'reminder_select']);
+      $formState->method('get')->willReturnMap([
+        ['userSelections', [['uid' => 1]]],
+      ]);
+
+      $form = [];
+      $this->buildForm()->submitForm($form, $formState);
+    }
+
     // -------------------------------------------------------------------------
     // submitForm — reminder_select skips user with no email and adds error
     // -------------------------------------------------------------------------

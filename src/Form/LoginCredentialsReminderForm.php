@@ -243,13 +243,11 @@ class LoginCredentialsReminderForm extends FormBase
             continue;
           }
 
-          $result = $this->remindUserCredentials($user);
-          if($result) {
-            $messenger->addStatus(t('A reminder email was sent to '
-              .$user['firstName'].' '.$user['lastName'].'.'));
+          $name = ['@name' => $user['firstName'].' '.$user['lastName']];
+          if($this->remindUserCredentials($user)) {
+            $messenger->addStatus(t('A reminder email was sent to @name.', $name));
           } else {
-            $messenger->addStatus(t('The reminder email to '
-              .$user['firstName'].' '.$user['lastName'].' failed.'));
+            $messenger->addError(t('The reminder email to @name failed.', $name));
           }
         }
     }
@@ -331,8 +329,6 @@ class LoginCredentialsReminderForm extends FormBase
    */
   function remindUserCredentials($user): bool
   {
-    $messenger = Drupal::messenger();
-
     $today = date("F j, Y, g:i a");
     $subject = 'Neighborhood Leader account login reminder'.' - '.$today;
 
@@ -342,14 +338,10 @@ class LoginCredentialsReminderForm extends FormBase
       '<p>Please contact me if you have any questions.<br>Thanks<br></p>'.
       '@coordinatorContactInfo';
 
-    $result = $this->credentialsEmailObj->sendCredentialsEmail(
+    // The caller reports a failure as an error, with the NL's name.
+    return $this->credentialsEmailObj->sendCredentialsEmail(
       (int) $user['mcid'], $messageTemplate, '', [], null, 'account_reminder', $subject, $user['email']
     );
-    if (!$result) {
-      $messenger->addError(t('There was a problem sending your message and it was not sent.'));
-      return FALSE;
-    }
-    return TRUE;
   }
 
   /** * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
