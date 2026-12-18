@@ -89,7 +89,7 @@ class SyncActiveNlsForm extends FormBase
     $committee = $this->nlpSessionObj->getCommittee();
     if (empty($committee)) {
       $messenger = Drupal::messenger();
-      $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+      $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
     }
     $form_state->set('county', $committee);
@@ -110,7 +110,7 @@ class SyncActiveNlsForm extends FormBase
     }
     if (empty($folderIdFound)) {
       $form['done1'] = [
-        '#markup' => '<p>The county folder has not been set up. Please contact
+        '#markup' => '<p>The committee folder has not been set up. Please contact
 the NLP Services Admin.</p>',
       ];
       return $form;
@@ -119,7 +119,7 @@ the NLP Services Admin.</p>',
     $lists = $this->savedLists->getSavedLists( $committee, $database, $folderId );
     if (empty($lists)) {
       $form['no-lists'] = [
-        '#markup' => '<p>There are no lists saved in the county folder.</p>',
+        '#markup' => '<p>There are no lists saved in the committee folder.</p>',
       ];
       return $form;
     }
@@ -210,7 +210,7 @@ the NLP Services Admin.</p>',
     $lines = $copied ? file($localFileUrl, FILE_SKIP_EMPTY_LINES) : FALSE;
     $rowCount = ($lines === FALSE) ? 'unreadable' : max(count($lines) - 1, 0);
     Drupal::logger('nlpservices')->notice(
-      'Sync active NLs: county @county, selected listId @listId, VoteBuilder exported savedListId @exported, file @file has @rows NL rows.',
+      'Sync active NLs: committee @county, selected listId @listId, VoteBuilder exported savedListId @exported, file @file has @rows NL rows.',
       [
         '@county' => $committee,
         '@listId' => $listId,
@@ -261,7 +261,7 @@ the NLP Services Admin.</p>',
     if ($expected === NULL || !is_int($rowCount) || $rowCount >= $expected) {
       return NULL;
     }
-    return t('VoteBuilder exported @rows of the @expected NLs in this list. Some NLs may not be visible to this county\'s API key.',
+    return t('VoteBuilder exported @rows of the @expected NLs in this list. Some NLs may not be visible to this committee\'s API key.',
       ['@rows' => $rowCount, '@expected' => $expected]);
   }
 

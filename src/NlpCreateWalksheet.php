@@ -477,7 +477,7 @@ class NlpCreateWalksheet
     
     $html = '<div style="font-size:10pt; font-family: Arial, Helvetica, sans-serif;" >';
     $html .= "<p><b>Turf Name:</b> $turfName<br>";
-    $html .= "<b>County:</b> $committee<br>";
+    $html .= "<b>Committee:</b> $committee<br>";
     $html .= "<b>Election:</b> $electionName<br>";
     $html .= 'Generated on: ' . date('Y-m-d H:i:s') . '<br>';
     $html .= "People: $people<br>";

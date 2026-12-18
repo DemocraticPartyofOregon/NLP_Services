@@ -87,7 +87,7 @@ class DeleteTurfForm extends FormBase
       $committee = $this->nlpSessionDataObj->getCommittee();
       if(empty($committee)) {
         $messenger = Drupal::messenger();
-        $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+        $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
       $form_state->set('county',$committee);
@@ -334,7 +334,7 @@ class DeleteTurfForm extends FormBase
     }
     Drupal::logger('nlpservices')->notice(
       'Delete turf: turf index(es) @missing not found in the displayed turf list. Selected: @selected. '
-      . 'Turf list: @count turfs, county=@county, hd=@hd, search=@needle, built @age seconds earlier. '
+      . 'Turf list: @count turfs, committee=@county, hd=@hd, search=@needle, built @age seconds earlier. '
       . 'Form build @buildId, from form cache: @cached. Database: @inDatabase.',
       [
         '@missing' => implode(', ', array_keys($missingDbTurfs)),

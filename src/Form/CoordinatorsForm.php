@@ -31,7 +31,8 @@ class CoordinatorsForm extends FormBase
   private array $scopeOptions = [
     'choose'=>'Select scope',
     'none' => 'None',
-    'county'=>'County',
+    // The stored value stays 'county' until the database is migrated.
+    'county'=>'Committee',
     'hd'=>'House District',
     'precinct'=>'Group of Precincts',
   ];
@@ -83,7 +84,7 @@ class CoordinatorsForm extends FormBase
       $committee = $this->sessionDataObj->getCommittee();
       if(empty($committee)) {
         $messenger = Drupal::messenger();
-        $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+        $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
       $form_state->set('county',$committee);
@@ -112,7 +113,7 @@ class CoordinatorsForm extends FormBase
       '#markup' => t('<p>The NLP Services module requires that authenticated users provide credentials to access various
 functions.  In addition, the NLP Services module uses roles to reveal functions that are appropriate to each role.   One such
 role is "NLP Coordinator" which reveals functions needed to manage NLs. There can be any number of people with the
-coordinator role for the county. </p>'),
+coordinator role for the committee. </p>'),
       '#prefix' => '<div class="coordinator-box" >',
     ];
     $form['help1'] = [
@@ -270,7 +271,7 @@ coordinator and not to the NLP Site admin.</p>"),
             break;
           case 'county':
             if($this->coordinatorsObj->duplicateScope('county',$committee,$committeeCoordinators)) {
-              $form_state->setErrorByName('scope',t('A county-wide contact coordinator is already assigned..'));
+              $form_state->setErrorByName('scope',t('A committee-wide contact coordinator is already assigned.'));
             }
             $assignmentRole['hd'] = NULL;
             $assignmentRole['precinctList'] = NULL;

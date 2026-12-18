@@ -26,13 +26,13 @@ class SetVoterAcForm extends FormBase
   {
     $votersObj = Drupal::service('nlpservices.voters');
     $committees = $votersObj->getParticipatingCommittees();
-    array_unshift($committees, 'Select counties');
+    array_unshift($committees, 'Select committees');
     unset($committees[0]);
     $form_state->set('counties', $committees);
 
     $form['counties'] = [
       '#type' => 'checkboxes',
-      '#title' => t('Counties'),
+      '#title' => t('Committees'),
       '#options' => $committees,
     ];
 
@@ -85,7 +85,7 @@ class SetVoterAcForm extends FormBase
     }
 
     if (empty($turfIndexes)) {
-      Drupal::messenger()->addWarning(t('No turfs found for the selected counties.'));
+      Drupal::messenger()->addWarning(t('No turfs found for the selected committees.'));
       return;
     }
 

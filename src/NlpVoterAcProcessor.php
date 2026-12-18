@@ -128,7 +128,7 @@ class NlpVoterAcProcessor {
         $history->record($missingVanids, NlpAcHistory::MISSING, "voter AC check of $turfName (turfIndex $turfIndex)");
       }
       Drupal::logger('nlpservices')->notice(
-        'Missing NLPVoterAC: county=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids.@history',
+        'Missing NLPVoterAC: committee=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids.@history',
         [
           '@county'      => $committee,
           '@turf'        => $turfName,
@@ -141,7 +141,7 @@ class NlpVoterAcProcessor {
       $adminEmail = $this->nlpConfigurationObj->getNotificationEmail();
       $subject    = t('Missing NLPVoterAC activist codes detected');
       $message    = t(
-        'Missing NLPVoterAC: county=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids',
+        'Missing NLPVoterAC: committee=@county, turf=@turf, coordinator=@coordinator, vanids=@vanids',
         [
           '@county'      => $committee,
           '@turf'        => $turfName,

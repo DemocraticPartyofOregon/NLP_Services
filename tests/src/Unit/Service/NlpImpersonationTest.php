@@ -111,14 +111,14 @@ class NlpImpersonationTest extends UnitTestCase
   public function testACoordinatorMayNotImpersonateAnNlInAnotherCounty(): void
   {
     $refusal = $this->service()->impersonationRefusal($this->coordinator(), $this->nl(['county' => 'Linn']));
-    $this->assertStringContainsString('own county', $refusal);
+    $this->assertStringContainsString('own committee', $refusal);
   }
 
   public function testACoordinatorWithNoCountyMayNotImpersonate(): void
   {
     $refusal = $this->service()->impersonationRefusal($this->coordinator(['county' => NULL]),
       $this->nl(['county' => NULL]));
-    $this->assertStringContainsString('own county', $refusal);
+    $this->assertStringContainsString('own committee', $refusal);
   }
 
   public function testAnAdminMayImpersonateAnNlInAnyCounty(): void
@@ -184,7 +184,7 @@ class NlpImpersonationTest extends UnitTestCase
     $this->currentUser->expects($this->never())->method('setAccount');
 
     $service = $this->service();
-    $this->assertStringContainsString('own county', $service->switchTo(20));
+    $this->assertStringContainsString('own committee', $service->switchTo(20));
     $this->assertSame(10, $this->session->get('uid'));
     $this->assertFalse($service->isImpersonating());
   }

@@ -35,7 +35,7 @@ class SetVoterAcBatch {
         $fileFunctionsObj = Drupal::service('nlpservices.file_functions');
         $fileData = $fileFunctionsObj->createTempCsvFile('missing-voter-ac');
         if ($fileData !== FALSE) {
-          fputcsv($fileData['fh'], ['VANID', 'Turf Name', 'County', 'Coordinator'], escape: '');
+          fputcsv($fileData['fh'], ['VANID', 'Turf Name', 'Committee', 'Coordinator'], escape: '');
           foreach ($missingAcRecords as $record) {
             fputcsv($fileData['fh'], [
               $record['vanid'],

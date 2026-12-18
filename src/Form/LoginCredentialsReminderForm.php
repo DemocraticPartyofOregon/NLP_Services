@@ -80,8 +80,8 @@ class LoginCredentialsReminderForm extends FormBase
       $form_state->set('county',$committee);
       if(empty($committee)) {
         $messenger = Drupal::messenger();
-        $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab
-        to select a county.'));
+        $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab
+        to select a committee.'));
         return [];
       }
 
@@ -338,7 +338,7 @@ class LoginCredentialsReminderForm extends FormBase
     $subject = 'Neighborhood Leader account login reminder'.' - '.$today;
 
     $messageTemplate = "<p>@nickname,</p>".
-      "<p>The following information provides the credentials you need to access NLP Services for @county County</p>".
+      "<p>The following information provides the credentials you need to access NLP Services for @county</p>".
       '@nlpLogin'.
       '<p>Please contact me if you have any questions.<br>Thanks<br></p>'.
       '@coordinatorContactInfo';

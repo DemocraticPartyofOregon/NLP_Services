@@ -163,7 +163,7 @@ differ.</p>';
     } else {
       $page .=  '<p>Your coordinator did not provide a walksheet for you to print, possibly because
 you intend to send postcards or are using the MiniVAN.  If you need a printable walksheet, please contact
-your county coordinator.</p>';
+your coordinator.</p>';
     }
 
     // The new walksheet has a map when a Mapbox token is stored (without a

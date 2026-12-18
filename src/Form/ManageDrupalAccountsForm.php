@@ -92,7 +92,7 @@ class ManageDrupalAccountsForm extends FormBase
     $hdOptions  = $this->sessionDataObj->getHdOptions();
     $committee = $form_state->get('county');
     if(empty($committee)) {
-      $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+      $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
     }
     
@@ -521,10 +521,10 @@ class ManageDrupalAccountsForm extends FormBase
 
     $form_element['edit']['county'] = [
       '#type' => 'select',
-      '#title' => t('County'),
+      '#title' => t('Committee'),
       '#options' => $committeeNames,
       '#default_value' => $committeeIndex,
-      '#description' => 'Select a county.',
+      '#description' => 'Select a committee.',
     ];
 
     $hd = $user['hd'];

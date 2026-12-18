@@ -113,7 +113,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       ]);
       $result = $this->buildForm()->buildForm([], $this->buildFormStateMock());
       $this->assertArrayHasKey('done1', $result);
-      $this->assertStringContainsString('county folder', $result['done1']['#markup']);
+      $this->assertStringContainsString('committee folder', $result['done1']['#markup']);
     }
 
     public function testBuildFormFolderSuffixMustMatchExactly(): void {

@@ -55,7 +55,7 @@ class NlpExportTurfStatus
       'Folder Name',
       'Map Region Name',
       'CD',
-      'County',
+      'Committee',
       'House District',
       'Precinct',
       'MCID',

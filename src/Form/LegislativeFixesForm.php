@@ -55,7 +55,7 @@ class LegislativeFixesForm extends FormBase
     $committee = $form_state->get('county');
     if(empty($committee)) {
       $messenger = Drupal::messenger();
-      $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+      $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
       return [];
     }
     $form['fix-box'] = [

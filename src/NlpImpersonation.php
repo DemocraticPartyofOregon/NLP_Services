@@ -90,7 +90,7 @@ class NlpImpersonation implements TrustedCallbackInterface
       return 'Only an NLP Coordinator or NLP Admin can impersonate an NL.';
     }
     if (empty($impersonator['county']) || $impersonator['county'] !== ($target['county'] ?? '')) {
-      return 'You can only impersonate NLs in your own county.';
+      return 'You can only impersonate NLs in your own committee.';
     }
     return '';
   }

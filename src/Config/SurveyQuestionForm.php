@@ -19,7 +19,7 @@ class SurveyQuestionForm extends FormBase
   protected NlpNls $nlsObj;
   protected NlpConfiguration $configurationObj;
 
-  public function __construct( $apiSurveyQuestion, $nlsObj, $configurationObj) {
+  public function __construct(ApiSurveyQuestion $apiSurveyQuestion, NlpNls $nlsObj, NlpConfiguration $configurationObj) {
     $this->apiSurveyQuestion = $apiSurveyQuestion;
     $this->nlsObj = $nlsObj;
     $this->configurationObj = $configurationObj;
@@ -223,7 +223,7 @@ class SurveyQuestionForm extends FormBase
         '#options' => $questionList,
       ];
       $form_element[$type . '_question'][$type . 'QuestionDescription'] = [
-        '#markup' => '<p>' . $this->t('Choose a @type survey question for the county.', ['@type' => $type]) . '</p>',
+        '#markup' => '<p>' . $this->t('Choose a @type survey question for the committee.', ['@type' => $type]) . '</p>',
       ];
     }
     return $form_element;

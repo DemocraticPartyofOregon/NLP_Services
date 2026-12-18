@@ -31,7 +31,7 @@ class NlpUserDisplay
     foreach ($users as $user) {
       $column = [];
       $column['cb'] = ['type'=>'cb','uid'=>$user['uid'], 'rowCount'=>$row];
-      // The login reminder table leaves out UID and County to keep its width manageable.
+      // The login reminder table leaves out UID and Committee to keep its width manageable.
       if(!$loginReminder) {
         $column['uid'] = $user['uid'];
       }
@@ -129,7 +129,7 @@ class NlpUserDisplay
       $this->header[] = ['data' => t('Email'), 'field' => 'email', 'class' => ['nlp-th-color'] ];
     }
     if(!$loginReminder) {
-      $this->header[] = ['data' => t('County'), 'class' => ['nlp-th-color'] ];
+      $this->header[] = ['data' => t('Committee'), 'class' => ['nlp-th-color'] ];
     }
     $this->header[] = ['data' => t('Roles'), 'class' => ['nlp-th-color'] ];
   }

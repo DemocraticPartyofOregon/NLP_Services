@@ -1,5 +1,5 @@
 {#
-Links for functions to set up and manage the county.
+Links for functions to set up and manage the committee.
 #}
 
 {% set uploadInstructions = path('nlpservices.upload_instructions_form') %}
@@ -9,20 +9,20 @@ Links for functions to set up and manage the county.
 {% set documents = path('nlpservices.documents_menu') %}
 {% set importCountyEarlyVoting = path('nlpservices.import_county_early_voting_form') %}
 {% set cancelMoved = path('nlpservices.cancel_moved_report') %}
-{% set changeCounty = path('nlpservices.change_county_form') %}
+{% set changeCommittee = path('nlpservices.change_committee_form') %}
 {% set minivanResponseCodes = path('nlpservices.minivan_response_codes') %}
 
 <div class="nlp-menu-page">
 
-{% if county is not empty %}
-    <h1>{% trans %}{{ county }} County{% endtrans %}</h1>
+{% if committee is not empty %}
+    <h1>{% trans %}Committee: {{ committee }}{% endtrans %}</h1>
 {% endif %}
 
 {% if isAdmin %}
-    <p>{% trans %}As a site administrator, you can <a href={{ changeCounty }}>change the county to be managed</a>.{% endtrans %}</p>
+    <p>{% trans %}As a site administrator, you can <a href={{ changeCommittee }}>change the committee to be managed</a>.{% endtrans %}</p>
 {% endif %}
 
-    <h1>{% trans %}Set up the site for your county{% endtrans %}</h1>
+    <h1>{% trans %}Set up the site for your committee{% endtrans %}</h1>
 
     <ul>
         <li><a href={{ uploadInstructions }}>{% trans %}Upload the PDF of the instructions for NLs.{% endtrans %}</a></li>

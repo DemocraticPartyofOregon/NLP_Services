@@ -78,7 +78,7 @@ class DisplayTurfsForm extends FormBase
     if (empty($form_state->get('reenter'))) {
       $committee = $this->sessionDataObj->getCommittee();
       if(empty($committee)) {
-        $this->messenger()->addWarning($this->t('The county is not specified. Use the "Manage County" tab to select a county.'));
+        $this->messenger()->addWarning($this->t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
         return [];
       }
       $form_state->set('county',$committee);

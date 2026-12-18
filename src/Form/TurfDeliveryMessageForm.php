@@ -78,9 +78,9 @@ class TurfDeliveryMessageForm extends FormBase
       case 'county_select':
         $form['county_select'] = array(
           '#type' => 'select',
-          '#title' => t('State/County'),
+          '#title' => t('State/Committee'),
           '#options' => $this->committeeOptions(),
-          '#description' => t('Select either the state or a specify county.'),
+          '#description' => t('Select either the state or a specific committee.'),
         );
         $form['county_select_submit'] = array(
           '#type' => 'submit',
@@ -123,22 +123,22 @@ class TurfDeliveryMessageForm extends FormBase
           '#suffix' => " \n" . '</div>' . " \n",
         ];
         $form['edit-box']['county-name'] = [
-          '#markup' => "<h1>Edit the turf-delivery message for ".$committee." County.</h1>",
+          '#markup' => "<h1>Edit the turf-delivery message for ".$committee.".</h1>",
         ];
         $form['edit-box']['help'] = $this->editHelp();
         $committeeSelected = $form_state->get('county_selected');
         $form['edit-box']['body'] = [
           '#type' => 'text_format',
-          '#title' => $committeeSelected.' County Email Template',
+          '#title' => $committeeSelected.' Email Template',
           '#default_value' => $form_state->get('countyMsg'),
           '#format' => 'full_html',
           '#rows' => 25,
-          '#description' => t('Template for the county email for turf delivery.'),
+          '#description' => t('Template for the committee email for turf delivery.'),
         ];
         $form['edit-box']['county_edit'] = [
           '#type' => 'submit',
           '#name' => 'county-edit',
-          '#value' => t('Create or update the '.$committeeSelected.' County email message. >>'),
+          '#value' => t('Create or update the @committee email message. >>', ['@committee' => $committeeSelected]),
         ];
         break;
     }
@@ -216,7 +216,7 @@ class TurfDeliveryMessageForm extends FormBase
   protected function committeeOptions(): array
   {
     $stateName = $this->nlpConfiguration->getStateName() ?: 'State';
-    $options = [self::STATE_OPTION => $stateName . ' (default for all counties)'];
+    $options = [self::STATE_OPTION => $stateName . ' (default for all committees)'];
     foreach ($this->nlpConfiguration->getCommitteeNames() as $committeeName) {
       $options[$committeeName] = $committeeName;
     }
@@ -242,7 +242,7 @@ the message by using tokens.  These tokens are changed to actual values before t
     $form['county-tokens'] = [
       '#markup' => "<p>
 <b>@nickname:</b> \t\tNL's nickname, or first name if the nickname is not known.<br>
-<b>@county:</b> The name of the NL's county.<br>
+<b>@county:</b> The name of the NL's committee.<br>
 <b>@electionDay:</b> Date of the election.<br>
 <b>@ballotDropDay:</b> First date the county elections can send out ballots.<br>
 <b>@server_url:</b> The web address of NLP Services.<br>

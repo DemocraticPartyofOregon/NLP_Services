@@ -127,7 +127,7 @@ class ApiConfigurationForm extends FormBase {
 
     $form['api_keys'] = [
       '#type' => 'file',
-      '#title' => $this->t('YAML file with API keys for the participating counties'),
+      '#title' => $this->t('YAML file with API keys for the participating committees'),
     ];
 
     $form['button_link'] = [

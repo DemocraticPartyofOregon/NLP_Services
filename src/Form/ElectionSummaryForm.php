@@ -156,7 +156,7 @@ class ElectionSummaryForm extends FormBase
     if (empty($committees)) {
       $message = $admin
         ? $this->t('No county has voters assigned to turfs.')
-        : $this->t('The county is not specified. Use the "Manage County" tab to select a county.');
+        : $this->t('The committee is not specified. Use the "Manage Committee" tab to select a committee.');
       $choices['no_counties'] = ['#markup' => '<p>' . $message . '</p>'];
       return FALSE;
     }

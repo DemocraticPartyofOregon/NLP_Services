@@ -10,6 +10,7 @@ use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\nlpservices\HtmlText;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class CoordinatorEmail extends FormBase
 {
@@ -17,7 +18,7 @@ class CoordinatorEmail extends FormBase
   protected LanguageManagerInterface $languageManager;
   protected HtmlText $htmlText;
   
-  public function __construct($mailManager, $languageManager, $htmlText, $requestStack)
+  public function __construct(MailManagerInterface $mailManager, LanguageManagerInterface $languageManager, HtmlText $htmlText, RequestStack $requestStack)
   {
     $this->mailManager = $mailManager;
     $this->languageManager = $languageManager;
@@ -126,6 +127,6 @@ class CoordinatorEmail extends FormBase
       $messenger->addError(t('There was a problem sending your message and it was not sent.'));
       return;
     }
-    $messenger->addMessage(t('You successfully sent a message to your county coordinator.'));
+    $messenger->addMessage(t('You successfully sent a message to your coordinator.'));
   }
 }

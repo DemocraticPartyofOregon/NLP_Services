@@ -88,15 +88,15 @@ class ReportsController extends ControllerBase
     // committee will be included in the report.
     if($admin) {
       $committee = 'all';
-      $committeeMessage = 'all Nlp Counties';
+      $committeeMessage = 'all NLP committees';
     } else {
       $committee = $this->sessionData->getCommittee();
       if(empty($committee)) {
         $messenger = Drupal::messenger();
-        $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
-        return ['#markup' => "County is missing.",];
+        $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
+        return ['#markup' => "Committee is missing.",];
       }
-      $committeeMessage = $committee.' County';
+      $committeeMessage = $committee;
     }
 
     // Create a managed file for temporary use.  Drupal will delete it after 6 hours.

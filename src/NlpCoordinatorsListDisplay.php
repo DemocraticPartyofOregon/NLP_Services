@@ -32,7 +32,8 @@ class NlpCoordinatorsListDisplay
       $column['phone'] = $nlRecord['phone'];
       $column['hd'] = $nlRecord['hd'];
       if($type=='current') {
-        $column['assignedScope'] = $nlRecord['scope'];
+        // The database still stores a committee-wide scope as 'county'.
+        $column['assignedScope'] = ($nlRecord['scope'] === 'county') ? 'committee' : $nlRecord['scope'];
         $column['assignedHd'] = $nlRecord['hd'];
         $column['assignedPrecinctList'] = $nlRecord['precinctList'];
       }

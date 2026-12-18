@@ -67,7 +67,7 @@ class ExportNlsStatusForm extends FormBase
     if (empty($form_state->get('reenter'))) {
       if ($this->drupalUserObj->isNlpAdminUser()) {
         // An admin can export all committees or just one.
-        $committeeOptions = ['all' => $this->t('All counties')];
+        $committeeOptions = ['all' => $this->t('All committees')];
         foreach ($this->nlpConfigurationObj->getCommitteeNames() as $committeeName) {
           $committeeOptions[$committeeName] = $committeeName;
         }
@@ -76,7 +76,7 @@ class ExportNlsStatusForm extends FormBase
           '#type' => 'select',
           '#options' => $committeeOptions,
           '#default_value' => 'all',
-          '#title' => $this->t('Select the county for export'),
+          '#title' => $this->t('Select the committee for export'),
           '#ajax' => [
             'callback' => '::committeeSelectedCallback',
             'wrapper' => 'hd-select-wrapper',
@@ -85,7 +85,7 @@ class ExportNlsStatusForm extends FormBase
       } else {
         $committee = $this->nlpSessionObj->getCommittee();
         if (empty($committee)) {
-          $this->messenger()->addError($this->t('The county is missing'));
+          $this->messenger()->addError($this->t('The committee is missing'));
           return [];
         }
       }
@@ -115,11 +115,11 @@ class ExportNlsStatusForm extends FormBase
       $tempFileName = $form_state->get('fileName');
       $committee = $form_state->get('county');
       if ($committee === 'all') {
-        $page = '<h2>' . $this->t('Export of NLs status for all counties.') . '</h2>';
+        $page = '<h2>' . $this->t('Export of NLs status for all committees.') . '</h2>';
       } else {
         $hd = $form_state->get('hd');
         $hd = empty($hd) ? 'All' : $hd;
-        $page = '<h2>' . $this->t('Export of NLs status for @county County, HD @hd', [
+        $page = '<h2>' . $this->t('Export of NLs status for @county, HD @hd', [
             '@county' => Html::escape($committee),
             '@hd'     => $hd,
           ]) . '</h2>';

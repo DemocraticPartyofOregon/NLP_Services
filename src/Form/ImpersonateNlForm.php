@@ -58,8 +58,8 @@ class ImpersonateNlForm extends FormBase
   {
     $committee = $this->nlpSessionDataObj->getCommittee();
     if (empty($committee)) {
-      $this->messenger()->addWarning($this->t('The county is not specified. Use the "Manage County" tab
-        to select a county.'));
+      $this->messenger()->addWarning($this->t('The committee is not specified. Use the "Manage Committee" tab
+        to select a committee.'));
       return [];
     }
 

@@ -891,7 +891,7 @@ class NlpMinivan {
     $nl = $this->apiNlsObj->getApiNls('', $mcid);
     if(empty($nl) || empty($nl['county'])) {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL, mcid: '.$mcid.
-        '. VAN has no record or county for this NL, so no coordinator was notified.');
+        '. VAN has no record or committee for this NL, so no coordinator was notified.');
       return FALSE;
     }
     $region = [
@@ -903,7 +903,7 @@ class NlpMinivan {
     $nlName = $nl['firstName'].' '.$nl['lastName'];
     if(empty($coordinator)) {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL '.$nlName.', mcid: '.$mcid.
-        '. No coordinator is assigned for '.$nl['county'].' county.');
+        '. No coordinator is assigned for '.$nl['county'].' committee.');
       return FALSE;
     }
 

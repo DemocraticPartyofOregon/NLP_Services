@@ -189,7 +189,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $labels = array_map(fn($cell) => (string) $cell['data'], $result['contacts']['#header']);
       $this->assertSame('', $labels[0]);
       $this->assertNotContains('UID', $labels);
-      $this->assertNotContains('County', $labels);
+      $this->assertNotContains('Committee', $labels);
       // One header cell per row cell, so the columns still line up.
       $this->assertCount(count(array_filter(array_keys($result['contacts'][1]), 'is_string')), $labels);
     }
@@ -201,7 +201,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $labels = array_map(fn($cell) => (string) $cell['data'], $result['contacts']['#header']);
       $this->assertSame(['cb', 'UID'], array_slice($labels, 0, 2));
-      $this->assertContains('County', $labels);
+      $this->assertContains('Committee', $labels);
     }
 
     // -------------------------------------------------------------------------

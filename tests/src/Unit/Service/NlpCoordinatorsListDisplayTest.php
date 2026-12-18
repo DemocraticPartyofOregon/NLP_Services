@@ -59,7 +59,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     public function testBuildCoordinatorTableArrayCurrentTypeIncludesAssignedFields(): void {
       $result = $this->service->buildCoordinatorTableArray('current', [42 => $this->baseNlRecord()]);
       $row = $result[5];
-      $this->assertSame('county', $row['assignedScope']);
+      $this->assertSame('committee', $row['assignedScope']);
       $this->assertSame(6, $row['assignedHd']);
       $this->assertSame('6.1', $row['assignedPrecinctList']);
     }

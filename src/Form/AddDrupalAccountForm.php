@@ -69,11 +69,11 @@ class AddDrupalAccountForm extends FormBase
       case 'addUser':
         if(empty($committee)) {
           $messenger = Drupal::messenger();
-          $messenger->addWarning(t('The county is not specified. Use the "Manage County" tab to select a county.'));
+          $messenger->addWarning(t('The committee is not specified. Use the "Manage Committee" tab to select a committee.'));
           break;
         }
         $form['county-name'] = [
-          '#markup' => "<h1>".$committee." County</h1>",
+          '#markup' => "<h1>Committee: ".$committee."</h1>",
         ];
         $form['needle'] = [
           '#type' => 'textfield',
@@ -297,7 +297,7 @@ want to participate as an NL.  This case is rare.</p>",
   {
     $form_element = [];
     $form_element['county-name'] = [
-      '#markup' => "<h1>".$user['county']." County</h1>",
+      '#markup' => "<h1>Committee: ".$user['county']."</h1>",
     ];
 
     $form_element['add'] = [

@@ -64,42 +64,42 @@ class ChangeCommitteeFormTest extends UnitTestCase {
   // -------------------------------------------------------------------------
 
   public function testGetFormIdReturnsExpectedString(): void {
-    $this->assertSame('change_county_form', $this->buildFormInstance()->getFormId());
+    $this->assertSame('change_committee_form', $this->buildFormInstance()->getFormId());
   }
 
   // -------------------------------------------------------------------------
   // buildForm
   // -------------------------------------------------------------------------
 
-  public function testBuildFormOptionsAreKeyedByCountyName(): void {
+  public function testBuildFormOptionsAreKeyedByCommitteeName(): void {
     $this->sessionDataMock->method('getCommittee')->willReturn('Hinds');
     $this->nlpConfigurationMock->method('getCommitteeNames')->willReturn(['Hinds', 'Madison']);
 
     $form = $this->buildFormInstance()->buildForm([], new FormState());
 
-    $this->assertSame(['Hinds' => 'Hinds', 'Madison' => 'Madison'], $form['county_select']['#options']);
-    $this->assertTrue($form['county_select']['#required']);
+    $this->assertSame(['Hinds' => 'Hinds', 'Madison' => 'Madison'], $form['committee_select']['#options']);
+    $this->assertTrue($form['committee_select']['#required']);
     $this->assertArrayHasKey('submit', $form);
   }
 
-  public function testBuildFormDefaultsToCurrentCounty(): void {
+  public function testBuildFormDefaultsToCurrentCommittee(): void {
     $this->sessionDataMock->method('getCommittee')->willReturn('Madison');
     $this->nlpConfigurationMock->method('getCommitteeNames')->willReturn(['Hinds', 'Madison']);
 
     $form = $this->buildFormInstance()->buildForm([], new FormState());
 
-    $this->assertSame('Madison', $form['county_select']['#default_value']);
-    $this->assertStringContainsString('Madison County', (string) $form['current_county']['#markup']);
+    $this->assertSame('Madison', $form['committee_select']['#default_value']);
+    $this->assertStringContainsString('Currently managing Madison', (string) $form['current_committee']['#markup']);
   }
 
-  public function testBuildFormUnknownCountyHasNoDefault(): void {
+  public function testBuildFormUnknownCommitteeHasNoDefault(): void {
     $this->sessionDataMock->method('getCommittee')->willReturn('');
     $this->nlpConfigurationMock->method('getCommitteeNames')->willReturn(['Hinds', 'Madison']);
 
     $form = $this->buildFormInstance()->buildForm([], new FormState());
 
-    $this->assertSame('', $form['county_select']['#default_value']);
-    $this->assertStringContainsString('No county is selected', (string) $form['current_county']['#markup']);
+    $this->assertSame('', $form['committee_select']['#default_value']);
+    $this->assertStringContainsString('No committee is selected', (string) $form['current_committee']['#markup']);
   }
 
   public function testBuildFormHandlesNoConfiguredCounties(): void {
@@ -108,21 +108,21 @@ class ChangeCommitteeFormTest extends UnitTestCase {
 
     $form = $this->buildFormInstance()->buildForm([], new FormState());
 
-    $this->assertSame([], $form['county_select']['#options']);
+    $this->assertSame([], $form['committee_select']['#options']);
   }
 
   // -------------------------------------------------------------------------
   // submitForm
   // -------------------------------------------------------------------------
 
-  public function testSubmitFormStoresCountyAndResetsTurfContext(): void {
+  public function testSubmitFormStoresCommitteeAndResetsTurfContext(): void {
     $stored = [];
     $this->sessionDataMock->method('set')
       ->willReturnCallback(function ($key, $value) use (&$stored) { $stored[$key] = $value; });
     $this->messengerMock->expects($this->once())->method('addStatus');
 
     $formState = new FormState();
-    $formState->setValue('county_select', 'Madison');
+    $formState->setValue('committee_select', 'Madison');
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
@@ -132,13 +132,13 @@ class ChangeCommitteeFormTest extends UnitTestCase {
     );
   }
 
-  public function testSubmitFormRedirectsToManageCounty(): void {
+  public function testSubmitFormRedirectsToManageCommittee(): void {
     $formState = new FormState();
-    $formState->setValue('county_select', 'Madison');
+    $formState->setValue('committee_select', 'Madison');
     $form = [];
     $this->buildFormInstance()->submitForm($form, $formState);
 
-    $this->assertSame('nlpservices.manage_county_menu', $formState->getRedirect()->getRouteName());
+    $this->assertSame('nlpservices.manage_committee_menu', $formState->getRedirect()->getRouteName());
   }
 
 }

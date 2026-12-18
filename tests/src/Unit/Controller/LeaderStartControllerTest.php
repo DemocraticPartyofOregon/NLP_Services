@@ -91,7 +91,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
       $response = $this->buildController()->start();
 
       $this->assertSame('https://example.com/entity.user.canonical/39', $response->getTargetUrl());
-      $this->assertSame(['Login landing for alice: account page, no turf for MCID 42 in Lane county.'], $this->notices);
+      $this->assertSame(['Login landing for alice: account page, no turf for MCID 42 in committee Lane.'], $this->notices);
     }
 
     public function testALeaderWithoutACountyGoesToTheAccountPage(): void {
@@ -102,7 +102,7 @@ namespace Drupal\Tests\nlpservices\Unit\Controller {
       $response = $this->buildController()->start();
 
       $this->assertSame('https://example.com/entity.user.canonical/39', $response->getTargetUrl());
-      $this->assertSame(['Login landing for alice: account page, no county on the account.'], $this->notices);
+      $this->assertSame(['Login landing for alice: account page, no committee on the account.'], $this->notices);
     }
 
     public function testACoordinatorGoesToTheAccountPageEvenWithATurf(): void {

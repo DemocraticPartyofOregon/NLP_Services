@@ -40,19 +40,19 @@ class CommitteeManagementController extends ControllerBase {
    * @return array - a render array containing the manage committee template.
    * @noinspection PhpUnused
    */
-  public function manage_county(): array
+  public function manageCommittee(): array
   {
     $committee = $this->sessionDataObj->getCommittee();
     if(empty($committee)) {
-      $this->messenger()->addWarning($this->t('The county is not specified. Please set the County field in your user login record.'));
+      $this->messenger()->addWarning($this->t('The committee is not specified. Please set the Committee field in your user login record.'));
     }
 
     $modulePath = Drupal::service('extension.list.module')->getPath(NLP_MODULE);
-    $template_path = $modulePath . "/src/Templates/manageCounty.html.twig";
+    $template_path = $modulePath . "/src/Templates/manageCommittee.html.twig";
     $template = file_get_contents($template_path);
     $variables = [
       'module' => 'nlpservices',
-      'county' => $committee,
+      'committee' => $committee,
       'isAdmin' => $this->drupalUserObj->isNlpAdminUser(),
       'stateName' => $this->nlpConfigurationObj->getStateName(),
     ];

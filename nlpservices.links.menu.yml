@@ -24,12 +24,12 @@ nlpservices.manage_nlp_users_accounts_links:
   route_name: nlpservices.manage_nlp_users_accounts_menu
   weight: 233
 
-nlpservices.manage_county_links:
-  title: 'Manage County'
-  description: 'Setup and manage the county NLP.'
+nlpservices.manage_committee_links:
+  title: 'Manage Committee'
+  description: 'Set up and manage the committee NLP.'
   expanded: 1
   menu_name: 'main'
-  route_name: nlpservices.manage_county_menu
+  route_name: nlpservices.manage_committee_menu
   weight: 234
 
 nlpservices.report_links:

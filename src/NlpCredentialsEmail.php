@@ -139,7 +139,7 @@ class NlpCredentialsEmail
       '@nickname' => (!empty($nl['nickname']))?$nl['nickname']:$nl['firstName'],
     ]);
 
-    $subject ??= "Neighborhood Leader Materials - $committee County";
+    $subject ??= "Neighborhood Leader Materials - $committee";
     $reply = $nlCoordinator['email'] ?? null;
 
     $message = (string)$message;

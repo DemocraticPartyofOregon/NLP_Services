@@ -132,7 +132,7 @@ nlpservices.coordinators_form:
   path: '/nlpservices-coordinators'
   defaults:
     _form: Drupal\nlpservices\Form\CoordinatorsForm
-    _title: 'Define the coordinators for the county.'
+    _title: 'Define the coordinators for the committee.'
   requirements:
     _permission: 'nlp tools access'
 
@@ -288,7 +288,7 @@ nlpservices.active_nls_display_form:
   path: '/nlpservices-active-nls-display'
   defaults:
     _form: Drupal\nlpservices\Form\ActiveNlsDisplayForm
-    _title: 'Display the list of active NLs for the county.'
+    _title: 'Display the list of active NLs for the committee.'
   requirements:
     _permission: 'nlp tools access'
 
@@ -456,7 +456,7 @@ nlpservices.sync_active_nls_form:
   path: '/nlpservices-sync-active-nls'
   defaults:
     _form: Drupal\nlpservices\Form\SyncActiveNlsForm
-    _title: 'Sync a new list of active NLs for the county.'
+    _title: 'Sync a new list of active NLs for the committee.'
   requirements:
     _permission: 'nlp tools access'
 
@@ -634,19 +634,19 @@ nlpservices.configuration_menu:
   requirements:
     _permission: 'nlp administer'
 
-nlpservices.manage_county_menu:
-  path: '/nlpservices-manage-county'
+nlpservices.manage_committee_menu:
+  path: '/nlpservices-manage-committee'
   defaults:
-    _controller: Drupal\nlpservices\Controller\CommitteeManagementController::manage_county
-    _title: 'Manage county'
+    _controller: Drupal\nlpservices\Controller\CommitteeManagementController::manageCommittee
+    _title: 'Manage committee'
   requirements:
     _permission: 'nlp tools access'
 
-nlpservices.change_county_form:
-  path: '/nlpservices-change-county'
+nlpservices.change_committee_form:
+  path: '/nlpservices-change-committee'
   defaults:
     _form: Drupal\nlpservices\Form\ChangeCommitteeForm
-    _title: 'Change county'
+    _title: 'Change committee'
   requirements:
     _permission: 'nlp administer'
 

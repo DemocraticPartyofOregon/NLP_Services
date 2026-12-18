@@ -206,7 +206,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $result = $this->buildForm()->buildForm([], $formState);
       $this->assertArrayHasKey('result', $result);
-      $this->assertStringContainsString('all counties', $result['result']['#markup']);
+      $this->assertStringContainsString('all committees', $result['result']['#markup']);
     }
 
     // -------------------------------------------------------------------------
@@ -226,7 +226,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       ]);
 
       $result = $this->buildForm()->buildForm([], $formState);
-      $this->assertStringContainsString('Boulder County, HD All', $result['result']['#markup']);
+      $this->assertStringContainsString('Boulder, HD All', $result['result']['#markup']);
     }
 
     // -------------------------------------------------------------------------

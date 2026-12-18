@@ -257,4 +257,4 @@ The page shows only the first and last few characters of each stored key.  To ch
 
 ## Configure NLP Services
 
-Navigate to the Manage County menu item.  Look for the link for downloading documents.  Click that and download the NlpConfiguration document and finish setting up NLP Services.
+Navigate to the Manage Committee menu item.  Look for the link for downloading documents.  Click that and download the NlpConfiguration document and finish setting up NLP Services.
