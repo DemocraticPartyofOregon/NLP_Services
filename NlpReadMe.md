@@ -101,12 +101,6 @@ This version of NLP Services requires six additional modules: "Automated Logout"
 
     composer require drush/drush
 
-## Install and enable nlpservices module
-
-Use the Extend icon on the left sidebar to install the NLP Services module.  Drupal will not enable it until the support modules above have been downloaded, and it enables the six required modules along with it.
-
-Use the Appearance icon to select the Bartik theme.
-
 ## Install NLP Services with composer
 
 NLP Services can be installed with composer straight from its GitHub repository.  Composer then also installs the support modules, the mPDF library and the Bartik theme, so the composer commands under "Require the support modules" above are not needed.
@@ -142,6 +136,12 @@ Composer puts the module in `web/modules/custom/nlpservices`, using the `install
 - The command-line PHP must have the imap extension, or composer will refuse to install NLP Services.
 - If the module was already uploaded to `web/modules/custom/nlpservices`, rename or remove that directory before running `composer require`.
 - A `composer update` replaces any files uploaded by FTP since, so use one method or the other for each site.
+
+## Install and enable nlpservices module
+
+Use the Extend icon on the left sidebar to install the NLP Services module.  Drupal will not enable it until the support modules above have been downloaded, and it enables the six required modules along with it.
+
+Use the Appearance icon to select the Bartik theme.
 
 ## FTP deploy account permissions
 
