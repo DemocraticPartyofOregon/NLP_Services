@@ -20,6 +20,8 @@ use Drupal\nlpservices\HouseDistrict;
  */
 class LoginCredentialsReminderForm extends FormBase
 {
+  use UserCountyFilterTrait;
+
   protected DrupalUser $drupalUser;
   protected NlpNls $nlsObj;
   protected NlpCredentialsEmail $credentialsEmailObj;
@@ -93,6 +95,8 @@ class LoginCredentialsReminderForm extends FormBase
       if($userCount<$this->drupalUser::USER_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->nlpSessionDataObj->limitHdOptions($hdOptions);
       $form_state->set('hdOptions',$hdOptions);
 
       $currentHdIndex = $this->nlpSessionDataObj->getSavedHdIndex();
@@ -101,16 +105,24 @@ class LoginCredentialsReminderForm extends FormBase
 
     $currentHdIndex = $form_state->get('currentHdIndex');
     $hdOptions = $form_state->get('hdOptions');
-    $currentHd = $hdOptions[$currentHdIndex];
+    // The saved index can come from another form's HD list.
+    if (!isset($hdOptions[$currentHdIndex])) {
+      $currentHdIndex = 0;
+    }
+    $currentHd = $hdOptions[$currentHdIndex] ?? 'All';
     $committee = $form_state->get('committee');
 
     $page = $form_state->get('page');
     $users = $this->addPrecincts($this->drupalUser->getUsers($committee), $committee);
 
-    // Precinct choices are the precincts of the users in the selected HD, taken
-    // before any name search so an option's position doesn't move.
+    // Precinct choices are the precincts of the users in the selected HD, and
+    // on a site organized by legislative district (North Dakota) in the
+    // selected county, taken before any name search so an option's position
+    // doesn't move.
     $hdUsers = $users;
     $this->hdsWithUsers($hdUsers, $currentHd);
+    [$hdUsers, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
+      $this->nlpSessionDataObj, $committee, $hdUsers);
     [$pctOptions, $currentPctIndex] = $this->precinctOptions($hdUsers);
 
     // The user selected a phrase to search, display all possible candidates.
@@ -128,6 +140,9 @@ class LoginCredentialsReminderForm extends FormBase
     }
 
     $this->hdsWithUsers($users,$currentHd);  // Populate the HD field.
+    if (!empty($currentCountyIndex)) {
+      $users = array_intersect_key($users, $hdUsers);
+    }
     if (!empty($currentPctIndex)) {
       $currentPct = (string) $pctOptions[$currentPctIndex];
       $users = array_filter($users, fn($user) => (string) $user['precinct'] === $currentPct);
@@ -138,7 +153,7 @@ class LoginCredentialsReminderForm extends FormBase
       case 'displayUsers':
 
         $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex,
-          $pctOptions, $currentPctIndex);
+          $pctOptions, $currentPctIndex, $countyOptions, $currentCountyIndex);
 
         if(empty($users)) {
           $messenger->addError(t('No users selected'));

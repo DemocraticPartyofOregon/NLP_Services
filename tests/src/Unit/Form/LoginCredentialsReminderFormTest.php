@@ -28,6 +28,9 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     private MessengerInterface $messengerMock;
     /** What hasKnownLogin() returns: an account with a saved password. */
     private bool $knownLogin = TRUE;
+    private bool $organizedByLd = FALSE;
+    private array $countyResult = [[], 0];
+    private string $savedCounty = '';
 
     protected function setUp(): void {
       parent::setUp();
@@ -39,6 +42,11 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->userDisplayMock     = $this->createMock(NlpUserDisplay::class);
       $this->nlpConfigurationMock = $this->createMock(NlpConfiguration::class);
       $this->nlpSessionDataMock  = $this->createMock(NlpSessionData::class);
+      $this->nlpSessionDataMock->method('isOrganizedByLd')->willReturnCallback(fn(): bool => $this->organizedByLd);
+      $this->nlpSessionDataMock->method('limitHdOptions')
+        ->willReturnCallback(fn(array $hdOptions): array => $this->organizedByLd ? ['All'] : $hdOptions);
+      $this->nlpSessionDataMock->method('setNewCounties')->willReturnCallback(fn(): array => $this->countyResult);
+      $this->nlpSessionDataMock->method('getSavedCounty')->willReturnCallback(fn(): string => $this->savedCounty);
       $this->messengerMock       = $this->createMock(MessengerInterface::class);
 
       $container = new ContainerBuilder();
@@ -257,6 +265,55 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->nlpSessionDataMock->expects($this->once())->method('savePrecinctIndex')->with(0);
       [, $uids] = $this->buildWithPrecinctIndex(9);
       $this->assertSame([1, 2, 3], $uids);
+    }
+
+    public function testBuildFormInALegislativeDistrictNarrowsByCountyAndPrecinct(): void {
+      // Users 1 and 3 are in Cass county, user 2 in Burleigh; Cass is selected.
+      $this->organizedByLd = TRUE;
+      $this->countyResult = [['All', 'Burleigh', 'Cass'], 2];
+      $this->savedCounty = 'Cass';
+      $this->nlsObjMock->method('getCountiesByMcid')->with('Denver')
+        ->willReturn([101 => 'Cass', 102 => 'Burleigh', 103 => 'Cass']);
+      $users = [
+        1 => ['mcid' => 101] + $this->sampleUser(1),
+        2 => ['mcid' => 102] + $this->sampleUser(2),
+        3 => ['mcid' => 103] + $this->sampleUser(3),
+      ];
+      $this->drupalUserMock->method('getUsers')->willReturn($users);
+      $this->nlsObjMock->method('getPrecinctsByMcid')
+        ->willReturn([101 => 'Fargo 1', 102 => 'Bismarck 4', 103 => 'Fargo 2']);
+      $this->nlpSessionDataMock->method('getCommittee')->willReturn('Denver');
+
+      $captured = [];
+      $this->searchBarMock->expects($this->once())->method('searchBar')->willReturnCallback(
+        function (...$args) use (&$captured) {
+          $captured['searchBar'] = $args;
+          return [];
+        });
+      $this->userDisplayMock->method('displayUsers')->willReturnCallback(
+        function ($users) use (&$captured) {
+          $captured['uids'] = array_keys($users);
+          return [];
+        });
+
+      $values = [];
+      $formState = $this->createMock(FormStateInterface::class);
+      $formState->method('set')->willReturnCallback(function ($key, $value) use (&$values, $formState) {
+        $values[$key] = $value;
+        return $formState;
+      });
+      $formState->method('get')->willReturnCallback(function ($key) use (&$values) {
+        return $values[$key] ?? NULL;
+      });
+
+      $this->buildForm()->buildForm([], $formState);
+
+      [$hdOptions, , $pctOptions, , $countyOptions, $countyIndex] = $captured['searchBar'];
+      $this->assertSame(['All'], $hdOptions);
+      $this->assertSame(['All', 'Burleigh', 'Cass'], $countyOptions);
+      $this->assertSame(2, $countyIndex);
+      $this->assertSame(['All', 'Fargo 1', 'Fargo 2'], $pctOptions);
+      $this->assertSame([1, 3], $captured['uids']);
     }
 
     // -------------------------------------------------------------------------
