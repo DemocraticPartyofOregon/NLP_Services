@@ -64,13 +64,13 @@ There you will complete the installation of Drupal.   You will need the informat
 
 From the admin menu, select Configuration.  In the PEOPLE section, select Account settings.  In the "Registration and cancellation" section, use the "Who can register accounts" to select "Administrators only".  This removes the option to request a new account on the user login block.  And, it removes the most common way that trolls attempt to get access to the site.
 
-Drupal has to be told where the private-files directory is, by setting `file_private_path` in the site's `settings.php` file.  That file only exists once the Drupal installation below has finished, so come back to this step then.  It must be done before installing NLP Services, which won't install without it.  Drupal makes `settings.php` read-only during installation, so make it writable, append the setting, and make it read-only again:
+Drupal has to be told where the private-files directory is, by setting `file_private_path` in the site's `settings.php` file.  Drupal creates that file during the installation above.  It must be done before installing NLP Services, which won't install without it.  Drupal makes `settings.php` read-only during installation, so make it writable, append the setting, and make it read-only again:
 
     chmod u+w ~/myStateName/web/sites/default/settings.php
     echo "\$settings['file_private_path'] = '$HOME/private-files';" >> ~/myStateName/web/sites/default/settings.php
     chmod 444 ~/myStateName/web/sites/default/settings.php
 
-The setting must be the full path, starting with `/`, such as `/home/<your account>/private-files`.  PHP does not understand `~`, so `'~/private-files'` will not work.  The shell fills in `$HOME` with your home directory's full path, while the `\` before `$settings` keeps the shell from treating that one as a variable.  If `settings.php` is owned by another user (such as `www-data`), the commands need `sudo`.  Putting `sudo` in front of `echo` is not enough, because the `>>` still runs as you, so use `tee` instead:
+The setting must be the full path, starting with `/`, such as `$settings['file_private_path'] = '/home/sandbox6/private-files';`.  PHP does not understand `~`, so `'~/private-files'` will not work.  The shell fills in `$HOME` with your home directory's full path, while the `\` before `$settings` keeps the shell from treating that one as a variable.  If `settings.php` is owned by another user (such as `www-data`), the commands need `sudo`.  Putting `sudo` in front of `echo` is not enough, because the `>>` still runs as you, so use `tee` instead:
 
     sudo chmod u+w ~/myStateName/web/sites/default/settings.php
     echo "\$settings['file_private_path'] = '$HOME/private-files';" | sudo tee -a ~/myStateName/web/sites/default/settings.php
@@ -97,15 +97,19 @@ This version of NLP Services requires six additional modules: "Automated Logout"
     composer require 'drupal/key:^1.23'
     composer require 'drupal/encrypt:^3.3'
 
+## Install drush
+
+    composer require drush/drush
+
 ## Install and enable nlpservices module
 
-Use the Extend icon on the left sidebar to install the the additional modules.  Drupal will not enable it until the support modules above have been downloaded.
+Use the Extend icon on the left sidebar to install the NLP Services module.  Drupal will not enable it until the support modules above have been downloaded, and it enables the six required modules along with it.
 
 Use the Appearance icon to select the Bartik theme.
 
 ## Install NLP Services with composer
 
-NLP Services can be installed with composer straight from its GitHub repository.  Composer then also installs the support modules, the mPDF library and the Bartik theme, so the composer commands under "Install the support modules" below are not needed.
+NLP Services can be installed with composer straight from its GitHub repository.  Composer then also installs the support modules, the mPDF library and the Bartik theme, so the composer commands under "Require the support modules" above are not needed.
 
 First tell composer where to find NLP Services.  Edit the `composer.json` file in the site's root directory (`myStateName/composer.json`, the one created by `composer create-project`) and add the NLP Services repository to the `repositories` section, keeping the Drupal entry that is already there:
 
@@ -210,7 +214,7 @@ The NLP Services pages all assume they have the full width to display informatio
 
 From the menu bar, click Appearance, select Bartik as the default theme and then click Settings for the Bartik theme. Remove the selection for the default logo and use the one provided by NLP Services.  It can be found at modules/custom/nlpservices/img/nlp_logo.png.  Then unselect the favicon option and use this one: modules/custom/nlpservices/img/nlp_favicon.ico.  Then click Save configuration.
 
-From the menu bar, click Configuration and then click the Site Information link.   In Site Details set the Site name to NLP Services and the E-mail address to <notifications@nmysite.sfx>.
+From the menu bar, click Configuration and then click the Site Information link.   In Site Details set the Site name to NLP Services and the E-mail address to <notifications@mysite.sfx>.
 
 ### Configure the Logo and the Favicon
 
