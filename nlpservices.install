@@ -458,6 +458,30 @@ function nlpservices_update_10013(): string
 }
 
 /**
+ * Stores the house district as text.
+ *
+ * North Dakota's legislative districts 4 and 9 are divided into the house
+ * subdistricts 4A, 4B, 9A and 9B, which a number column can't hold.  The
+ * numbers already stored become their text (7 becomes '7').  The crosstab
+ * counts (nlp_ballot_count) keep a number: they are imported only for Oregon.
+ */
+function nlpservices_update_10014(): string
+{
+  $schema = nlpservices_schema();
+  $dbSchema = Drupal::database()->schema();
+  $changed = [];
+  $columns = ['nlp_coordinator' => 'hd', 'nlp_legislative_fixes' => 'hd', 'nlp_magic_word' => 'hd',
+    'nlp_nls' => 'hd', 'nlp_turf' => 'turfHd', 'nlp_voter_address' => 'hd'];
+  foreach ($columns as $table => $field) {
+    if ($dbSchema->tableExists($table) && $dbSchema->fieldExists($table, $field)) {
+      $dbSchema->changeField($table, $field, $field, $schema[$table]['fields'][$field]);
+      $changed[] = "$table.$field";
+    }
+  }
+  return empty($changed) ? 'No HD columns were found.' : 'The HD is now text in ' . implode(', ', $changed) . '.';
+}
+
+/**
  * Creates field_committee from config/install if it's missing, and puts it
  * on the user forms and displays that show field_county.
  *
@@ -642,7 +666,7 @@ function nlpservices_schema(): array
       'email' => [ 'type' => 'varchar', 'length' => 60, 'not null' => TRUE, ],
       'phone' => [ 'type' => 'varchar', 'length' => 20,  ],
       'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd, county (within the committee) or precinct.',],
-      'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'description' => 'House district assigned to this coordinator.',],
+      'hd' => [ 'type' => 'varchar', 'length' => 16, 'description' => 'House district assigned to this coordinator.',],
       'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County within the committee, for a county scope.', ],
       'precinctList' => [ 'type' => 'varchar', 'length' => 256, 'description' => 'List of precinct names assigned to this coordinator.', ],
     ],
@@ -694,7 +718,7 @@ function nlpservices_schema(): array
       'firstName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'lastName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'cd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, ],
-      'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, ],
+      'hd' => [ 'type' => 'varchar', 'length' => 16, ],
       'precinct' => [ 'type' => 'varchar', 'length' => 32,  ],
     ],
     'primary key' => [ 'mcid', ],
@@ -721,7 +745,7 @@ function nlpservices_schema(): array
       'userName' => [ 'type' => 'varchar', 'length' => 128, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, ],
       'committee' => [ 'type' => 'varchar', 'length' => 32, ],
-      'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, ],
+      'hd' => [ 'type' => 'varchar', 'length' => 16, ],
       'created' => [ 'type' => 'int', 'size' => 'big', 'unsigned' => TRUE, ],
       'access' => [ 'type' => 'int', 'size' => 'big', 'unsigned' => TRUE, ],
       'roles' => [ 'type' => 'varchar', 'length' => 256, ],
@@ -753,7 +777,7 @@ function nlpservices_schema(): array
       'nickname' => [ 'type' => 'varchar', 'length' => 32,  ],
       'committee' => [ 'type' => 'varchar', 'length' => 32, ],
       'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County of the NL\'s address, from VoteBuilder.', ],
-      'hd' => [ 'type' => 'int', 'size' => 'tiny', ],
+      'hd' => [ 'type' => 'varchar', 'length' => 16, ],
       'precinct' => [ 'type' => 'varchar', 'length' => 32, ],
       'address' => [ 'type' => 'varchar', 'length' => 128, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, ],
@@ -837,7 +861,7 @@ function nlpservices_schema(): array
       'delivered' => [ 'mysql_type' => 'date', ],
       'lastAccess' => [ 'mysql_type' => 'date',  ],
       'turfPrecinct' => [ 'type' => 'varchar', 'length' => 32, ],
-      'turfHd' => [ 'type' => 'int', 'size' => 'tiny', ],
+      'turfHd' => [ 'type' => 'varchar', 'length' => 16, ],
       'turfCd' => [ 'type' => 'int', 'size' => 'tiny', ],
       'turfCounty' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County of the turf\'s voters.', ],
       'turfPDF' => [ 'type' => 'varchar', 'length' => 160, ],
@@ -952,7 +976,7 @@ function nlpservices_schema(): array
       'zip' => [ 'type' => 'char', 'length' => 12, ],
       'county' => [ 'type' => 'varchar', 'length' => 32,  ],
       'cd' => [ 'type' => 'int', 'size' => 'tiny', ],
-      'hd' => [ 'type' => 'int', 'size' => 'tiny', ],
+      'hd' => [ 'type' => 'varchar', 'length' => 16, ],
       'precinct' => [ 'type' => 'varchar', 'length' => 32, ],
       'mAddress' => [ 'type' => 'varchar', 'length' => 60, 'description' => 'Mailing address.'],
       'mCity' => [ 'type' => 'varchar', 'length' => 32, ],

@@ -276,16 +276,16 @@ class NlpTurfs
    * Returns the number of turfs in a specific committee.
    *
    * @param string $committee
-   * @param int $hd - The house district.  If not specified, then all turfs in the committee are counted.
+   * @param string $hd - The house district.  If not specified, then all turfs in the committee are counted.
    * @param string $pct - The precinct.  If not specified, then all turfs in the committee or house district are counted.
    * @return int
    */
-  public function getCommitteeTurfCount(string $committee, int $hd = 0, string $pct = ''): int
+  public function getCommitteeTurfCount(string $committee, string $hd = '', string $pct = ''): int
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 'i');
       $query->condition('committee', $committee);
-      if ($hd != 0) {
+      if (HouseDistrict::isKnown($hd)) {
         $query->condition('turfHd', $hd);
         if(!empty($pct)) {
           $query->condition('turfPrecinct', $pct);
@@ -599,7 +599,7 @@ class NlpTurfs
       $hdNameList[$hd] = $hd;
     } while (TRUE);
     if (empty($hdNameList)) { return []; }
-    ksort($hdNameList);
+    uksort($hdNameList, [HouseDistrict::class, 'compare']);
     return $hdNameList;
   }
 
@@ -612,10 +612,10 @@ class NlpTurfs
    * counties.
    *
    * @param string $committee
-   * @param int $hd - The house district, or 0 for all HDs.
+   * @param string $hd - The house district, or '' for all HDs.
    * @return array - county names.
    */
-  public function getTurfCountyNames(string $committee, int $hd = 0): array
+  public function getTurfCountyNames(string $committee, string $hd = ''): array
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
@@ -647,11 +647,11 @@ class NlpTurfs
    * optionally filtered by house district.
    *
    * @param string $committee
-   * @param int $hd - The house district.
+   * @param string $hd - The house district, or '' for all HDs.
    * @param string $county - The county, '' for all counties.
    * @return array - An associative array of unique precinct names.
    */
-  public function getTurfPrecinctNames(string $committee, int $hd = 0, string $county = ''): array
+  public function getTurfPrecinctNames(string $committee, string $hd = '', string $county = ''): array
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
@@ -1300,7 +1300,7 @@ class NlpTurfs
           break;
         case 'HD':
           $query->condition('g.committee', (string) $value['committee']);
-          $query->condition('a.hd', (int) $value['hd']);
+          $query->condition('a.hd', (string) $value['hd']);
           $query->distinct();
           break;
         case 'NL':
@@ -1476,10 +1476,10 @@ class NlpTurfs
    * Get the number of NLs with turfs in a house district of a committee.
    *
    * @param string $committee - The committee of the HD.
-   * @param int $hd - The HD to check.
+   * @param string $hd - The HD to check.
    * @return int - The number of NLs in the HD that have turfs.
    */
-  public function countOfNlsWithTurfsInHd(string $committee, int $hd): int
+  public function countOfNlsWithTurfsInHd(string $committee, string $hd): int
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
@@ -1503,10 +1503,10 @@ class NlpTurfs
    * have reported results.
    *
    * @param string $committee - The committee of the HD.
-   * @param int $hd - The HD to check.
+   * @param string $hd - The HD to check.
    * @return int - The number of NLs in the HD that have reported results.
    */
-  public function countOfNlsInHdThatReportedResults(string $committee, int $hd): int
+  public function countOfNlsInHdThatReportedResults(string $committee, string $hd): int
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');

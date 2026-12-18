@@ -402,7 +402,7 @@ class NlpNls {
     foreach ($nlRecords as $mcid => $nlRecord) {
       $nlRecords[$mcid]['status'] = $nlStatuses[$mcid] ?? $this->newNlsStatus($mcid, $committee);
     }
-    return $nlRecords;
+    return HouseDistrict::sortRecords($nlRecords);
   }
 
   /**
@@ -434,7 +434,7 @@ class NlpNls {
     while ($hdRecord = $result->fetchAssoc()) {
       $hdOptions[] = $hdRecord['hd'];
     }
-    return $hdOptions;
+    return HouseDistrict::sortList($hdOptions);
   }
   
   /**
@@ -446,10 +446,10 @@ class NlpNls {
    * counties.
    *
    * @param string $committee
-   * @param int $hd - The house district, or 0 for all HDs.
+   * @param string $hd - The house district, or '' for all HDs.
    * @return array - county names.
    */
-  public function getCountyList(string $committee, int $hd=0): array
+  public function getCountyList(string $committee, string $hd=''): array
   {
     try {
       $query = $this->connection->select(self::NLS_TBL, 'n');
@@ -539,11 +539,11 @@ class NlpNls {
    * The list is ordered numerically by precinct number.
    *
    * @param string $committee
-   * @param int $hd
+   * @param string $hd - The house district, or '' for all HDs.
    * @param string $county - The county, '' for all counties.
    * @return array
    */
-  public function getPctList(string $committee, int $hd=0, string $county=''): array
+  public function getPctList(string $committee, string $hd='', string $county=''): array
   {
     // Get the list of precinct numbers with at least one prospective NL in
     // this HD and order numerically by precinct number.
@@ -757,11 +757,11 @@ class NlpNls {
    * Returns an associative array of NL records keyed by mcid.
    *
    * @param array $mcids
-   * @param int $hd
+   * @param string $hd - The house district, or '' for all HDs.
    * @param string $precinct
    * @return array
    */
-  public function getNlsByIds(array $mcids, int $hd=0, string $precinct=''): array
+  public function getNlsByIds(array $mcids, string $hd='', string $precinct=''): array
   {
     if (empty($mcids)) {return [];}
     try {
@@ -785,7 +785,7 @@ class NlpNls {
     while ($nlRecord = $result->fetchAssoc()) {
       $nlRecords[$nlRecord['mcid']] = $nlRecord;
     }
-    return $nlRecords;
+    return HouseDistrict::sortRecords($nlRecords);
   }
   
   /**
@@ -817,7 +817,7 @@ class NlpNls {
     while ($row = $result->fetchAssoc()) {
       $hdList[] = $row['hd'];
     }
-    return $hdList;
+    return HouseDistrict::sortList($hdList);
   }
   
   /**

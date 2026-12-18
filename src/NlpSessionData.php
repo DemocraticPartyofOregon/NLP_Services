@@ -294,13 +294,14 @@ class NlpSessionData
    * 
    * Returns the saved house district value for the current user.
    *
-   * @return int - The saved house district, or 0 for 'All' or none saved.
+   * @return string - The saved house district (such as '7' or '4A'), or ''
+   *   for 'All' or none saved.
    */
-  public function getSavedHd(): int
+  public function getSavedHd(): string
   {
     $savedDistricts = $this->get('selectedDistricts');
-    $hd = $savedDistricts['districtList'][$savedDistricts['selectedHdIndex'] ?? 0] ?? 0;
-    return is_numeric($hd) ? (int)$hd : 0;
+    $hd = $savedDistricts['districtList'][$savedDistricts['selectedHdIndex'] ?? 0] ?? '';
+    return ($hd !== 'All' && HouseDistrict::isKnown($hd)) ? trim((string)$hd) : '';
   }
 
   /**

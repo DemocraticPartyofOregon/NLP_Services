@@ -86,7 +86,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->nlsMock->method('getHdList')->willReturn(['1', '2']);
     $this->sessionDataMock->method('getHdOptions')->willReturn(['All', '1', '2']);
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->coordinatorsMock->method('getCoordinators')->willReturn([]);
     $this->drupalUserMock->method('getCoordinators')->willReturn([]);
@@ -150,7 +150,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->sessionDataMock->expects($this->never())->method('getCommittee');
     $this->sessionDataMock->method('getHdOptions')->willReturn([]);
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->coordinatorsMock->method('getCoordinators')->willReturn([]);
     $this->drupalUserMock->method('getCoordinators')->willReturn([]);
@@ -190,7 +190,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->nlsMock->method('getHdList')->willReturn(['1', '2']);
     $this->sessionDataMock->method('getHdOptions')->willReturn(['All', '1', '2']);
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(1);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(1);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('1');
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->coordinatorsMock->method('getCoordinators')->willReturn([]);
 
@@ -219,7 +219,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->nlsMock->method('getHdList')->willReturn([]);
     $this->sessionDataMock->method('getHdOptions')->willReturn(['All']);
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->searchBarMock->method('searchBar')->willReturn([]);
 
     // mcid 10 is formally assigned, mcid 20 is not.
@@ -273,7 +273,7 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->nlsMock->method('getHdList')->willReturn([]);
     $this->sessionDataMock->method('getHdOptions')->willReturn(['All']);
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->searchBarMock->method('searchBar')->willReturn([]);
 
     $this->coordinatorsMock->method('getCoordinators')

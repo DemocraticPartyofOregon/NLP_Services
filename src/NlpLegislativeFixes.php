@@ -84,7 +84,7 @@ class NlpLegislativeFixes
     while ($fix = $result->fetchAssoc()) {
       $fixes[$fix['mcid']] = $fix;
     }
-    return $fixes;
+    return HouseDistrict::sortRecords($fixes);
   }
 
   /**

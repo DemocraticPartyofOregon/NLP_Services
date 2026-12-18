@@ -99,7 +99,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $this->sessionDataMock->method('getCommittee')->willReturn($county);
     $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
     $this->drupalUserMock->method('getUsers')->willReturn([]);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -111,7 +111,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
   private function configureBuildFormReenterMocks(string $county = 'TestCounty'): void {
     $this->drupalUserMock->method('getUsers')->willReturn([]);
     $this->sessionDataMock->method('getCommittee')->willReturn($county);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -152,7 +152,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $this->sessionDataMock->method('getCommittee')->willReturn('TestCounty');
     $this->drupalUserMock->method('isNlpAdminUser')->willReturn(FALSE);
     $this->drupalUserMock->method('getUsers')->willReturn([]);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -218,7 +218,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $this->drupalUserMock->method('getUsers')->willReturn($users);
     $this->sessionDataMock->method('getCommittee')->willReturn('TestCounty');
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -247,7 +247,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
 
     $this->drupalUserMock->method('getUsers')->willReturn($users);
     $this->sessionDataMock->method('getCommittee')->willReturn('TestCounty');
-    $this->sessionDataMock->method('getSavedHd')->willReturn(1);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('1');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(1);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -471,8 +471,8 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $result = $this->buildFormInstance()->hdsWithUsers($users);
 
     $this->assertNotContains('Unknown', $result);
-    $this->assertNotContains(0, $result);
-    $this->assertSame([1], $result);
+    $this->assertNotContains('0', $result);
+    $this->assertSame(['1'], $result);
   }
 
   public function testHdsWithUsersDeduplicatesHds(): void {
@@ -498,29 +498,40 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
       3 => $this->baseUser(3, 1),
     ];
 
-    $result = $this->buildFormInstance()->justUsersInHd($users, 1);
+    $result = $this->buildFormInstance()->justUsersInHd($users, '1');
 
     $this->assertArrayHasKey(1, $result);
     $this->assertArrayHasKey(3, $result);
     $this->assertArrayNotHasKey(2, $result);
   }
 
-  public function testJustUsersInHdTreatsUnknownAsZero(): void {
+  public function testJustUsersInHdMatchesASubdistrict(): void {
     $users = [
-      1 => $this->baseUser(1, 'Unknown'),
-      2 => $this->baseUser(2, '1'),
+      1 => $this->baseUser(1, '4A'),
+      2 => $this->baseUser(2, '4'),
+      3 => $this->baseUser(3, '4B'),
     ];
 
-    $result = $this->buildFormInstance()->justUsersInHd($users, 0);
+    $result = $this->buildFormInstance()->justUsersInHd($users, '4A');
 
-    $this->assertArrayHasKey(1, $result);
-    $this->assertArrayNotHasKey(2, $result);
+    $this->assertSame([1], array_keys($result));
+  }
+
+  public function testHdsWithUsersPutsSubdistrictsInNaturalOrder(): void {
+    $users = [
+      $this->baseUser(1, '10'),
+      $this->baseUser(2, '4B'),
+      $this->baseUser(3, '9'),
+      $this->baseUser(4, '4A'),
+    ];
+
+    $this->assertSame(['4A', '4B', '9', '10'], $this->buildFormInstance()->hdsWithUsers($users));
   }
 
   public function testJustUsersInHdReturnsEmptyArrayWhenNoMatch(): void {
     $users = [1 => $this->baseUser(1, 2)];
 
-    $result = $this->buildFormInstance()->justUsersInHd($users, 1);
+    $result = $this->buildFormInstance()->justUsersInHd($users, '1');
 
     $this->assertSame([], $result);
   }

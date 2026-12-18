@@ -158,7 +158,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->nlsMock->expects($this->never())->method('getHdList');
 
       // Satisfy the nl_search_by_district page (uses form_state county, not sessionData).
-      $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+      $this->sessionDataMock->method('getSavedHd')->willReturn('');
       $this->sessionDataMock->method('getPrecinctList')->willReturn([]);
       $this->sessionDataMock->method('getSavedPrecinctIndex')->willReturn(0);
       $this->nlsMock->method('getNls')->willReturn([]);
@@ -191,7 +191,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
         ['hdSelected', $hdSelected],
         ['precinctSelected', $precinctSelected],
       ]);
-      $this->sessionDataMock->method('getSavedHd')->willReturn(3);
+      $this->sessionDataMock->method('getSavedHd')->willReturn('3');
       $this->sessionDataMock->method('getPrecinctList')->willReturn(['1.1', '2.3', '4.5']);
       $this->sessionDataMock->method('getSavedPrecinctIndex')->willReturn($savedPctIndex);
       $getNlsArgs = NULL;
@@ -217,17 +217,17 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     public function testDistrictSearchFirstPrecinctNarrowsToThatPrecinct(): void {
       // Index 0 is a real precinct, not "none".  The stale saved HD is ignored.
       $args = $this->districtSearchGetNlsArgs(FALSE, TRUE, 0);
-      $this->assertSame(['Denver', 0, '1.1', ''], $args);
+      $this->assertSame(['Denver', '', '1.1', ''], $args);
     }
 
     public function testDistrictSearchPrecinctAfterHdIgnoresStaleHd(): void {
       $args = $this->districtSearchGetNlsArgs(FALSE, TRUE, 2);
-      $this->assertSame(['Denver', 0, '4.5', ''], $args);
+      $this->assertSame(['Denver', '', '4.5', ''], $args);
     }
 
     public function testDistrictSearchHdSelectedIgnoresStalePrecinct(): void {
       $args = $this->districtSearchGetNlsArgs(TRUE, FALSE, 2);
-      $this->assertSame(['Denver', 3, '', ''], $args);
+      $this->assertSame(['Denver', '3', '', ''], $args);
     }
 
     public function testDistrictSearchNothingSelectedDoesNotLoadNls(): void {

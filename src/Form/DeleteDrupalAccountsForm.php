@@ -12,6 +12,7 @@ use Drupal\nlpservices\DrupalUser;
 use Drupal\nlpservices\NlpUserDisplay;
 use Drupal\nlpservices\NlpSessionData;
 use Drupal\nlpservices\NlpNls;
+use Drupal\nlpservices\HouseDistrict;
 
 /**
  * @noinspection PhpUnused
@@ -250,13 +251,11 @@ class DeleteDrupalAccountsForm extends FormBase
   {
     $hdOptions = [];
     foreach ($users as $user) {
-      $hd = (int)$user['hd']; // 'Unknown' casts to 0.
-      if($hd==0) {continue;}
+      if(!HouseDistrict::isKnown($user['hd'])) {continue;}  // Includes 'Unknown'.
+      $hd = trim((string)$user['hd']);
       $hdOptions[$hd] = $hd;
     }
-    $hdOptions = array_values($hdOptions);
-    asort($hdOptions);
-    return $hdOptions;
+    return HouseDistrict::sortList(array_values($hdOptions));
   }
 
   /**
@@ -265,15 +264,14 @@ class DeleteDrupalAccountsForm extends FormBase
    * Create an array of users in the specified HD.
    *
    * @param array $users - Array of user arrays.
-   * @param int $selectedHd - The HD to display, 0 for users with an unknown HD.
+   * @param string $selectedHd - The HD to display.
    * @return array
    */
-  function justUsersInHd(array $users, int $selectedHd): array
+  function justUsersInHd(array $users, string $selectedHd): array
   {
     $hdUsers = [];
     foreach ($users as $uid => $user) {
-      $hd = (int)$user['hd']; // 'Unknown' casts to 0.
-      if($selectedHd===$hd) {
+      if(trim((string)$user['hd']) === $selectedHd) {
         $hdUsers[$uid] = $user;
       }
     }

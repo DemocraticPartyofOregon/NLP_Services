@@ -909,9 +909,9 @@ class NlpResultsSummary
         $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value);
         break;
       case 'HD':
-        $participatingNls = $this->turfsObj->countOfNlsWithTurfsInHd($value['committee'], (int) $value['hd']);
-        $resultsReported = $this->turfsObj->countOfNlsInHdThatReportedResults($value['committee'], (int) $value['hd']);
-        $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value['committee'], (int) $value['hd']);
+        $participatingNls = $this->turfsObj->countOfNlsWithTurfsInHd($value['committee'], (string) $value['hd']);
+        $resultsReported = $this->turfsObj->countOfNlsInHdThatReportedResults($value['committee'], (string) $value['hd']);
+        $numberOfTurfs = $this->turfsObj->getCommitteeTurfCount($value['committee'], (string) $value['hd']);
         break;
       default:  // All NLP districts, the sums are already complete.
         $participatingNls = $nlpParticipation['participatingNls'];

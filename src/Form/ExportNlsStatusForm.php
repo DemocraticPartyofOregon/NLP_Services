@@ -13,6 +13,7 @@ use Drupal\nlpservices\NlpFileFunctions;
 use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\NlpSessionData;
 use Drupal\nlpservices\NlpExportNlsStatus;
+use Drupal\nlpservices\HouseDistrict;
 
 /**
  * @noinspection PhpUnused
@@ -145,8 +146,11 @@ class ExportNlsStatusForm extends FormBase
       ? ($form_state->getValue('committeeSelect') ?? 'all')
       : $form_state->get('committee');
     $form_state->set('committee', $committee);
-    // The 'All' HD option casts to 0, which exports every HD in the committee.
-    $hd = ($committee === 'all') ? 0 : (int) $form_state->getValue('districtSelect');
+    // The 'All' HD option exports every HD in the committee.
+    $hd = ($committee === 'all') ? '' : (string) $form_state->getValue('districtSelect');
+    if ($hd === 'All' || !HouseDistrict::isKnown($hd)) {
+      $hd = '';
+    }
     $form_state->set('hd', $hd);
 
     $tempFile = $this->fileFunctionsObj->createTempCsvFile('nls-status');

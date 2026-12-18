@@ -250,7 +250,7 @@ class SyncTurfForm extends FormBase {
         // precinct list has no 'All' entry, so index 0 is the committee's first precinct.
         $hdSelected = (bool)$this->nlpSessionDataObj->get('hdSelected');
         $precinctSelected = (bool)$this->nlpSessionDataObj->get('precinctSelected');
-        $selectedHd = $hdSelected ? $this->nlpSessionDataObj->getSavedHd() : 0;
+        $selectedHd = $hdSelected ? $this->nlpSessionDataObj->getSavedHd() : '';
         $selectedPrecinct = '';
         if ($precinctSelected) {
           $pctList = $this->nlpSessionDataObj->getPrecinctList();

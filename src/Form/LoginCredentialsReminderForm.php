@@ -13,6 +13,7 @@ use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\NlpCredentialsEmail;
 use Drupal\nlpservices\NlpUserDisplay;
 use Drupal\nlpservices\NlpSessionData;
+use Drupal\nlpservices\HouseDistrict;
 
 /**
  * @noinspection PhpUnused
@@ -275,9 +276,7 @@ class LoginCredentialsReminderForm extends FormBase
       }
     }
     $users = $hdUsers;
-    $hdOptions = array_values($hdOptions);
-    asort($hdOptions);
-    return $hdOptions;
+    return HouseDistrict::sortList(array_values($hdOptions));
   }
 
   /**

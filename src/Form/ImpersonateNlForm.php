@@ -11,6 +11,7 @@ use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\NlpSearchBar;
 use Drupal\nlpservices\NlpSessionData;
 use Drupal\nlpservices\NlpTurfs;
+use Drupal\nlpservices\HouseDistrict;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -183,8 +184,7 @@ class ImpersonateNlForm extends FormBase
   private function hdOptions(array $nls): array
   {
     $hds = array_unique(array_filter(array_column($nls, 'hd')));
-    sort($hds, SORT_NUMERIC);
-    return array_values($hds);
+    return HouseDistrict::sortList($hds);
   }
 
   /**

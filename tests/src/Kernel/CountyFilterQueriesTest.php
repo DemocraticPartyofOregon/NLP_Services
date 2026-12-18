@@ -11,9 +11,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Tests the queries behind the county filter of a site organized by HD
- * (North Dakota), where an HD contains parts of several counties: the county
- * lists, and the NL, precinct and turf lists narrowed to a county.
+ * Tests the queries behind the county filter of a site organized by
+ * legislative district (North Dakota), where a committee contains parts of
+ * several counties: the county lists, and the NL, precinct and turf lists
+ * narrowed to a county.
  */
 #[CoversClass(NlpNls::class)]
 #[CoversClass(NlpTurfs::class)]

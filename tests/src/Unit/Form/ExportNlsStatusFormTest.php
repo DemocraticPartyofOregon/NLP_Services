@@ -304,7 +304,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $this->exportNlsStatusMock->expects($this->once())
         ->method('createNlsStatusFile')
-        ->with($this->stringContains('nls-status-'), 'all', 0);
+        ->with($this->stringContains('nls-status-'), 'all', '');
 
       $form = [];
       $this->buildForm()->submitForm($form, $formState);
@@ -324,7 +324,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $this->exportNlsStatusMock->expects($this->once())
         ->method('createNlsStatusFile')
-        ->with($this->anything(), 'Denver', 3);
+        ->with($this->anything(), 'Denver', '3');
 
       $form = [];
       $this->buildForm()->submitForm($form, $formState);
@@ -346,7 +346,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $this->exportNlsStatusMock->expects($this->once())
         ->method('createNlsStatusFile')
-        ->with($this->anything(), 'Denver', 5);
+        ->with($this->anything(), 'Denver', '5');
 
       $form = [];
       $this->buildForm()->submitForm($form, $formState);
@@ -368,7 +368,7 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $this->exportNlsStatusMock->expects($this->once())
         ->method('createNlsStatusFile')
-        ->with($this->anything(), 'Denver', 0);
+        ->with($this->anything(), 'Denver', '');
 
       $form = [];
       $this->buildForm()->submitForm($form, $formState);

@@ -120,7 +120,7 @@ class RemoveCoordinatorRoleFrom extends FormBase
     $hd = $this->sessionDataObj->getSavedHd();
     if(!empty($hd)) {
       foreach ($coordinators as $mcid => $coordinator) {
-        if((int)$coordinator['hd'] !== $hd) {
+        if(trim((string)$coordinator['hd']) !== $hd) {
           unset($coordinators[$mcid]);
         }
       }

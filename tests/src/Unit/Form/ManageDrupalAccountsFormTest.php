@@ -105,7 +105,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $this->sessionDataMock->method('getCommittee')->willReturn($county);
     $this->drupalUserMock->method('getUsers')->willReturn([]);
     $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->sessionDataMock->method('getHdOptions')->willReturn([]);
     $this->searchBarMock->method('searchBar')->willReturn([]);
@@ -173,7 +173,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $this->drupalUserMock->method('getUsers')->willReturn([]);
     $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
     $this->sessionDataMock->method('getHdOptions')->willReturn([]);
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->searchBarMock->method('searchBar')->willReturn([]);
     $this->userDisplayMock->method('displayUsers')->willReturn([]);
@@ -233,7 +233,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $this->drupalUserMock->method('getUsers')->willReturn($users);
     $this->drupalUserMock->method('isNlpAdminUser')->willReturn(TRUE);
     $this->sessionDataMock->method('getCommittee')->willReturn('TestCounty');
-    $this->sessionDataMock->method('getSavedHd')->willReturn(0);
+    $this->sessionDataMock->method('getSavedHd')->willReturn('');
     $this->sessionDataMock->method('getSavedHdIndex')->willReturn(0);
     $this->sessionDataMock->method('getHdOptions')->willReturn([]);
     $this->searchBarMock->method('searchBar')->willReturn([]);
@@ -560,7 +560,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
 
   public function testHdsWithUsersReturnsEmptyForNoUsers(): void {
     $users = [];
-    $result = $this->buildFormInstance()->hdsWithUsers($users, 0);
+    $result = $this->buildFormInstance()->hdsWithUsers($users, '');
     $this->assertSame([], $result);
   }
 
@@ -570,9 +570,9 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       2 => $this->baseUser(2, '1'),
     ];
 
-    $result = $this->buildFormInstance()->hdsWithUsers($users, 0);
+    $result = $this->buildFormInstance()->hdsWithUsers($users, '');
 
-    $this->assertSame([1], $result);
+    $this->assertSame(['1'], $result);
   }
 
   public function testHdsWithUsersSkipsEmptyHd(): void {
@@ -581,9 +581,9 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       2 => $this->baseUser(2, '2'),
     ];
 
-    $result = $this->buildFormInstance()->hdsWithUsers($users, 0);
+    $result = $this->buildFormInstance()->hdsWithUsers($users, '');
 
-    $this->assertSame([2], $result);
+    $this->assertSame(['2'], $result);
   }
 
   public function testHdsWithUsersDeduplicatesHds(): void {
@@ -593,7 +593,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       3 => $this->baseUser(3, '2'),
     ];
 
-    $result = $this->buildFormInstance()->hdsWithUsers($users, 0);
+    $result = $this->buildFormInstance()->hdsWithUsers($users, '');
 
     $this->assertCount(2, $result);
   }
@@ -604,9 +604,9 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       2 => $this->baseUser(2, '2'),
     ];
 
-    $result = $this->buildFormInstance()->hdsWithUsers($users, 1);
+    $result = $this->buildFormInstance()->hdsWithUsers($users, '1');
 
-    $this->assertSame([1], $result);
+    $this->assertSame(['1'], $result);
   }
 
   public function testHdsWithUsersModifiesUsersArrayByReference(): void {
@@ -615,7 +615,7 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
       2 => $this->baseUser(2, '2'),
     ];
 
-    $this->buildFormInstance()->hdsWithUsers($users, 1);
+    $this->buildFormInstance()->hdsWithUsers($users, '1');
 
     $this->assertArrayHasKey(1, $users);
     $this->assertArrayNotHasKey(2, $users);

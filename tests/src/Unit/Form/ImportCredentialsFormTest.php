@@ -330,6 +330,14 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->submitFormWithRows([$this->baseRow(['hd' => 'N/A'])]);
     }
 
+    public function testSubmitFormImportKeepsASubdistrictHd(): void {
+      $this->magicWordMock->expects($this->once())
+        ->method('updateCredentials')
+        ->with($this->callback(fn(array $c): bool => $c['hd'] === '4A'));
+
+      $this->submitFormWithRows([$this->baseRow(['hd' => '4A'])]);
+    }
+
     public function testSubmitFormImportDecodesValidJsonRoles(): void {
       $this->magicWordMock->expects($this->once())
         ->method('updateCredentials')

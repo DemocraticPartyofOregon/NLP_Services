@@ -11,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\nlpservices\DrupalUser;
 use Drupal\nlpservices\MagicWord;
 use Drupal\nlpservices\ApiNls;
+use Drupal\nlpservices\HouseDistrict;
 
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -199,7 +200,7 @@ accounts before restoring any passwords.</p>',
       if (empty($credentials['magicWord'])) {
         $credentials['magicWord'] = '';
       }
-      if (empty($credentials['hd']) || !is_numeric($credentials['hd'])) {
+      if (!HouseDistrict::isWellFormed($credentials['hd'] ?? '')) {
         $credentials['hd'] = NULL;
       }
       if (empty($credentials['created'])) {

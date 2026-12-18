@@ -52,10 +52,10 @@ class NlpExportNlsStatus
    *
    * @param string $tempFileName The name of the temporary file to be created.
    * @param string $committee The committee for which to generate the NLS status report. Use 'all' to include all committees.
-   * @param int $hd (optional) The HD for which to generate the NLS status report. Default is 0, which includes all HDs.
+   * @param string $hd (optional) The HD for which to generate the NLS status report.  The default, '', includes all HDs.
    * @return bool TRUE if the file was created successfully, FALSE otherwise.
    */
-  public function createNlsStatusFile(string $tempFileName, string $committee, int $hd=0): bool
+  public function createNlsStatusFile(string $tempFileName, string $committee, string $hd=''): bool
   {
     $hdr = [
       'mcid',

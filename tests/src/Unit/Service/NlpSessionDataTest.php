@@ -348,26 +348,34 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // getSavedHd()
     // -------------------------------------------------------------------------
 
-    public function testGetSavedHdReturnsSelectedDistrictAsInt(): void {
+    public function testGetSavedHdReturnsSelectedDistrict(): void {
       $service = $this->buildService();
       $service->setNewDistricts(['All', '12', '14']);
       $service->saveHdIndex(2);
 
-      $this->assertSame(14, $service->getSavedHd());
+      $this->assertSame('14', $service->getSavedHd());
     }
 
-    public function testGetSavedHdReturnsZeroWhenAllIsSelected(): void {
+    public function testGetSavedHdReturnsASubdistrict(): void {
+      $service = $this->buildService();
+      $service->setNewDistricts(['All', '4A', '4B']);
+      $service->saveHdIndex(2);
+
+      $this->assertSame('4B', $service->getSavedHd());
+    }
+
+    public function testGetSavedHdIsEmptyWhenAllIsSelected(): void {
       $service = $this->buildService();
       $service->setNewDistricts(['All', '12', '14']);
       $service->saveHdIndex(0);
 
-      $this->assertSame(0, $service->getSavedHd());
+      $this->assertSame('', $service->getSavedHd());
     }
 
-    public function testGetSavedHdReturnsZeroWhenNoDistrictsSet(): void {
+    public function testGetSavedHdIsEmptyWhenNoDistrictsSet(): void {
       $service = $this->buildService();
 
-      $this->assertSame(0, $service->getSavedHd());
+      $this->assertSame('', $service->getSavedHd());
     }
 
     // -------------------------------------------------------------------------

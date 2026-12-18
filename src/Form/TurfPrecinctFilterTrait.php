@@ -25,11 +25,11 @@ trait TurfPrecinctFilterTrait
    * @param NlpTurfs $turfsObj
    * @param NlpSessionData $sessionDataObj
    * @param string $committee
-   * @param int $currentHd - The selected HD, or 0 for all HDs.
+   * @param string $currentHd - The selected HD, or '' for all HDs.
    * @return array - [$countyOptions, $currentCountyIndex]
    */
   protected function buildCountyOptions(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj,
-                                        string $committee, int $currentHd): array
+                                        string $committee, string $currentHd): array
   {
     $counties = $sessionDataObj->isOrganizedByLd() ? $turfsObj->getTurfCountyNames($committee, $currentHd) : [];
     return $sessionDataObj->setNewCounties($counties);
@@ -46,11 +46,11 @@ trait TurfPrecinctFilterTrait
    * @param NlpTurfs $turfsObj
    * @param NlpSessionData $sessionDataObj
    * @param string $committee
-   * @param int $currentHd - The selected HD, or 0 for all HDs.
+   * @param string $currentHd - The selected HD, or '' for all HDs.
    * @return array - [$pctOptions, $currentPctIndex]
    */
   protected function buildPrecinctOptions(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj,
-                                          string $committee, int $currentHd): array
+                                          string $committee, string $currentHd): array
   {
     $currentCounty = $sessionDataObj->getSavedCounty();
     $pctNames = array_filter($turfsObj->getTurfPrecinctNames($committee, $currentHd, $currentCounty), 'strlen');
@@ -98,12 +98,12 @@ trait TurfPrecinctFilterTrait
    * @param NlpTurfs $turfsObj
    * @param NlpSessionData $sessionDataObj
    * @param string $committee
-   * @param int $currentHd - The selected HD, or 0 for all HDs.
+   * @param string $currentHd - The selected HD, or '' for all HDs.
    * @param bool $includeRemovedNls - Include turfs whose NL is not in the NLs table.
    * @return array - Turf records keyed by turfIndex.
    */
   protected function getHdTurfs(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj, string $committee,
-                                int $currentHd, bool $includeRemovedNls = FALSE): array
+                                string $currentHd, bool $includeRemovedNls = FALSE): array
   {
     if (empty($currentHd) && !in_array('All', $sessionDataObj->getHdOptions(), TRUE)) {
       return [];

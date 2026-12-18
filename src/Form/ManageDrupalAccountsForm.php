@@ -13,6 +13,7 @@ use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\MagicWord;
 use Drupal\nlpservices\NlpSessionData;
 use Drupal\nlpservices\NlpConfiguration;
+use Drupal\nlpservices\HouseDistrict;
 
 /**
  * @noinspection PhpUnused
@@ -83,7 +84,7 @@ class ManageDrupalAccountsForm extends FormBase
       $users = $this->drupalUserObj->getUsers($committee);
       $userCount = count($users);
       
-      $hdOptions = $this->hdsWithUsers($users,0);
+      $hdOptions = $this->hdsWithUsers($users,'');
       if($userCount<$this->drupalUserObj::USER_ALL_MAX ) {
         array_unshift($hdOptions , 'All');
       }
@@ -630,23 +631,22 @@ class ManageDrupalAccountsForm extends FormBase
    * Get a list of HDs with users in the HD.
    *
    * @param $users
-   * @param int $selectedHd - The HD to keep, or 0 for all HDs.
+   * @param string $selectedHd - The HD to keep, or '' for all HDs.
    * @return array
    */
-  function hdsWithUsers(&$users, int $selectedHd): array
+  function hdsWithUsers(&$users, string $selectedHd): array
   {
     $hdOptions = $hdUsers = [];
     foreach ($users as $uid => $user) {
-      $hd = (int)$user['hd']; // 'Unknown' casts to 0.
-      if($hd==0) {continue;}
-      if($selectedHd==0 OR $selectedHd===$hd) {
+      if(!HouseDistrict::isKnown($user['hd'])) {continue;}  // Includes 'Unknown' and 0.
+      $hd = trim((string)$user['hd']);
+      if($selectedHd==='' OR $selectedHd===$hd) {
         $hdOptions[$hd] = $hd;
         $hdUsers[$uid] = $user;
       }
     }
     $users = $hdUsers;
-    asort($hdOptions);
-    return array_values($hdOptions);
+    return HouseDistrict::sortList(array_values($hdOptions));
   }
   
   /** * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *

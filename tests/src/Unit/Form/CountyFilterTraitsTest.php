@@ -56,11 +56,11 @@ class CountyFilterTraitsTest extends UnitTestCase {
   public function testBuildCountyOptionsUsesTheTurfCountiesInTheHd(): void {
     $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
     $this->turfsMock->expects($this->once())->method('getTurfCountyNames')
-      ->with('Region 3', 7)->willReturn(['Burleigh', 'Cass']);
+      ->with('Region 3', '7')->willReturn(['Burleigh', 'Cass']);
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
       ->with(['Burleigh', 'Cass'])->willReturn([['All', 'Burleigh', 'Cass'], 1]);
 
-    $result = $this->turfFilter()->buildCountyOptions($this->turfsMock, $this->sessionDataMock, 'Region 3', 7);
+    $result = $this->turfFilter()->buildCountyOptions($this->turfsMock, $this->sessionDataMock, 'Region 3', '7');
     $this->assertSame([['All', 'Burleigh', 'Cass'], 1], $result);
   }
 
@@ -70,7 +70,7 @@ class CountyFilterTraitsTest extends UnitTestCase {
     $this->sessionDataMock->expects($this->once())->method('setNewCounties')
       ->with([])->willReturn([[], 0]);
 
-    $result = $this->turfFilter()->buildCountyOptions($this->turfsMock, $this->sessionDataMock, 'Lane', 7);
+    $result = $this->turfFilter()->buildCountyOptions($this->turfsMock, $this->sessionDataMock, 'Lane', '7');
     $this->assertSame([[], 0], $result);
   }
 
@@ -78,9 +78,9 @@ class CountyFilterTraitsTest extends UnitTestCase {
     $this->sessionDataMock->method('getSavedCounty')->willReturn('Cass');
     $this->sessionDataMock->method('getHdOptions')->willReturn(['All', 7]);
     $this->turfsMock->expects($this->once())->method('getTurfPrecinctNames')
-      ->with('Region 3', 7, 'Cass')->willReturn(['07-2' => '07-2']);
+      ->with('Region 3', '7', 'Cass')->willReturn(['07-2' => '07-2']);
 
-    [$pctOptions] = $this->turfFilter()->buildPrecinctOptions($this->turfsMock, $this->sessionDataMock, 'Region 3', 7);
+    [$pctOptions] = $this->turfFilter()->buildPrecinctOptions($this->turfsMock, $this->sessionDataMock, 'Region 3', '7');
     $this->assertSame(['All', '07-2'], $pctOptions);
   }
 
