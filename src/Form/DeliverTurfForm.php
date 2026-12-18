@@ -148,6 +148,7 @@ class DeliverTurfForm extends FormBase
       return $form;
     }
 
+    [$countyOptions, $currentCountyIndex] = $this->buildCountyOptions($this->turfsObj, $this->nlpSessionDataObj, $committee, $currentHd);
     [$pctOptions, $currentPctIndex] = $this->buildPrecinctOptions($this->turfsObj, $this->nlpSessionDataObj, $committee, $currentHd);
 
     $needle = $form_state->get('search-needle');
@@ -161,7 +162,8 @@ class DeliverTurfForm extends FormBase
     }
     $form_state->set('turfArray', $turfArray);
 
-    $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex);
+    $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex,
+        $countyOptions, $currentCountyIndex);
 
     if (empty($turfArray)) {
       $form['turf-table']['turf-form'] = [

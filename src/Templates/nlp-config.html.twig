@@ -10,6 +10,7 @@ Links for functions to configure NLP services.
 {% set surveyQuestion = path('nlpservices.survey_question_configuration_form') %}
 {% set emails = path('nlpservices.email_configuration_form') %}
 {% set electionCycle = path('nlpservices.election_configuration_form') %}
+{% set partyOrganization = path('nlpservices.party_organization_form') %}
 {% set importReports = path('nlpservices.import_reports_form') %}
 {% set importAwards = path('nlpservices.import_table_form', {'tableName': 'nlp_awards'}) %}
 {% set importTurfAssignments = path('nlpservices.import_table_form', {'tableName': 'nlp_turf_assignment'}) %}
@@ -47,6 +48,13 @@ Links for functions to configure NLP services.
         <li><a href={{ documents }}>Step 9: Set up the training documents.</a></li>
         <li><a href={{ welcome }}>Step 10: Build the Welcome page.</a></li>
 
+    </ul>
+
+    <h1>Party organization</h1>
+    <p>Set once for a new site.  A state party organized by house district (as in North Dakota), where
+        each VoteBuilder committee is a group of HDs, needs a different setting than one organized by county.</p>
+    <ul>
+        <li><a href={{ partyOrganization }}>Select how the state party is organized.</a></li>
     </ul>
 
     <h1>Rebuild a site</h1>

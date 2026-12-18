@@ -157,6 +157,28 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertArrayNotHasKey('pct-select', $form['bar-box']);
     }
 
+    public function testSearchBarWithCountyOptionsPutsTheCountyBetweenHdAndPrecinct(): void {
+      $form = $this->bar()->searchBar(['All', 7], 1, ['All', 'Pct1'], 0, ['All', 'Burleigh', 'Cass'], 2);
+      $keys = array_keys($form['bar-box']);
+      $this->assertSame('select', $form['bar-box']['county-select']['#type']);
+      $this->assertSame(2, $form['bar-box']['county-select']['#default_value']);
+      $this->assertContains('nlp-county-select', $form['bar-box']['county-select']['#attributes']['class']);
+      $this->assertGreaterThan(array_search('hd-select', $keys), array_search('county-select', $keys));
+      $this->assertLessThan(array_search('pct-select', $keys), array_search('county-select', $keys));
+    }
+
+    public function testSearchBarWithCountyOptionsAttachesLibrary(): void {
+      $form = $this->bar()->searchBar(['All', 7], 0, [], 0, ['All', 'Cass'], 0);
+      $this->assertContains('nlpservices/county-filter', $form['#attached']['library']);
+      $this->assertContains('nlpservices/hd-filter', $form['#attached']['library']);
+    }
+
+    public function testSearchBarWithoutCountyOptionsOmitsCountySelectElement(): void {
+      $form = $this->bar()->searchBar(['All', 7], 0, ['All', 'Pct1'], 0);
+      $this->assertArrayNotHasKey('county-select', $form['bar-box']);
+      $this->assertNotContains('nlpservices/county-filter', $form['#attached']['library']);
+    }
+
   }
 
 }

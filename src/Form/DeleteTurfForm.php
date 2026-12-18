@@ -104,6 +104,7 @@ class DeleteTurfForm extends FormBase
     $this->nlpSessionDataObj->getSavedHdIndex();
     $currentHd = $this->nlpSessionDataObj->getSavedHd();
 
+    [$countyOptions, $currentCountyIndex] = $this->buildCountyOptions($this->turfs, $this->nlpSessionDataObj, $committee, $currentHd);
     [$pctOptions, $currentPctIndex] = $this->buildPrecinctOptions($this->turfs, $this->nlpSessionDataObj, $committee, $currentHd);
 
     // Include turfs whose NL was removed from the active NLs, so they are
@@ -136,7 +137,8 @@ class DeleteTurfForm extends FormBase
         '#type' => 'fieldset',
       ];
       $currentHdIndex = $this->nlpSessionDataObj->getSavedHdIndex();
-      $form['hd-change']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex);
+      $form['hd-change']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex,
+        $countyOptions, $currentCountyIndex);
     }
 
     $turfCount = count($turfArray);

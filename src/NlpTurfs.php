@@ -604,6 +604,42 @@ class NlpTurfs
   }
 
   /**
+   * getTurfCountyNames
+   *
+   * Returns the distinct counties of the turfs in a committee, optionally in
+   * one HD, in alphabetical order.  Used on sites organized by HD (North
+   * Dakota), where an HD can contain parts of several counties.
+   *
+   * @param string $committee
+   * @param int $hd - The house district, or 0 for all HDs.
+   * @return array - county names.
+   */
+  public function getTurfCountyNames(string $committee, int $hd = 0): array
+  {
+    try {
+      $query = $this->connection->select(self::TURF_TBL, 't');
+      $query->addField('t', 'turfCounty');
+      $query->distinct();
+      $query->condition('t.committee', $committee);
+      $query->isNotNull('t.turfCounty');
+      $query->condition('t.turfCounty', '', '<>');
+      if(!empty($hd)) {
+        $query->condition('t.turfHd', $hd);
+      }
+      $query->orderBy('turfCounty');
+      $result = $query->execute();
+    } catch (Exception $e) {
+      nlp_debug_msg('getTurfCountyNames', $e);
+      return [];
+    }
+    $counties = [];
+    while ($countyRecord = $result->fetchAssoc()) {
+      $counties[] = $countyRecord['turfCounty'];
+    }
+    return $counties;
+  }
+
+  /**
    * getTurfPrecinctNames
    *
    * Returns an associative array of unique precinct names for a specific committee,
@@ -611,9 +647,10 @@ class NlpTurfs
    *
    * @param string $committee
    * @param int $hd - The house district.
+   * @param string $county - The county within the HD, '' for all counties.
    * @return array - An associative array of unique precinct names.
    */
-  public function getTurfPrecinctNames(string $committee, int $hd = 0): array
+  public function getTurfPrecinctNames(string $committee, int $hd = 0, string $county = ''): array
   {
     try {
       $query = $this->connection->select(self::TURF_TBL, 't');
@@ -621,6 +658,9 @@ class NlpTurfs
       $query->condition('t.committee', $committee);
       if(!empty($hd)) {
         $query->condition('t.turfHd', $hd);
+      }
+      if($county !== '') {
+        $query->condition('t.turfCounty', $county);
       }
       $result = $query->execute();
     } catch (Exception $e) {

@@ -32,7 +32,9 @@ class NlpCoordinatorsListDisplay
       $column['phone'] = $nlRecord['phone'];
       $column['hd'] = $nlRecord['hd'];
       if($type=='current') {
-        $column['assignedScope'] = $nlRecord['scope'];
+        // A county scope is the part of the county within the assigned HD.
+        $column['assignedScope'] = ($nlRecord['scope'] == 'county' && !empty($nlRecord['county'])) ?
+          'county: '.$nlRecord['county'] : $nlRecord['scope'];
         $column['assignedHd'] = $nlRecord['hd'];
         $column['assignedPrecinctList'] = $nlRecord['precinctList'];
       }

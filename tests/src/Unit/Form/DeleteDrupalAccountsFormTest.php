@@ -12,6 +12,7 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\TempStore\PrivateTempStoreFactory;
 use Drupal\nlpservices\DrupalUser;
 use Drupal\nlpservices\Form\DeleteDrupalAccountsForm;
+use Drupal\nlpservices\NlpNls;
 use Drupal\nlpservices\NlpSearchBar;
 use Drupal\nlpservices\NlpSessionData;
 use Drupal\nlpservices\NlpUserDisplay;
@@ -35,6 +36,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
   private NlpSearchBar $searchBarMock;
   private PrivateTempStoreFactory $privateTempstoreMock;
   private NlpSessionData $sessionDataMock;
+  private NlpNls $nlsMock;
   private MessengerInterface $messengerMock;
 
   protected function setUp(): void {
@@ -45,6 +47,9 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
     $this->searchBarMock        = $this->createMock(NlpSearchBar::class);
     $this->privateTempstoreMock = $this->createMock(PrivateTempStoreFactory::class);
     $this->sessionDataMock      = $this->createMock(NlpSessionData::class);
+    // A site organized by county (Oregon) has no county filter.
+    $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
+    $this->nlsMock              = $this->createMock(NlpNls::class);
     $this->messengerMock        = $this->createMock(MessengerInterface::class);
 
     $container = new ContainerBuilder();
@@ -69,6 +74,7 @@ class DeleteDrupalAccountsFormTest extends UnitTestCase {
       $this->searchBarMock,
       $this->privateTempstoreMock,
       $this->sessionDataMock,
+      $this->nlsMock,
     );
     $form->setStringTranslation($this->getStringTranslationStub());
     $form->setMessenger($this->messengerMock);

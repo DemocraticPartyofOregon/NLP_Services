@@ -6,13 +6,19 @@ class NlpSearchBar
 {
 
   /**
+   * The county select, between the HD and the precinct, is shown only on a
+   * site organized by HD (North Dakota), where the forms pass county options.
+   *
    * @param array $hdOptions
    * @param int $hdIndex
    * @param array $pctOptions
    * @param int $pctIndex
+   * @param array $countyOptions
+   * @param int $countyIndex
    * @return array
    */
-  public function searchBar(array $hdOptions=[], int $hdIndex=0, array $pctOptions=[], int $pctIndex=0): array
+  public function searchBar(array $hdOptions=[], int $hdIndex=0, array $pctOptions=[], int $pctIndex=0,
+                            array $countyOptions=[], int $countyIndex=0): array
   {
     $divClass = (!empty($hdOptions)) ? '<div class="search-bar">' : '<div class="search-bar-small">';
 
@@ -34,6 +40,23 @@ class NlpSearchBar
       ];
 
       $formElement['bar-box']['hd-select-end'] = [
+        '#markup' => '</div>',
+      ];
+    }
+
+    if (!empty($countyOptions)) {
+      $formElement['#attached']['library'][] = 'nlpservices/county-filter';
+      $formElement['bar-box']['county-select-box'] = [
+        '#markup' => '<div class="search-county-select-left">',
+      ];
+      $formElement['bar-box']['county-select'] = [
+        '#type'          => 'select',
+        '#title'         => 'County select.',
+        '#options'       => $countyOptions,
+        '#default_value' => $countyIndex,
+        '#attributes'    => ['class' => ['no-white', 'nlp-county-select']],
+      ];
+      $formElement['bar-box']['county-select-end'] = [
         '#markup' => '</div>',
       ];
     }

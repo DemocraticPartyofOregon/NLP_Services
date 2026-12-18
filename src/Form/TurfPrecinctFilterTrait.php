@@ -7,18 +7,41 @@ use Drupal\nlpservices\NlpTurfs;
 
 /**
  * Narrows a turf list to a single precinct, for the turf forms that already
- * narrow by HD (DeleteTurfForm, DeliverTurfForm, DisplayTurfsForm).
+ * narrow by HD (DeleteTurfForm, DeliverTurfForm, DisplayTurfsForm).  On a
+ * site organized by HD (North Dakota), the list can also be narrowed to a
+ * county within the HD, between the HD and the precinct.
  */
 trait TurfPrecinctFilterTrait
 {
+
+  /**
+   * buildCountyOptions
+   *
+   * Builds the county select options for the selected HD from the counties
+   * of its turfs, and saves them in the session.  On a site organized by
+   * county there are none.  Call it before buildPrecinctOptions(), which
+   * narrows the precincts to the selected county.
+   *
+   * @param NlpTurfs $turfsObj
+   * @param NlpSessionData $sessionDataObj
+   * @param string $committee
+   * @param int $currentHd - The selected HD, or 0 for all HDs.
+   * @return array - [$countyOptions, $currentCountyIndex]
+   */
+  protected function buildCountyOptions(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj,
+                                        string $committee, int $currentHd): array
+  {
+    $counties = $sessionDataObj->isOrganizedByHd() ? $turfsObj->getTurfCountyNames($committee, $currentHd) : [];
+    return $sessionDataObj->setNewCounties($counties);
+  }
 
   /**
    * buildPrecinctOptions
    *
    * Builds the precinct select options for the selected HD and saves them in
    * the session.  When the HD is 0 (all HDs), the options are every precinct in the
-   * committee with turfs; otherwise only the precincts in that HD.  The first
-   * option is always 'All'.
+   * committee with turfs; otherwise only the precincts in that HD, and in the
+   * selected county if there is one.  The first option is always 'All'.
    *
    * @param NlpTurfs $turfsObj
    * @param NlpSessionData $sessionDataObj
@@ -29,7 +52,8 @@ trait TurfPrecinctFilterTrait
   protected function buildPrecinctOptions(NlpTurfs $turfsObj, NlpSessionData $sessionDataObj,
                                           string $committee, int $currentHd): array
   {
-    $pctNames = array_filter($turfsObj->getTurfPrecinctNames($committee, $currentHd), 'strlen');
+    $currentCounty = $sessionDataObj->getSavedCounty();
+    $pctNames = array_filter($turfsObj->getTurfPrecinctNames($committee, $currentHd, $currentCounty), 'strlen');
     $pctOptions = array_merge(['All'], array_values($pctNames));
     $sessionDataObj->setNewDistricts($sessionDataObj->getHdOptions(), $pctOptions);
     $currentPctIndex = $sessionDataObj->getSavedPrecinctIndex();
@@ -44,8 +68,8 @@ trait TurfPrecinctFilterTrait
   /**
    * filterTurfsByPrecinct
    *
-   * Keeps only the turfs in the selected precinct.  Returns the list unchanged
-   * when 'All' precincts are selected.
+   * Keeps only the turfs in the selected county and precinct.  Returns the
+   * list unchanged when 'All' counties and 'All' precincts are selected.
    *
    * @param array $turfArray - Turf records keyed by turfIndex.
    * @param NlpSessionData $sessionDataObj
@@ -53,6 +77,10 @@ trait TurfPrecinctFilterTrait
    */
   protected function filterTurfsByPrecinct(array $turfArray, NlpSessionData $sessionDataObj): array
   {
+    $currentCounty = $sessionDataObj->getSavedCounty();
+    if ($currentCounty !== '') {
+      $turfArray = array_filter($turfArray, fn($turf) => (string)($turf['turfCounty'] ?? '') === $currentCounty);
+    }
     $currentPct = $sessionDataObj->getSavedPct();
     if ($currentPct === '') {
       return $turfArray;

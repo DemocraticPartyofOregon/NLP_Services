@@ -93,6 +93,7 @@ class DisplayTurfsForm extends FormBase
     $committee = $form_state->get('committee');
     $this->sessionDataObj->getSavedHdIndex();
     $currentHd = $this->sessionDataObj->getSavedHd();
+    [$countyOptions, $currentCountyIndex] = $this->buildCountyOptions($this->turfsObj, $this->sessionDataObj, $committee, $currentHd);
     [$pctOptions, $currentPctIndex] = $this->buildPrecinctOptions($this->turfsObj, $this->sessionDataObj, $committee, $currentHd);
 
     $needle = $form_state->get('search-needle');
@@ -128,7 +129,8 @@ class DisplayTurfsForm extends FormBase
         '#type' => 'fieldset',
       ];
       $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
-      $form['hd-change']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex);
+      $form['hd-change']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex,
+        $countyOptions, $currentCountyIndex);
     }
 
     if(empty($turfTableArray)) {

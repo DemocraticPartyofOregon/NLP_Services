@@ -149,7 +149,10 @@ coordinator and not to the NLP Site admin.</p>"),
     
     $this->sessionDataObj->getSavedHdIndex();
     $currentHd = $this->sessionDataObj->getSavedHd();
-    $committeeNls = $this->nlsObj->getCommitteeNls($committee,$currentHd);
+    // On a site organized by HD (North Dakota), the HD is divided into counties.
+    $counties = $this->sessionDataObj->isOrganizedByHd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
+    [$countyOptions, $currentCountyIndex] = $this->sessionDataObj->setNewCounties($counties);
+    $committeeNls = $this->nlsObj->getCommitteeNls($committee,$currentHd,$this->sessionDataObj->getSavedCounty());
     
     $availableNLs = $committeeNls;
     $unassignedCoordinators = $committeeNls;
@@ -178,7 +181,8 @@ coordinator and not to the NLP Site admin.</p>"),
     $scope = $form_state->get('scope');
     
     $form['manageCoordinators']['assignmentRemoval'] = $this->buildCoordinatorAssignment($assignedCoordinators,$sortRequest);
-    $form['manageCoordinators']['coordinatorSelect'] = $this->buildCoordinatorSelect($scope,$availableNLs,$sortRequest);
+    $form['manageCoordinators']['coordinatorSelect'] = $this->buildCoordinatorSelect($scope,$availableNLs,$sortRequest,
+      $countyOptions,$currentCountyIndex);
     $form['#attached']['library'][] = 'nlpservices/info-boxes';
     $form['#attached']['library'][] = 'nlpservices/search-boxes';
     $form['#attached']['library'][] = 'nlpservices/hint-note';
@@ -223,6 +227,7 @@ coordinator and not to the NLP Site admin.</p>"),
           'committee' => $committee,
           'scope' => $scope,
           'hd' => NULL,
+          'county' => NULL,
           'precincts' => [],
         ];
         
@@ -255,8 +260,41 @@ coordinator and not to the NLP Site admin.</p>"),
             $assignmentRole['hd'] = $hd;
             break;
           
+          case 'county':
+            // The part of a county within one HD (North Dakota).
+            $hdSelect = $form_state->getValue('hd-assigned');
+            if(empty($hdSelect)) {
+              $form_state->setErrorByName('hd-assigned',t('You must select an HD to be managed.'));
+              break;
+            }
+            $hdList = $this->nlsObj->getHdList($committee);
+            $hdOptions = array_combine($hdList, $hdList);
+            array_unshift($hdOptions , 'Select an HD');
+            $hd = $hdOptions[$hdSelect] ?? NULL;
+            $countySelect = $form_state->getValue('county-assigned');
+            $countyOptions = $this->nlsObj->getCountyList($committee);
+            array_unshift($countyOptions , 'Select a county');
+            $county = empty($countySelect) ? NULL : ($countyOptions[$countySelect] ?? NULL);
+            if(empty($hd) OR empty($county)) {
+              $form_state->setErrorByName('county-assigned',t('You must select an HD and a county to be managed.'));
+              break;
+            }
+            if(!in_array($county, $this->nlsObj->getCountyList($committee, (int)$hd), TRUE)) {
+              $form_state->setErrorByName('county-assigned',t('HD @hd has no NLs in @county county.',
+                ['@hd' => $hd, '@county' => $county]));
+              break;
+            }
+            if($this->coordinatorsObj->duplicateScope('county',(string)$hd,$committeeCoordinators,$county)) {
+              $form_state->setErrorByName('scope',t('A contact coordinator for @county county in HD @hd is already assigned.',
+                ['@hd' => $hd, '@county' => $county]));
+            }
+            $assignmentRole['hd'] = $hd;
+            $assignmentRole['county'] = $county;
+            $assignmentRole['precinctList'] = NULL;
+            break;
+
           case 'hd':
-            
+
             $hdSelect = $form_state->getValue('hd-assigned');
             $hdList = $this->nlsObj->getHdList($committee);
             $hdOptions = array_combine($hdList, $hdList);
@@ -356,6 +394,7 @@ coordinator and not to the NLP Site admin.</p>"),
           'scope' => $assignmentRole['scope'],
           'hd' => $assignmentRole['hd'],
           'precinctList' => $assignmentRole['precinctList'],
+          'county' => $assignmentRole['county'] ?? NULL,
         ];
         $this->coordinatorsObj->createCoordinator($req);
         $req['hd'] = $nlsRecord['hd'];  // The hd is that of the Coordinator and not necessarily the assigned hd.
@@ -376,9 +415,10 @@ coordinator and not to the NLP Site admin.</p>"),
    * @param string $scope
    * @param $options
    * @param array $hdArray
+   * @param array $countyArray - The committee's counties, for a county scope.
    * @return array
    */
-  function buildScope(string $scope,$options,array $hdArray): array
+  function buildScope(string $scope,$options,array $hdArray, array $countyArray = []): array
   {
     //Build a wrapper around the part that will change with input.
     $form_element['scope'] = [
@@ -402,14 +442,26 @@ If coordinators are sharing responsibility for a scope, use the HD or precinct s
 coordinator to groups of NLs.</p>',
     ];
 
-    $hdTitle = ($scope!='precinct')?'Select the HD to be managed by the new HD coordinator.':
-      'Select the HD that contains the precincts to be managed by the new coordinator.';
+    $hdTitle = match ($scope) {
+      'precinct' => 'Select the HD that contains the precincts to be managed by the new coordinator.',
+      'county' => 'Select the HD that contains the part of the county to be managed by the new coordinator.',
+      default => 'Select the HD to be managed by the new HD coordinator.',
+    };
     array_unshift($hdArray , 'Select an HD');
-    if($scope=='hd' OR $scope=='precinct') {
+    if($scope=='hd' OR $scope=='precinct' OR $scope=='county') {
       $form_element['scope']['hd-assigned'] = [
         '#type' => 'select',
         '#title' => t($hdTitle),
         '#options' => $hdArray,
+      ];
+    }
+
+    if($scope=='county') {
+      array_unshift($countyArray , 'Select a county');
+      $form_element['scope']['county-assigned'] = [
+        '#type' => 'select',
+        '#title' => t('Select the county.  The new coordinator manages the part of it within the HD.'),
+        '#options' => $countyArray,
       ];
     }
 
@@ -510,9 +562,11 @@ coordinator to groups of NLs.</p>',
    * @param $scope
    * @param $availableNLs
    * @param $sortRequest
+   * @param array $countyOptions - The county filter options, on a site organized by HD.
+   * @param int $countyIndex
    * @return array
    */
-  function buildCoordinatorSelect($scope,$availableNLs,$sortRequest): array
+  function buildCoordinatorSelect($scope,$availableNLs,$sortRequest, array $countyOptions = [], int $countyIndex = 0): array
   {
     $hdOptions = $this->sessionDataObj->getHdOptions();
     $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
@@ -529,7 +583,8 @@ coordinator to groups of NLs.</p>',
     ];
     
     // Add the line for selecting an HD.
-    $form['assignment']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex);
+    $form['assignment']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, [], 0,
+      $countyOptions, $countyIndex);
     
     $form['assignment']['nl-select-header'] = [
       '#markup' => '<b>Check the box for the NL to be assigned as a coordinator.</b>',
@@ -547,8 +602,17 @@ coordinator to groups of NLs.</p>',
     $committee = $this->sessionDataObj->getCommittee();
     $hdList = $this->nlsObj->getHdList($committee);
     $hdOptions = array_combine($hdList, $hdList);
+    // On a site organized by HD (North Dakota), a coordinator can manage
+    // the part of a county within an HD.
+    $scopeOptions = $this->scopeOptions;
+    $countyList = [];
+    if($this->sessionDataObj->isOrganizedByHd()) {
+      $scopeOptions = array_slice($scopeOptions, 0, 4, TRUE) + ['county' => 'County within an HD']
+        + array_slice($scopeOptions, 4, NULL, TRUE);
+      $countyList = $this->nlsObj->getCountyList($committee);
+    }
     $form['assignment']['scope_selection'] =
-      $this->buildScope($scope, $this->scopeOptions,$hdOptions);
+      $this->buildScope($scope, $scopeOptions,$hdOptions,$countyList);
     
     $form['assignment']['add-coordinator'] = [
       '#type' => 'submit',

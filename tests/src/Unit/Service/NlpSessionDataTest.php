@@ -442,6 +442,85 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame([], $service->getPrecinctList());
     }
 
+    // -------------------------------------------------------------------------
+    // setNewCounties / getSavedCountyIndex / getSavedCounty
+    // -------------------------------------------------------------------------
+
+    private function mockCountyRequest(?string $countyIndex): void {
+      $params = ($countyIndex === NULL) ? [] : ['county_index' => $countyIndex];
+      $this->requestStackMock->method('getCurrentRequest')
+        ->willReturn(Request::create('/test', 'GET', $params));
+    }
+
+    public function testSetNewCountiesHasNoOptionsWhenOrganizedByCounty(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(FALSE);
+      $this->mockCountyRequest('2');
+      $service = $this->buildService();
+
+      $this->assertSame([[], 0], $service->setNewCounties(['Burleigh', 'Cass']));
+      $this->assertSame('', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesHasNoOptionsWithoutCounties(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest(NULL);
+      $service = $this->buildService();
+
+      $this->assertSame([[], 0], $service->setNewCounties(['', NULL]));
+      $this->assertSame('', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesStartsWithAll(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest(NULL);
+      $service = $this->buildService();
+
+      $this->assertSame([['All', 'Burleigh', 'Cass'], 0], $service->setNewCounties(['Burleigh', '', 'Cass']));
+      $this->assertSame('', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesUsesTheCountyIndexQueryParameter(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest('2');
+      $service = $this->buildService();
+
+      $this->assertSame([['All', 'Burleigh', 'Cass'], 2], $service->setNewCounties(['Burleigh', 'Cass']));
+      $this->assertSame('Cass', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesKeepsTheSelectedCountyInANewList(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest(NULL);
+      $this->store['selectedCounties'] = ['countyList' => ['All', 'Burleigh', 'Cass'], 'selectedCountyIndex' => 2];
+      $service = $this->buildService();
+
+      $this->assertSame([['All', 'Barnes', 'Cass'], 2], $service->setNewCounties(['Barnes', 'Cass']));
+      $this->assertSame('Cass', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesFallsBackToAllWhenTheCountyIsGone(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest(NULL);
+      $this->store['selectedCounties'] = ['countyList' => ['All', 'Burleigh', 'Cass'], 'selectedCountyIndex' => 1];
+      $service = $this->buildService();
+
+      $this->assertSame([['All', 'Cass'], 0], $service->setNewCounties(['Cass']));
+      $this->assertSame('', $service->getSavedCounty());
+    }
+
+    public function testSetNewCountiesIgnoresAStaleCountyIndex(): void {
+      $this->nlpConfigurationMock->method('isOrganizedByHd')->willReturn(TRUE);
+      $this->mockCountyRequest('5');
+      $service = $this->buildService();
+
+      $this->assertSame([['All', 'Cass'], 0], $service->setNewCounties(['Cass']));
+      $this->assertSame('', $service->getSavedCounty());
+    }
+
+    public function testGetSavedCountyIsEmptyWhenNothingSaved(): void {
+      $this->assertSame('', $this->buildService()->getSavedCounty());
+    }
+
   }
 
 }

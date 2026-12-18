@@ -217,17 +217,17 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
     public function testDistrictSearchFirstPrecinctNarrowsToThatPrecinct(): void {
       // Index 0 is a real precinct, not "none".  The stale saved HD is ignored.
       $args = $this->districtSearchGetNlsArgs(FALSE, TRUE, 0);
-      $this->assertSame(['Denver', 0, '1.1'], $args);
+      $this->assertSame(['Denver', 0, '1.1', ''], $args);
     }
 
     public function testDistrictSearchPrecinctAfterHdIgnoresStaleHd(): void {
       $args = $this->districtSearchGetNlsArgs(FALSE, TRUE, 2);
-      $this->assertSame(['Denver', 0, '4.5'], $args);
+      $this->assertSame(['Denver', 0, '4.5', ''], $args);
     }
 
     public function testDistrictSearchHdSelectedIgnoresStalePrecinct(): void {
       $args = $this->districtSearchGetNlsArgs(TRUE, FALSE, 2);
-      $this->assertSame(['Denver', 3, ''], $args);
+      $this->assertSame(['Denver', 3, '', ''], $args);
     }
 
     public function testDistrictSearchNothingSelectedDoesNotLoadNls(): void {

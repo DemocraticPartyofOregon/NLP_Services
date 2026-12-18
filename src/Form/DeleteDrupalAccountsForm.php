@@ -11,26 +11,31 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\nlpservices\DrupalUser;
 use Drupal\nlpservices\NlpUserDisplay;
 use Drupal\nlpservices\NlpSessionData;
+use Drupal\nlpservices\NlpNls;
 
 /**
  * @noinspection PhpUnused
  */
 class DeleteDrupalAccountsForm extends FormBase
 {
+  use UserCountyFilterTrait;
+
   protected DrupalUser $drupalUser;
   protected NlpUserDisplay $userDisplayObj;
   protected NlpSearchBar $searchBarObj;
   protected PrivateTempStoreFactory $privateTempstoreObj;
   protected NlpSessionData $sessionDataObj;
+  protected NlpNls $nlsObj;
 
   public function __construct(DrupalUser $drupalUser, NlpUserDisplay $userDisplayObj, NlpSearchBar $searchBarObj, PrivateTempStoreFactory $privateTempstoreObj,
-                              NlpSessionData $sessionDataObj)
+                              NlpSessionData $sessionDataObj, NlpNls $nlsObj)
   {
     $this->drupalUser = $drupalUser;
     $this->userDisplayObj = $userDisplayObj;
     $this->searchBarObj = $searchBarObj;
     $this->privateTempstoreObj = $privateTempstoreObj;
     $this->sessionDataObj = $sessionDataObj;
+    $this->nlsObj = $nlsObj;
   }
 
   /**
@@ -43,7 +48,8 @@ class DeleteDrupalAccountsForm extends FormBase
       $container->get('nlpservices.user_display'),
       $container->get('nlpservices.search_bar'),
       $container->get('tempstore.private'),
-      $container->get('nlpservices.session_data')
+      $container->get('nlpservices.session_data'),
+      $container->get('nlpservices.nls'),
     );
   }
 
@@ -92,19 +98,23 @@ class DeleteDrupalAccountsForm extends FormBase
     }
     if ($page == 'displayUsers') {
 
+      // The users in the selected HD.
+      $this->sessionDataObj->getSavedHdIndex();  // Apply an hd_index query parameter before reading the HD.
+      $currentHd = $this->sessionDataObj->getSavedHd();
+      $users = $this->drupalUser->getUsers($committee);
+      if(!empty($currentHd)) {
+        $users = $this->justUsersInHd($users, $currentHd);
+      }
+      // On a site organized by HD (North Dakota), narrow the HD to a county.
+      [$users, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
+        $this->sessionDataObj, $committee, $users);
+
       // A search needle was entered, display all possible matches.
       $needle = $form_state->get('search-needle');
       if(!empty($needle)) {
         $users = $this->drupalUser->getUsers($committee);
         $form_state->set('search-needle', NULL);
         $users = $this->searchBarObj->searchInfoArray($needle,$users);
-      } else {
-        $this->sessionDataObj->getSavedHdIndex();  // Apply an hd_index query parameter before reading the HD.
-        $currentHd = $this->sessionDataObj->getSavedHd();
-        $users = $this->drupalUser->getUsers($committee);
-        if(!empty($currentHd)) {
-          $users = $this->justUsersInHd($users, $currentHd);
-        }
       }
 
       // One of the columns was clicked to sort the table.
@@ -124,7 +134,8 @@ class DeleteDrupalAccountsForm extends FormBase
 
       $hdOptions = $form_state->get('hdOptions');
       $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
-      $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex);
+      $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, [], 0,
+        $countyOptions, $currentCountyIndex);
 
       // Create the AJAX wrapper for updating the form changes.
       $form['user-form'] = [

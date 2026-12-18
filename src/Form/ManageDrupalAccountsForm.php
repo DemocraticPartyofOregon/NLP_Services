@@ -19,6 +19,8 @@ use Drupal\nlpservices\NlpConfiguration;
  */
 class ManageDrupalAccountsForm extends FormBase
 {
+  use UserCountyFilterTrait;
+
   protected DrupalUser $drupalUserObj;
   protected NlpNls $nlsObj;
   protected MagicWord $magicWordObj;
@@ -118,13 +120,20 @@ class ManageDrupalAccountsForm extends FormBase
         $currentHd = $this->sessionDataObj->getSavedHd();
         $hdOptions = $this->sessionDataObj->getHdOptions();
        
+        // The users in the selected HD, and on a site organized by HD (North
+        // Dakota), in the selected county within it.
+        $hdUsers = $users;
+        $this->hdsWithUsers($hdUsers,$currentHd);
+        [$hdUsers, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
+          $this->sessionDataObj, $committee, $hdUsers);
+
         $needle = $form_state->get('search-needle');
         if(!empty($needle)) {
           $form_state->set('search-needle', NULL);
           $users = $this->drupalUserObj->getUsers($committee);  // All the users in the committee for the search.
           $users = $this->searchBarObj->searchInfoArray($needle,$users);  // just the ones with the needle.
         } else {
-          $this->hdsWithUsers($users,$currentHd);
+          $users = $hdUsers;
         }
         
         $sort = (!empty($_GET['sort']))?$_GET['sort']:'';
@@ -135,7 +144,8 @@ class ManageDrupalAccountsForm extends FormBase
         
         $form_state->set('users',$users);
         
-        $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex);
+        $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, [], 0,
+          $countyOptions, $currentCountyIndex);
         
         // Create the AJAX wrapper for updating the form changes.
         $form['user-form'] = [

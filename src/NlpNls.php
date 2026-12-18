@@ -365,9 +365,10 @@ class NlpNls {
    * @param string $committee
    * @param mixed $hd
    * @param string $precinct
+   * @param string $county - The county within the HD, '' for all counties.
    * @return array
    */
-  public function getNls(string $committee, mixed $hd, string $precinct=''): array
+  public function getNls(string $committee, mixed $hd, string $precinct='', string $county=''): array
   {
     try {
       $query = $this->connection->select(self::NLS_TBL, 'n');
@@ -378,6 +379,9 @@ class NlpNls {
       }
       if (!empty($precinct)) {
         $query->condition('n.precinct',$precinct);
+      }
+      if ($county !== '') {
+        $query->condition('n.county',$county);
       }
       $query->orderBy('hd');
       $query->orderBy('precinct');
@@ -434,6 +438,71 @@ class NlpNls {
   }
   
   /**
+   * getCountyList
+   *
+   * Get the distinct counties of the NLs in a committee, optionally in one
+   * HD, in alphabetical order.  Used on sites organized by HD (North
+   * Dakota), where an HD can contain parts of several counties.
+   *
+   * @param string $committee
+   * @param int $hd - The house district, or 0 for all HDs.
+   * @return array - county names.
+   */
+  public function getCountyList(string $committee, int $hd=0): array
+  {
+    try {
+      $query = $this->connection->select(self::NLS_TBL, 'n');
+      $query->addField('n', 'county');
+      $query->distinct();
+      $query->condition('n.committee',$committee);
+      $query->isNotNull('n.county');
+      $query->condition('n.county','','<>');
+      if(!empty($hd)) {
+        $query->condition('n.hd',$hd);
+      }
+      $query->orderBy('county');
+      $result = $query->execute();
+    }
+    catch (Exception $e) {
+      nlp_debug_msg('getCountyList', $e);
+      return [];
+    }
+    $counties = [];
+    while ($countyRecord = $result->fetchAssoc()) {
+      $counties[] = $countyRecord['county'];
+    }
+    return $counties;
+  }
+
+  /**
+   * getCountiesByMcid
+   *
+   * Get the county of every NL in a committee in one query, keyed by mcid.
+   * Used to narrow lists of Drupal users (whose accounts have no county) by county.
+   *
+   * @param string $committee
+   * @return array - mcid => county.
+   */
+  public function getCountiesByMcid(string $committee): array
+  {
+    try {
+      $query = $this->connection->select(self::NLS_TBL, 'n');
+      $query->fields('n', ['mcid', 'county']);
+      $query->condition('n.committee',$committee);
+      $result = $query->execute();
+    }
+    catch (Exception $e) {
+      nlp_debug_msg('getCountiesByMcid', $e);
+      return [];
+    }
+    $counties = [];
+    while ($nlRecord = $result->fetchAssoc()) {
+      $counties[$nlRecord['mcid']] = $nlRecord['county'];
+    }
+    return $counties;
+  }
+
+  /**
    * getPrecinctsByMcid
    *
    * Get the precinct of every NL in a committee in one query, keyed by mcid.
@@ -470,9 +539,10 @@ class NlpNls {
    *
    * @param string $committee
    * @param int $hd
+   * @param string $county - The county within the HD, '' for all counties.
    * @return array
    */
-  public function getPctList(string $committee, int $hd=0): array
+  public function getPctList(string $committee, int $hd=0, string $county=''): array
   {
     // Get the list of precinct numbers with at least one prospective NL in
     // this HD and order numerically by precinct number.
@@ -483,6 +553,9 @@ class NlpNls {
       $query->condition('n.committee',$committee);
       if(!empty($hd)) {
         $query->condition('hd',$hd);
+      }
+      if ($county !== '') {
+        $query->condition('n.county',$county);
       }
       $query->orderBy('precinct');
       $result = $query->execute();
@@ -533,9 +606,10 @@ class NlpNls {
    *
    * @param string $committee
    * @param int|string $hd
+   * @param string $county - The county within the HD, '' for all counties.
    * @return array
    */
-  public function getCommitteeNls(string $committee, int|string $hd='All'): array
+  public function getCommitteeNls(string $committee, int|string $hd='All', string $county=''): array
   {
     try {
       $query = $this->connection->select(self::NLS_TBL, 'n');
@@ -545,6 +619,9 @@ class NlpNls {
       $query->condition('n.committee',$committee);
       if(!empty($hd) && $hd!='All' ) {
         $query->condition('n.'.'hd',$hd);
+      }
+      if ($county !== '') {
+        $query->condition('n.county',$county);
       }
       $result = $query->execute();
     }

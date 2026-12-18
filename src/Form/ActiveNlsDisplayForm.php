@@ -111,8 +111,13 @@ class ActiveNlsDisplayForm extends FormBase
       $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
       $currentHd = $this->sessionDataObj->getSavedHd();
 
-      // Build the precinct list for the selected HD (0 means all precincts).
-      $rawPctList = $this->nlsObj->getPctList($committee, $currentHd);
+      // On a site organized by HD (North Dakota), the HD is divided into counties.
+      $counties = $this->sessionDataObj->isOrganizedByHd() ? $this->nlsObj->getCountyList($committee, $currentHd) : [];
+      [$countyOptions, $currentCountyIndex] = $this->sessionDataObj->setNewCounties($counties);
+      $currentCounty = $this->sessionDataObj->getSavedCounty();
+
+      // Build the precinct list for the selected HD (0 means all precincts) and county.
+      $rawPctList = $this->nlsObj->getPctList($committee, $currentHd, $currentCounty);
       $pctOptions = array_merge(['All'], $rawPctList);
       $this->sessionDataObj->setNewDistricts($hdOptions, $pctOptions);
       $currentPctIndex = $this->sessionDataObj->getSavedPrecinctIndex();
@@ -124,7 +129,8 @@ class ActiveNlsDisplayForm extends FormBase
         '#type'       => 'container',
         '#attributes' => ['style' => ['position:relative;']],
       ];
-      $form['options_row']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex);
+      $form['options_row']['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, $pctOptions, $currentPctIndex,
+        $countyOptions, $currentCountyIndex);
       $form['options_row']['save-top'] = [
         '#type'       => 'submit',
         '#value'      => t('Save Changes'),
@@ -143,7 +149,7 @@ class ActiveNlsDisplayForm extends FormBase
         $nlRecords = $this->nlsObj->searchNls($needle,$committee);
       } else {
         $currentPct = $this->sessionDataObj->getSavedPct();
-        $nlRecords = $this->nlsObj->getNls($committee, $currentHd, $currentPct);
+        $nlRecords = $this->nlsObj->getNls($committee, $currentHd, $currentPct, $currentCounty);
       }
       if(!empty($nlRecords)) {
         // Load the progress and award records for all the NLs up front; one

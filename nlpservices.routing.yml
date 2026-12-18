@@ -70,6 +70,14 @@ nlpservices.election_configuration_form:
   requirements:
     _permission: 'access content'
 
+nlpservices.party_organization_form:
+  path: '/nlpservices-party-organization'
+  defaults:
+    _form: Drupal\nlpservices\Config\PartyOrganizationForm
+    _title: 'Party organization'
+  requirements:
+    _permission: 'nlp administer'
+
 nlpservices.email_configuration_form:
   path: '/nlpservices-email-configuration'
   defaults:

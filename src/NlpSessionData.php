@@ -304,6 +304,110 @@ class NlpSessionData
   }
 
   /**
+   * isOrganizedByHd
+   *
+   * @return bool - TRUE when the state party is organized by HD (North
+   *   Dakota), so lists can be narrowed to a county within the HD.
+   */
+  public function isOrganizedByHd(): bool
+  {
+    return $this->nlpConfigurationObj->isOrganizedByHd();
+  }
+
+  /**
+   * setNewCounties
+   *
+   * Saves the county select options for the selected HD and returns them
+   * with the index of the selected county.  Only a state party organized by
+   * HD (North Dakota) narrows lists by county; otherwise there are no
+   * options, and getSavedCounty() returns '' (all counties).
+   *
+   * The selected county is kept when it is still one of the options; a
+   * county_index query parameter (set by the county select) overrides it.
+   *
+   * The value saved under 'selectedCounties' is:
+   *     'countyList' => ['All', county names...],
+   *     'selectedCountyIndex' => index into countyList, 0 for all counties.
+   *
+   * @param array $counties - The county names in the selected HD.
+   * @return array - [$countyOptions, $currentCountyIndex]
+   */
+  public function setNewCounties(array $counties): array
+  {
+    $counties = array_values(array_filter($counties, fn($county) => (string)$county !== ''));
+    if (!$this->isOrganizedByHd() || empty($counties)) {
+      $this->set('selectedCounties', []);
+      return [[], 0];
+    }
+    $countyOptions = array_merge(['All'], $counties);
+    $savedCounties = $this->get('selectedCounties');
+    $savedCounty = $savedCounties['countyList'][$savedCounties['selectedCountyIndex'] ?? 0] ?? 'All';
+    $countyIndex = array_search($savedCounty, $countyOptions, TRUE);
+    $this->set('selectedCounties', [
+      'countyList' => $countyOptions,
+      'selectedCountyIndex' => ($countyIndex === FALSE) ? 0 : $countyIndex,
+    ]);
+    $countyIndex = $this->getSavedCountyIndex();
+    // A stale index (e.g., an index from another HD's list) falls back to 'All'.
+    if (!isset($countyOptions[$countyIndex])) {
+      $this->saveCountyIndex(0);
+      $countyIndex = 0;
+    }
+    return [$countyOptions, $countyIndex];
+  }
+
+  /**
+   * getSavedCountyIndex
+   *
+   * Returns the index of the selected county saved in the session.  If a
+   * county_index query parameter is present in the current request, it is
+   * saved to session first.
+   *
+   * @return int
+   */
+  public function getSavedCountyIndex(): int
+  {
+    $countyIndexFromQuery = $this->requestStack->getCurrentRequest()?->query->get('county_index');
+    if ($countyIndexFromQuery !== NULL) {
+      $this->saveCountyIndex((int)$countyIndexFromQuery);
+    }
+    $counties = $this->get('selectedCounties');
+    return empty($counties['selectedCountyIndex']) ? 0 : $counties['selectedCountyIndex'];
+  }
+
+  /**
+   * saveCountyIndex
+   *
+   * @param int $countyIndex - The index of the selected county.
+   * @return void
+   */
+  public function saveCountyIndex(int $countyIndex): void
+  {
+    $counties = $this->get('selectedCounties');
+    if (empty($counties['countyList'])) {
+      return;
+    }
+    $counties['selectedCountyIndex'] = $countyIndex;
+    $this->set('selectedCounties', $counties);
+  }
+
+  /**
+   * getSavedCounty
+   *
+   * @return string - The selected county, or '' for all counties (and on a
+   *   site organized by county).
+   */
+  public function getSavedCounty(): string
+  {
+    $counties = $this->get('selectedCounties');
+    if (empty($counties['countyList'])) {
+      return '';
+    }
+    $county = $counties['countyList'][$counties['selectedCountyIndex'] ?? 0] ?? 'All';
+    return ($county === 'All') ? '' : (string)$county;
+  }
+
+  /**
    * set
    * 
    * Sets a value in the session storage.

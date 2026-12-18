@@ -50,6 +50,8 @@ class ManageDrupalAccountsFormTest extends UnitTestCase {
     $this->searchBarMock        = $this->createMock(NlpSearchBar::class);
     $this->userDisplayMock      = $this->createMock(NlpUserDisplay::class);
     $this->sessionDataMock      = $this->createMock(NlpSessionData::class);
+    // A site organized by county (Oregon) has no county filter.
+    $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
     $this->nlpConfigurationMock = $this->createMock(NlpConfiguration::class);
     $this->messengerMock        = $this->createMock(MessengerInterface::class);
 

@@ -240,6 +240,44 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     // -------------------------------------------------------------------------
+    // getPartyOrganization / isOrganizedByHd
+    // -------------------------------------------------------------------------
+
+    public function testPartyOrganizationDefaultsToCounty(): void {
+      $this->nlpConfigMock->method('get')->willReturn(null);
+      $configuration = $this->buildConfiguration();
+      $this->assertSame(NlpConfiguration::ORGANIZED_BY_COUNTY, $configuration->getPartyOrganization());
+      $this->assertFalse($configuration->isOrganizedByHd());
+    }
+
+    public function testPartyOrganizationByHd(): void {
+      $this->setupNlpConfigGet([
+        ['nlpservices_canvass_response_codes', null],
+        ['nlpservices-party-organization', 'hd'],
+      ]);
+      $configuration = $this->buildConfiguration();
+      $this->assertSame(NlpConfiguration::ORGANIZED_BY_HD, $configuration->getPartyOrganization());
+      $this->assertTrue($configuration->isOrganizedByHd());
+    }
+
+    public function testPartyOrganizationUnknownValueIsCounty(): void {
+      $this->setupNlpConfigGet([
+        ['nlpservices_canvass_response_codes', null],
+        ['nlpservices-party-organization', 'precinct'],
+      ]);
+      $this->assertFalse($this->buildConfiguration()->isOrganizedByHd());
+    }
+
+    public function testSetPartyOrganizationSavesTheValue(): void {
+      $this->nlpConfigMock->method('get')->willReturn(null);
+      $this->editableConfigMock->expects($this->once())->method('set')
+        ->with('nlpservices-party-organization', 'hd')
+        ->willReturnSelf();
+      $this->editableConfigMock->expects($this->once())->method('save');
+      $this->buildConfiguration()->setPartyOrganization(NlpConfiguration::ORGANIZED_BY_HD);
+    }
+
+    // -------------------------------------------------------------------------
     // getVoterBuilderUpdateDate
     // -------------------------------------------------------------------------
 

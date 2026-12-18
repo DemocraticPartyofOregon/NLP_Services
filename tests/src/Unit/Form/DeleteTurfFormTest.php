@@ -40,6 +40,8 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->searchBarMock    = $this->createMock(NlpSearchBar::class);
       $this->turfDisplayMock  = $this->createMock(NlpTurfDisplay::class);
       $this->sessionDataMock  = $this->createMock(NlpSessionData::class);
+      // A site organized by county (Oregon) has no county filter.
+      $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
       $this->configurationMock = $this->createMock(NlpConfiguration::class);
       $this->foldersMock      = $this->createMock(ApiFolders::class);
       $this->turfStatusMock   = $this->createMock(NlpTurfStatus::class);
