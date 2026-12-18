@@ -48,7 +48,23 @@ Create a directory for the private files for saving API keys.  Every NLP site us
 
 On a cPanel host, the website runs as your own account, so no other permissions are needed.  On a server where the website runs as a different user (such as `www-data` on Ubuntu), give that user's group access too: `sudo chgrp -R www-data ~/private-files`.
 
-Drupal has to be told where this directory is, by setting `file_private_path` in the site's `settings.php` file.  That file only exists once the Drupal installation below has finished, so come back to this step then.  It must be done before installing NLP Services, which won't install without it.  Drupal makes `settings.php` read-only during installation, so make it writable, append the setting, and make it read-only again:
+## Install Drupal
+Then use composer to get the core:
+
+    The directory for myStateName was created above.  Be sure 
+    to be in the parent directory for myStateName when running composer.
+
+    composer create-project drupal/recommended-project:^11 myStateName
+
+Once the composer has finished, go to your site's main page: mysite.sfx, e.g., oregonnlp.org.
+
+There you will complete the installation of Drupal.   You will need the information about the email for the administrator and the Drupal database.
+
+## Control who can create an account
+
+From the admin menu, select Configuration.  In the PEOPLE section, select Account settings.  In the "Registration and cancellation" section, use the "Who can register accounts" to select "Administrators only".  This removes the option to request a new account on the user login block.  And, it removes the most common way that trolls attempt to get access to the site.
+
+Drupal has to be told where the private-files directory is, by setting `file_private_path` in the site's `settings.php` file.  That file only exists once the Drupal installation below has finished, so come back to this step then.  It must be done before installing NLP Services, which won't install without it.  Drupal makes `settings.php` read-only during installation, so make it writable, append the setting, and make it read-only again:
 
     chmod u+w ~/myStateName/web/sites/default/settings.php
     echo "\$settings['file_private_path'] = '$HOME/private-files';" >> ~/myStateName/web/sites/default/settings.php
@@ -66,17 +82,26 @@ Check the result with:
 
 Then clear all caches (Configuration > Performance > Clear all caches, or `drush cr`). Drupal only registers the `private://` file system when it rebuilds its caches, so until then API keys can't be saved even though the setting is in place.
 
-Then use composer to get the core:
+## Require the support modules
 
-    composer create-project drupal/recommended-project myStateName
+This version of NLP Services requires six additional modules: "Automated Logout" (autologout), "Encrypt" (encrypt), "Key" (key), "Real AES" (real_aes), "SMTP Authentication Support" (smtp) and "Token" (token).  It also uses the mPDF and PDF Parser libraries and the Bartik theme.  These should all be installed using composer.
 
-Once the composer has finished, go to your site's main page: mysite.sfx, e.g., oregonnlp.org.
+    composer require 'drupal/autologout:^2.0'
+    composer install
+    composer require mpdf/mpdf
+    composer require smalot/pdfparser
+    composer require 'drupal/bartik:^1.1'
+    composer require 'drupal/token:^1.18'
+    composer require 'drupal/smtp:^1.4'
+    composer require 'drupal/real_aes:^2.6'
+    composer require 'drupal/key:^1.23'
+    composer require 'drupal/encrypt:^3.3'
 
-There you will complete the installation of Drupal.   You will need the information about the email for the administrator and the Drupal database.
+## Install and enable nlpservices module
 
-## Control who can create an account
+Use the Extend icon on the left sidebar to install the the additional modules.  Drupal will not enable it until the support modules above have been downloaded.
 
-From the admin menu, select Configuration.  In the PEOPLE section, select Account settings.  In the "Registration and cancellation" section, use the "Who can register accounts" to select "Administrators only".  This removes the option to request a new account on the user login block.  And, it removes the most common way that trolls attempt to get access to the site.
+Use the Appearance icon to select the Bartik theme.
 
 ## Install NLP Services with composer
 
@@ -125,24 +150,6 @@ To avoid this, when the FTP account is created, add it to the group that owns th
 
 Replace `nlpadmin` and `ftpuser` with the actual install user and FTP user for the site. The FTP client (PhpStorm) needs a fresh login after this to pick up the new group membership.
 
-## Install the support modules
-
-This version of NLP Services requires six additional modules: "Automated Logout" (autologout), "Encrypt" (encrypt), "Key" (key), "Real AES" (real_aes), "SMTP Authentication Support" (smtp) and "Token" (token).  It also uses the mPDF and PDF Parser libraries and the Bartik theme.  These should all be installed using composer.
-
-    composer require 'drupal/autologout:^2.0'
-    composer install
-    composer require mpdf/mpdf
-    composer require smalot/pdfparser
-    composer require 'drupal/bartik:^1.1'
-    composer require 'drupal/token:^1.18'
-    composer require 'drupal/smtp:^1.4'
-    composer require 'drupal/real_aes:^2.6'
-    composer require 'drupal/key:^1.23'
-    composer require 'drupal/encrypt:^3.3'
-
-## Install and enable nlpservices module
-
-Use the Extend tab to install the NLP Services module.  Drupal will not enable it until the support modules above have been downloaded, and it enables the six required modules along with it.
 
 ## Configure the support modules
 
@@ -204,6 +211,13 @@ The NLP Services pages all assume they have the full width to display informatio
 From the menu bar, click Appearance, select Bartik as the default theme and then click Settings for the Bartik theme. Remove the selection for the default logo and use the one provided by NLP Services.  It can be found at modules/custom/nlpservices/img/nlp_logo.png.  Then unselect the favicon option and use this one: modules/custom/nlpservices/img/nlp_favicon.ico.  Then click Save configuration.
 
 From the menu bar, click Configuration and then click the Site Information link.   In Site Details set the Site name to NLP Services and the E-mail address to <notifications@nmysite.sfx>.
+
+### Configure the Logo and the Favicon
+
+The two files are found in the NLP Services module.
+
+    modules/custom/nlpservices/img/nlp_logo.png
+    modules/custom/nlpservices/img/nlp_favicon.ico
 
 ## Get the keys for the walk sheet map
 
