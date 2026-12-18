@@ -226,10 +226,9 @@ class NlpSyncActiveNlsProcessor {
     $zip = !empty($nlRecord['zip']) ? ', ' . $nlRecord['zip'] : '';
     $nlRecord['address'] = $nlRecord['address'] . ', ' . $nlRecord['city'] . $zip;
     unset($nlRecord['city'], $nlRecord['zip']);
+    // The committee that synced the NL.  The NL's county, from VAN, is where
+    // the NL lives.
     $nlRecord['committee'] = $committee;
-    // ApiNls reads the geographic county of the NL's address from VAN, but
-    // nlp_nls has no column for it.
-    unset($nlRecord['county']);
 
     if (empty($nlRecord['nickname'])) {
       $nlRecord['nickname'] = $nlRecord['firstName'];

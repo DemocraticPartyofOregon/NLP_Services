@@ -205,7 +205,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     private function baseVoter(int $vanid, array $overrides = []): array {
       return array_merge([
         'vanid'         => $vanid,
-        'address'       => ['precinct' => '6.1', 'hd' => '6', 'cd' => 1],
+        'address'       => ['precinct' => '6.1', 'hd' => '6', 'cd' => 1, 'county' => 'Adams'],
         'activistCodes' => [],
         'firstName'     => 'Voter',
         'lastName'      => 'Test',
@@ -437,6 +437,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame('Smith', $created['nlLastName']);
       $this->assertSame('6',     $created['turfHd']);
       $this->assertSame('6.1',   $created['turfPrecinct']);
+      $this->assertSame('Adams', $created['turfCounty']);
       $this->assertSame(10,      $created['listId']);
       $this->assertSame(42,      $created['mcid']);
     }

@@ -99,10 +99,11 @@ class NlpCoordinators {
    * getCoordinator
    *
    * Get the coordinator for a committee/hd/precinct.
-   * The coordinator is identified by the committee, hd, and precinct.
+   * The coordinator is identified by the committee, hd, county and precinct.
    * The coordinator is assigned a unique index.
    *
-   * @param array $location - array with keys 'committee', 'pct', 'hd'
+   * @param array $location - array with keys 'committee', 'pct', 'hd' and
+   *   optionally 'county'
    * @return array - the coordinator for the NL based on the committee/hd/precinct of the NL.
    */
   public function getCoordinator( array $location ): array
@@ -111,17 +112,20 @@ class NlpCoordinators {
       'committee' => $location['committee'],
       'hd'       => $location['hd'],
       'precinct' => $location['pct'],
+      'county'   => $location['county'] ?? NULL,
     ]);
   }
 
   /**
    * getAssignedCoordinator
    *
-   * Get the coordinator for a committee/hd/precinct.
-   * The coordinator is identified by the committee, hd, and precinct.
-   * The coordinator is assigned a unique index.
+   * Get the coordinator for a committee/hd/precinct.  The most specific
+   * assignment wins: the precinct, then the county within the HD, then the
+   * HD, then the whole committee.  Only states whose HDs are divided into
+   * counties (North Dakota) assign county coordinators.
    *
-   * @param array $nls - array with keys 'committee', 'hd', 'precinct'
+   * @param array $nls - array with keys 'committee', 'hd', 'precinct' and
+   *   optionally 'county'
    * @return array - the coordinator assigned to the NL's committee/hd/precinct.
    */
   public function getAssignedCoordinator( array $nls ): array
@@ -129,6 +133,7 @@ class NlpCoordinators {
     $hd = $nls['hd'];
     $precinct = $nls['precinct'];
     $committee = $nls['committee'];
+    $county = $nls['county'] ?? NULL;
 
     $coordinatorsInCommittee = $this->getAllCoordinators($committee);
     if(empty($coordinatorsInCommittee)) {return [];}
@@ -139,6 +144,8 @@ class NlpCoordinators {
     $coordinator = [];
     if(isset($committeeCoordinator['pct'][$precinct])) {
       $coordinator = $committeeCoordinator['pct'][$precinct];
+    } elseif(!empty($county) && isset($committeeCoordinator['county'][$hd][$county])) {
+      $coordinator = $committeeCoordinator['county'][$hd][$county];
     } elseif(isset($committeeCoordinator['hd'][$hd])) {
       $coordinator = $committeeCoordinator['hd'][$hd];
     } elseif(isset($committeeCoordinator['committee'])) {
@@ -155,15 +162,19 @@ class NlpCoordinators {
    * If not, return FALSE.
    *
    * @param string $scope
-   * @param string $value
+   * @param string $value - the HD or the precinct; for a county, the HD.
    * @param array $committeeCoordinators
+   * @param string|null $county - the county within the HD, for a county scope.
    * @return bool - returns true if the region already has a coordinator assigned.
    */
-  public function duplicateScope(string $scope, string $value, array $committeeCoordinators): bool
+  public function duplicateScope(string $scope, string $value, array $committeeCoordinators, ?string $county = NULL): bool
   {
     switch ($scope) {
       case 'committee':
         if(!empty($committeeCoordinators['committee'])) {return TRUE;}
+        break;
+      case 'county':
+        if(!empty($committeeCoordinators['county'][$value][$county])) {return TRUE;}
         break;
       case 'hd':
         if(!empty($committeeCoordinators['hd'][$value])) {return TRUE;}
@@ -218,6 +229,14 @@ class NlpCoordinators {
           $hd = $coordinator['hd'];
           if(!isset($coordinators[$rowCommittee]['hd'][$hd])) {
             $coordinators[$rowCommittee]['hd'][$hd] = $coordinator;
+          }
+          break;
+        case 'county':
+          // The part of a county within one HD.
+          $hd = $coordinator['hd'];
+          $county = $coordinator['county'];
+          if(!isset($coordinators[$rowCommittee]['county'][$hd][$county])) {
+            $coordinators[$rowCommittee]['county'][$hd][$county] = $coordinator;
           }
           break;
         case 'committee':

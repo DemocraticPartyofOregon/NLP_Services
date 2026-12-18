@@ -580,6 +580,9 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->nlsMock->method('getNlById')->willReturn([]);
       $this->stateMock->expects($this->once())->method('get')
         ->with(NlpMinivan::MISSING_NL_STATE, [])->willReturn([42 => time()]);
+      // The coordinator is found in the committee of the voter's turf.
+      $this->votersMock->expects($this->once())->method('getCommitteeByVanid')
+        ->with(999)->willReturn('Region 3');
 
       $this->buildService()->processMinivanQueueReports([$this->canvassReport(101)], 'canvass');
     }
@@ -593,7 +596,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'mcid' => 42,
         'firstName' => 'Bob',
         'lastName' => 'Jones',
-        'committee' => 'Lane',
+        'county' => 'Lane',
         'hd' => '08',
         'precinct' => ' 1234 ',
       ], $overrides);
@@ -615,7 +618,8 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->method('get')->willReturn([]);
       $this->apiNlsMock->method('getApiNls')->with('', 42)->willReturn($this->vanNl());
       $this->coordinatorsMock->expects($this->once())->method('getAssignedCoordinator')
-        ->with(['committee' => 'Lane', 'hd' => '8', 'precinct' => '1234'])
+        // The committee is the turf's; VAN gives only the county of the NL's address.
+        ->with(['committee' => 'Region 3', 'hd' => '8', 'precinct' => '1234', 'county' => 'Lane'])
         ->willReturn($this->coordinator());
       $this->sendEmailMock->expects($this->once())->method('sendEmail')
         ->with('missing_nl_notification', 'coord@example.com', $this->anything(),
@@ -625,7 +629,17 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->expects($this->once())->method('set')
         ->with(NlpMinivan::MISSING_NL_STATE, $this->callback(fn(array $n) => isset($n[42])));
 
-      $this->assertTrue($this->buildService()->notifyMissingNl(42));
+      $this->assertTrue($this->buildService()->notifyMissingNl(42, 'Region 3'));
+    }
+
+    public function testNotifyMissingNlNeedsTheTurfsCommittee(): void {
+      $this->setUpLoggerContainer();
+      $this->stateMock->method('get')->willReturn([]);
+      $this->apiNlsMock->method('getApiNls')->willReturn($this->vanNl());
+      $this->coordinatorsMock->expects($this->never())->method('getAssignedCoordinator');
+      $this->sendEmailMock->expects($this->never())->method('sendEmail');
+
+      $this->assertFalse($this->buildService()->notifyMissingNl(42, ''));
     }
 
     public function testNotifyMissingNlSkipsNlAlreadyNotifiedToday(): void {
@@ -633,7 +647,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->apiNlsMock->expects($this->never())->method('getApiNls');
       $this->sendEmailMock->expects($this->never())->method('sendEmail');
 
-      $this->assertFalse($this->buildService()->notifyMissingNl(42));
+      $this->assertFalse($this->buildService()->notifyMissingNl(42, 'Lane'));
     }
 
     public function testNotifyMissingNlNotifiesAgainAfterADay(): void {
@@ -643,7 +657,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->coordinatorsMock->method('getAssignedCoordinator')->willReturn($this->coordinator());
       $this->sendEmailMock->expects($this->once())->method('sendEmail')->willReturn(TRUE);
 
-      $this->assertTrue($this->buildService()->notifyMissingNl(42));
+      $this->assertTrue($this->buildService()->notifyMissingNl(42, 'Lane'));
     }
 
     public function testNotifyMissingNlRecordsLookupWhenVanHasNoRecord(): void {
@@ -654,7 +668,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->expects($this->once())->method('set')
         ->with(NlpMinivan::MISSING_NL_STATE, $this->callback(fn(array $n) => isset($n[42])));
 
-      $this->assertFalse($this->buildService()->notifyMissingNl(42));
+      $this->assertFalse($this->buildService()->notifyMissingNl(42, 'Lane'));
     }
 
     public function testNotifyMissingNlRecordsLookupWhenNoCoordinatorAssigned(): void {
@@ -666,7 +680,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->expects($this->once())->method('set')
         ->with(NlpMinivan::MISSING_NL_STATE, $this->callback(fn(array $n) => isset($n[42])));
 
-      $this->assertFalse($this->buildService()->notifyMissingNl(42));
+      $this->assertFalse($this->buildService()->notifyMissingNl(42, 'Lane'));
     }
 
     public function testNotifyMissingNlRecordsLookupWhenEmailFails(): void {
@@ -677,7 +691,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->stateMock->expects($this->once())->method('set')
         ->with(NlpMinivan::MISSING_NL_STATE, $this->callback(fn(array $n) => isset($n[42])));
 
-      $this->assertFalse($this->buildService()->notifyMissingNl(42));
+      $this->assertFalse($this->buildService()->notifyMissingNl(42, 'Lane'));
     }
 
     // -------------------------------------------------------------------------

@@ -787,7 +787,7 @@ class NlpMinivan {
           // The voter's turf is assigned to an NL who is no longer in the NLs table.  Skip the
           // report.  MiniVAN sends it again each night for at least a week, so it is saved
           // with the NL's name and committee once the NL is back on the list.
-          $this->notifyMissingNl($mcid);
+          $this->notifyMissingNl($mcid, $this->voterObj->getCommitteeByVanid($vanid));
           $counts['missingNlCount']++;
           continue;
         }
@@ -877,9 +877,12 @@ class NlpMinivan {
    * can hold hundreds of reports for the same NL and cron would call VAN for each one.
    *
    * @param int $mcid
+   * @param string $committee - the committee of the turf the report is for.  VAN knows only
+   *   the county of the NL's address, which is the committee only where each committee is
+   *   one whole county (Oregon).
    * @return bool - TRUE if the coordinator was sent the email.
    */
-  public function notifyMissingNl(int $mcid): bool
+  public function notifyMissingNl(int $mcid, string $committee): bool
   {
     $notified = $this->state->get(self::MISSING_NL_STATE, []);
     if(!empty($notified[$mcid]) && time() - $notified[$mcid] < self::MISSING_NL_NOTIFY_INTERVAL) {
@@ -889,21 +892,22 @@ class NlpMinivan {
     $this->state->set(self::MISSING_NL_STATE, $notified);
 
     $nl = $this->apiNlsObj->getApiNls('', $mcid);
-    if(empty($nl) || empty($nl['committee'])) {
+    if(empty($nl) || $committee === '') {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL, mcid: '.$mcid.
-        '. VAN has no record or committee for this NL, so no coordinator was notified.');
+        '. VAN has no record for this NL or the turf has no committee, so no coordinator was notified.');
       return FALSE;
     }
     $region = [
-      'committee' => $nl['committee'],
+      'committee' => $committee,
       'hd' => !empty($nl['hd']) ? ltrim($nl['hd'], '0') : 0,
       'precinct' => !empty($nl['precinct']) ? trim($nl['precinct']) : 0,
+      'county' => $nl['county'] ?? NULL,
     ];
     $coordinator = $this->coordinatorsObj->getAssignedCoordinator($region);
     $nlName = $nl['firstName'].' '.$nl['lastName'];
     if(empty($coordinator)) {
       Drupal::logger('nlpservices')->error('MiniVAN report for missing NL '.$nlName.', mcid: '.$mcid.
-        '. No coordinator is assigned for '.$nl['committee'].' committee.');
+        '. No coordinator is assigned for '.$committee.' committee.');
       return FALSE;
     }
 

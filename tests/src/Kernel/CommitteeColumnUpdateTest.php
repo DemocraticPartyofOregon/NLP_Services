@@ -46,6 +46,10 @@ class CommitteeColumnUpdateTest extends KernelTestBase {
     $this->connection = $this->container->get('database');
     $this->dbSchema = $this->connection->schema();
 
+    // The geographic county columns come later, in update 10012.
+    $this->dbSchema->dropField('nlp_nls', 'county');
+    $this->dbSchema->dropField('nlp_coordinator', 'county');
+    $this->dbSchema->dropField('nlp_turf', 'turfCounty');
     $schema = nlpservices_schema();
     foreach (self::COMMITTEE_TABLES as $table) {
       $this->dbSchema->changeField($table, 'committee', 'county', $schema[$table]['fields']['committee']);

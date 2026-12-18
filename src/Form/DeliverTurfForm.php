@@ -347,6 +347,7 @@ class DeliverTurfForm extends FormBase
       'hd'=>$turfChoice['turfHd'],
       'pct'=>$turfPrecinct,
       'committee'=>$committee,
+      'county'=>$turfChoice['turfCounty'] ?? NULL,
     ];
 
     $nlCoordinator = $this->coordinatorsObj->getCoordinator($region);

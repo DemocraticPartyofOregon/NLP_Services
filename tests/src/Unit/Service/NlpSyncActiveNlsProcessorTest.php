@@ -132,7 +132,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'address'   => '123 Main St',
         'city'      => 'Denver',
         'zip'       => '80201',
-        'committee' => 'Denver',
+        'county'    => 'Adams',
         'hd'        => '06',
         'precinct'  => '6.1',
         'vfid'      => 50,
@@ -456,7 +456,11 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->nlsMock->method('createNl')->willReturn(TRUE);
       $this->nlsMock->method('getNlsStatus')->willReturn([]);
 
-      $this->nlsMock->expects($this->once())->method('createNl');
+      // The NL record keeps both the committee that synced it and the county
+      // of the NL's address that VAN returned.
+      $this->nlsMock->expects($this->once())->method('createNl')
+        ->with($this->callback(fn(array $record): bool =>
+          $record['committee'] === 'Denver' && $record['county'] === 'Adams'));
       $this->messengerMock->expects($this->never())->method('addError');
 
       $context = [];

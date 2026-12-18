@@ -906,6 +906,29 @@ class NlpVoters {
   }
 
   /**
+   * Get the committee of the turf a voter is in.
+   *
+   * @param int $vanid - the vanid to fetch the committee for.
+   * @return string - the committee, or '' if the voter isn't in a turf.
+   */
+  public function getCommitteeByVanid(int $vanid): string
+  {
+    try {
+      $committee = $this->connection->select(self::VOTER_TURF_TBL, 't')
+        ->fields('t', ['committee'])
+        ->condition('vanid', $vanid)
+        ->range(0, 1)
+        ->execute()
+        ->fetchField();
+    }
+    catch (Exception $e) {
+      nlp_debug_msg('getCommitteeByVanid', $e);
+      return '';
+    }
+    return (string) ($committee ?: '');
+  }
+
+  /**
    * getMcidByVanid
    *
    * Get the mcid for a given vanid from the voter turf table.

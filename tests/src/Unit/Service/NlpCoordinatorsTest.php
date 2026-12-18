@@ -130,18 +130,28 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // duplicateScope
     // -------------------------------------------------------------------------
 
-    public function testDuplicateScopeCountyExistsReturnsTrue(): void {
-      $countyCoordinators = ['committee' => ['cIndex' => 5]];
-      $this->assertTrue($this->buildCoordinators()->duplicateScope('committee', '', $countyCoordinators));
+    public function testDuplicateScopeCommitteeExistsReturnsTrue(): void {
+      $committeeCoordinators = ['committee' => ['cIndex' => 5]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('committee', '', $committeeCoordinators));
     }
 
-    public function testDuplicateScopeCountyMissingReturnsFalse(): void {
+    public function testDuplicateScopeCommitteeMissingReturnsFalse(): void {
       $this->assertFalse($this->buildCoordinators()->duplicateScope('committee', '', []));
     }
 
+    public function testDuplicateScopeCountyInTheHdExistsReturnsTrue(): void {
+      $committeeCoordinators = ['county' => [21 => ['Cass' => ['cIndex' => 5]]]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('county', '21', $committeeCoordinators, 'Cass'));
+    }
+
+    public function testDuplicateScopeSameCountyInAnotherHdReturnsFalse(): void {
+      $committeeCoordinators = ['county' => [21 => ['Cass' => ['cIndex' => 5]]]];
+      $this->assertFalse($this->buildCoordinators()->duplicateScope('county', '22', $committeeCoordinators, 'Cass'));
+    }
+
     public function testDuplicateScopeHdExistsReturnsTrue(): void {
-      $countyCoordinators = ['hd' => [6 => ['cIndex' => 5]]];
-      $this->assertTrue($this->buildCoordinators()->duplicateScope('hd', '6', $countyCoordinators));
+      $committeeCoordinators = ['hd' => [6 => ['cIndex' => 5]]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('hd', '6', $committeeCoordinators));
     }
 
     public function testDuplicateScopeHdMissingReturnsFalse(): void {
@@ -149,8 +159,8 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     }
 
     public function testDuplicateScopePrecinctExistsReturnsTrue(): void {
-      $countyCoordinators = ['pct' => ['6.1' => ['cIndex' => 5]]];
-      $this->assertTrue($this->buildCoordinators()->duplicateScope('precinct', '6.1', $countyCoordinators));
+      $committeeCoordinators = ['pct' => ['6.1' => ['cIndex' => 5]]];
+      $this->assertTrue($this->buildCoordinators()->duplicateScope('precinct', '6.1', $committeeCoordinators));
     }
 
     public function testDuplicateScopePrecinctMissingReturnsFalse(): void {
@@ -161,7 +171,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
     // getAllCoordinators
     // -------------------------------------------------------------------------
 
-    public function testGetAllCoordinatorsCountyScopeOrganizesUnderCountyKey(): void {
+    public function testGetAllCoordinatorsCommitteeScopeOrganizesUnderCommitteeKey(): void {
       $coordinator = $this->baseCoordinator();
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
@@ -205,7 +215,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame(5, $result['Denver']['pct']['6.1']['cIndex']);
     }
 
-    public function testGetAllCoordinatorsNoCounyFilterReturnsAll(): void {
+    public function testGetAllCoordinatorsNoCommitteeFilterReturnsAll(): void {
       $coordinator = $this->baseCoordinator();
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
@@ -253,7 +263,7 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertSame(5, $result['cIndex']);
     }
 
-    public function testGetAssignedCoordinatorFallsBackToCounty(): void {
+    public function testGetAssignedCoordinatorFallsBackToCommittee(): void {
       $coordinator = $this->baseCoordinator();
       $stmtMock = $this->createMock(StatementInterface::class);
       $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls($coordinator, false);
@@ -262,6 +272,50 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
         'committee' => 'Denver', 'hd' => 99, 'precinct' => '9.9',
       ]);
       $this->assertSame(5, $result['cIndex']);
+    }
+
+    private function assignedFrom(array $coordinators, array $nl): array {
+      $stmtMock = $this->createMock(StatementInterface::class);
+      $stmtMock->method('fetchAssoc')->willReturnOnConsecutiveCalls(...[...$coordinators, false]);
+      $this->connectionMock->method('select')->willReturn($this->buildSelectMock($stmtMock));
+      return $this->buildCoordinators()->getAssignedCoordinator($nl);
+    }
+
+    private function countyCoordinator(int $cIndex, int $hd, string $county): array {
+      return array_merge($this->baseCoordinator(),
+        ['cIndex' => $cIndex, 'scope' => 'county', 'hd' => $hd, 'county' => $county]);
+    }
+
+    public function testGetAssignedCoordinatorMatchesByCountyWithinTheHd(): void {
+      $result = $this->assignedFrom([
+        array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
+        $this->countyCoordinator(2, 21, 'Cass'),
+      ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9', 'county' => 'Cass']);
+      $this->assertSame(2, $result['cIndex']);
+    }
+
+    public function testGetAssignedCoordinatorPrefersThePrecinctToTheCounty(): void {
+      $result = $this->assignedFrom([
+        $this->countyCoordinator(2, 21, 'Cass'),
+        array_merge($this->baseCoordinator(), ['cIndex' => 3, 'scope' => 'precinct', 'precinctList' => '2101']),
+      ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '2101', 'county' => 'Cass']);
+      $this->assertSame(3, $result['cIndex']);
+    }
+
+    public function testGetAssignedCoordinatorIgnoresTheCountyInAnotherHd(): void {
+      $result = $this->assignedFrom([
+        $this->countyCoordinator(2, 22, 'Cass'),
+        array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
+      ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9', 'county' => 'Cass']);
+      $this->assertSame(1, $result['cIndex']);
+    }
+
+    public function testGetAssignedCoordinatorWithoutACountySkipsCountyCoordinators(): void {
+      $result = $this->assignedFrom([
+        $this->countyCoordinator(2, 21, 'Cass'),
+        array_merge($this->baseCoordinator(), ['cIndex' => 1, 'scope' => 'hd', 'hd' => 21]),
+      ], ['committee' => 'Denver', 'hd' => 21, 'precinct' => '9.9']);
+      $this->assertSame(1, $result['cIndex']);
     }
 
     public function testGetAssignedCoordinatorNoMatchReturnsEmptyArray(): void {

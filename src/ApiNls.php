@@ -249,12 +249,13 @@ class ApiNls {
         }
       }
     }
-    $nl['precinct'] = $nl['hd'] = NULL;
+    $nl['precinct'] = $nl['hd'] = $nl['county'] = NULL;
     if (!empty($result['districts'])) {
       foreach ($result['districts'] as $district) {
         switch ($district['name']) {
           case 'County':
-            $nl['county'] = $district['districtFieldValues'][0]['name'];
+            // Spelled like a voter's county (ApiVoter), so the two can be compared.
+            $nl['county'] = str_replace(' ', '_', $district['districtFieldValues'][0]['name']);
             break;
           case 'Precinct':
             $nl['precinct'] = $district['districtFieldValues'][0]['name'];

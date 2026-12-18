@@ -507,7 +507,7 @@ class NlpSyncTurfProcessor {
    * and updates the legislative district information.
    *
    * @param array $legislativeDistricts An associative array containing the current legislative
-   *                                     district information, with keys such as 'precinct', 'hd', 'cd', and 'count'.
+   *                                     district information, with keys such as 'precinct', 'hd', 'cd', 'county' and 'count'.
    *                                     This parameter is passed by reference and will be updated if validation succeeds.
    * @param array $voters An array of voters, where each voter is represented by an array that includes
    *                                     'address' containing 'precinct', 'hd', and 'cd' keys.
@@ -522,11 +522,13 @@ class NlpSyncTurfProcessor {
       $precinct   = $voters[$firstVanid]['address']['precinct'];
       $hd         = $voters[$firstVanid]['address']['hd'];
       $cd         = $voters[$firstVanid]['address']['cd'];
+      $county     = $voters[$firstVanid]['address']['county'] ?? NULL;
       $count      = 0;
     } else {
       $precinct = $legislativeDistricts['precinct'];
       $hd       = $legislativeDistricts['hd'];
       $cd       = $legislativeDistricts['cd'];
+      $county   = $legislativeDistricts['county'] ?? NULL;
       $count    = $legislativeDistricts['count'];
     }
 
@@ -540,6 +542,8 @@ class NlpSyncTurfProcessor {
       'precinct' => $precinct,
       'hd'       => $hd,
       'cd'       => $cd,
+      // A precinct lies in one county, so the voters' county is the turf's.
+      'county'   => $county,
       'count'    => $count,
     ];
     return TRUE;
@@ -654,6 +658,7 @@ class NlpSyncTurfProcessor {
       'turfHd'        => $legislativeDistricts['hd'],
       'turfPrecinct'  => $legislativeDistricts['precinct'],
       'turfCd'        => $legislativeDistricts['cd'],
+      'turfCounty'    => $legislativeDistricts['county'] ?? NULL,
       'voterCount'    => $arg['voterCount'],
       'doorCount'     => $arg['doorCount'],
     ];

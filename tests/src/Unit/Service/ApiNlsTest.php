@@ -316,6 +316,18 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
 
       $this->assertNull($result['hd']);
       $this->assertNull($result['precinct']);
+      $this->assertNull($result['county']);
+    }
+
+    public function testGetApiNlsSpellsTheCountyLikeAVotersCounty(): void {
+      $this->stubKeyValues();
+      $data = $this->baseApiResult();
+      $data['districts'] = [['name' => 'County', 'districtFieldValues' => [['name' => 'Hood River']]]];
+      $this->clientMock->method('request')->willReturn($this->makeResponse($data));
+
+      $result = $this->buildApiNls()->getApiNls('', 200456);
+
+      $this->assertSame('Hood_River', $result['county']);
     }
 
     // -------------------------------------------------------------------------

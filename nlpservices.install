@@ -387,6 +387,47 @@ function nlpservices_update_10011(): string
 }
 
 /**
+ * Adds the geographic county to turfs, NLs and coordinators.
+ *
+ * In North Dakota a committee is made of HDs, and an HD of parts of
+ * counties, so the lists of turfs and NLs are divided by HD and then by
+ * county, and a coordinator can be assigned the part of a county within an
+ * HD.  Adds nlp_turf.turfCounty, nlp_nls.county and nlp_coordinator.county.
+ * Existing turfs get the county of their voters, which is the same for every
+ * voter in a turf (a precinct lies in one county); if a stray voter record
+ * disagrees, the county most of the voters have wins.  NLs get their county
+ * at the next active NL sync.
+ */
+function nlpservices_update_10012(): string
+{
+  $schema = nlpservices_schema();
+  $database = Drupal::database();
+  $dbSchema = $database->schema();
+  $messages = [];
+  foreach (['nlp_turf' => 'turfCounty', 'nlp_nls' => 'county', 'nlp_coordinator' => 'county'] as $table => $field) {
+    if ($dbSchema->tableExists($table) && !$dbSchema->fieldExists($table, $field)) {
+      $dbSchema->addField($table, $field, $schema[$table]['fields'][$field]);
+      $messages[] = "Added $table.$field.";
+    }
+  }
+
+  if ($dbSchema->tableExists('nlp_turf') && $dbSchema->tableExists('nlp_voter_address')) {
+    $countyQuery = 'SELECT COUNT(*) FROM {nlp_turf} WHERE turfCounty IS NOT NULL';
+    $before = (int) $database->query($countyQuery)->fetchField();
+    $database->query("UPDATE {nlp_turf} t SET t.turfCounty = (
+        SELECT a.county FROM {nlp_voter_address} a
+        WHERE a.turfIndex = t.turfIndex AND a.county IS NOT NULL AND a.county <> ''
+        GROUP BY a.county ORDER BY COUNT(*) DESC, a.county LIMIT 1)
+      WHERE t.turfCounty IS NULL");
+    $filled = (int) $database->query($countyQuery)->fetchField() - $before;
+    if ($filled) {
+      $messages[] = "Set the county of $filled turfs from their voters.";
+    }
+  }
+  return empty($messages) ? 'The county columns were already added.' : implode(' ', $messages);
+}
+
+/**
  * Creates field_committee from config/install if it's missing, and puts it
  * on the user forms and displays that show field_county.
  *
@@ -570,8 +611,9 @@ function nlpservices_schema(): array
       'lastName' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, ],
       'email' => [ 'type' => 'varchar', 'length' => 60, 'not null' => TRUE, ],
       'phone' => [ 'type' => 'varchar', 'length' => 20,  ],
-      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd or precinct.',],
+      'scope' => [ 'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'description' => 'committee, hd, county (within the hd) or precinct.',],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'description' => 'House district assigned to this coordinator.',],
+      'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County within the HD, for a county scope.', ],
       'precinctList' => [ 'type' => 'varchar', 'length' => 256, 'description' => 'List of precinct names assigned to this coordinator.', ],
     ],
     'primary key' => [ 'cIndex', ],
@@ -680,6 +722,7 @@ function nlpservices_schema(): array
       'middleName' => [ 'type' => 'varchar', 'length' => 32,  ],
       'nickname' => [ 'type' => 'varchar', 'length' => 32,  ],
       'committee' => [ 'type' => 'varchar', 'length' => 32, ],
+      'county' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County of the NL\'s address, from VoteBuilder.', ],
       'hd' => [ 'type' => 'int', 'size' => 'tiny', ],
       'precinct' => [ 'type' => 'varchar', 'length' => 32, ],
       'address' => [ 'type' => 'varchar', 'length' => 128, ],
@@ -766,6 +809,7 @@ function nlpservices_schema(): array
       'turfPrecinct' => [ 'type' => 'varchar', 'length' => 32, ],
       'turfHd' => [ 'type' => 'int', 'size' => 'tiny', ],
       'turfCd' => [ 'type' => 'int', 'size' => 'tiny', ],
+      'turfCounty' => [ 'type' => 'varchar', 'length' => 32, 'description' => 'County of the turf\'s voters.', ],
       'turfPDF' => [ 'type' => 'varchar', 'length' => 160, ],
       'listId' => [ 'type' => 'int', 'size' => 'normal', 'unsigned' => TRUE,  ],
       'turfName' => [ 'type' => 'varchar', 'length' => 160, ],
