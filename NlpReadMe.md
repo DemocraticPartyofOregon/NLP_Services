@@ -210,24 +210,24 @@ Replace `myAccount` and `myStateName` as in the cron command.  After this, `drus
 
 ## Configuring Drupal Theme
 
-NLP Services was developed and tested with the Bartik theme.  There should be no specific dependency on theme but the Bartik standard options produce pleasing NLP displays.  The default block structure for Bartik may not exatly what is needed for NLP Services.   From the menu bar, click Structure->Block layout.  Move, Disable, or Place Blocks to configure the theme as follows:
+NLP Services was developed and tested with the Bartik theme.  There should be no specific dependency on theme but the Bartik standard options produce pleasing NLP displays.  The default block structure for Bartik may not be exactly what is needed for NLP Services.   From the menu bar, click Structure->Block layout.  Move, Disable, or Place Blocks to configure the theme as follows:
 
-  Header
-    Page title
-    Site branding
-  Primary Menu
-    Main navigation   - Configure to remove the title
-  Secondary menu
-    User account menu   - Configure to remove the title
-  Highlighted
-    Primary admin actions
-    Status Messages
-    Primary tabs
-    Secondary tabs
-  Content
-    Main page content
+      Header
+        Page title
+        Site branding
+      Primary Menu
+        Main navigation   - Configure to remove the title
+      Secondary menu
+        User account menu   - Configure to remove the title
+      Highlighted
+        Primary admin actions
+        Status Messages
+        Primary tabs
+        Secondary tabs
+      Content
+        Main page content
 
-All other regions are emtpy.  You can add content to regions for custom purposes for you use of the site.
+All other regions are empty.  You can add content to regions for custom purposes for your use of the site.
 
 The NLP Services pages all assume they have the full width to display information.  If the site has any blocks on either the right or left sidebars, suppress display of these sidebar blocks.  From the Admin menu, navigate to Structure, Block layout, find the sidebar blocks that are active.  Click on configure for each and set the "Show block on specific pages" to except and enter nlp*.
 
