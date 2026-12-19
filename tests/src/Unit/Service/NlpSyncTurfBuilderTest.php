@@ -371,6 +371,43 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertArrayHasKey('search_goback', $result['nl_select_district']['nl_selection']);
     }
 
+    public function testBuildNlSearchByDistrictInALegislativeDistrictSearchesByCounty(): void {
+      $this->nlsListDisplayMock->method('buildNlsTable')->willReturn([]);
+      $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
+      $this->sessionDataMock->method('getHdOptions')->willReturn(['4A', '4B']);
+      $this->sessionDataMock->method('get')->willReturnCallback(fn($key) => match ($key) {
+        'selectedCounties' => ['countyList' => ['All', 'Burleigh', 'Cass'], 'selectedCountyIndex' => 2],
+        'countySelected' => TRUE,
+        default => NULL,
+      });
+      $this->sessionDataMock->method('getSavedCountyIndex')->willReturn(2);
+      $this->sessionDataMock->method('getPrecinctList')->willReturn([]);
+
+      $result = $this->buildService()->buildNlSearchByDistrict([]);
+
+      $county = $result['nl_select_district']['nl_select_county'];
+      $this->assertSame(['Select county', 'Burleigh', 'Cass'], $county['#options']);
+      $this->assertSame(2, $county['#default_value']);
+      $this->assertArrayNotHasKey('nl_select_hd', $result['nl_select_district']);
+      $this->assertArrayHasKey('nl_selection', $result['nl_select_district']);
+    }
+
+    public function testBuildNlSearchByDistrictInALegislativeDistrictShowsNoListBeforeACounty(): void {
+      $this->sessionDataMock->method('isOrganizedByLd')->willReturn(TRUE);
+      $this->sessionDataMock->method('get')->willReturnCallback(fn($key) => match ($key) {
+        'selectedCounties' => ['countyList' => ['All', 'Cass'], 'selectedCountyIndex' => 0],
+        'hdSelected' => TRUE,  // A stale HD selection doesn't count.
+        default => NULL,
+      });
+      $this->sessionDataMock->method('getHdOptions')->willReturn(['4A']);
+      $this->sessionDataMock->method('getPrecinctList')->willReturn([]);
+
+      $result = $this->buildService()->buildNlSearchByDistrict([]);
+
+      $this->assertSame(0, $result['nl_select_district']['nl_select_county']['#default_value']);
+      $this->assertArrayNotHasKey('nl_selection', $result['nl_select_district']);
+    }
+
     public function testBuildNlSearchByDistrictIncludesNlSelectionWhenHdSelected(): void {
       $this->nlsListDisplayMock->method('buildNlsTable')->willReturn([]);
       $this->sessionDataMock->method('getHdOptions')->willReturn(['HD1']);

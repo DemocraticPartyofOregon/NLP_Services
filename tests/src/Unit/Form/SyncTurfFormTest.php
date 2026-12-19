@@ -48,6 +48,8 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
       $this->syncTurfBuilderMock = $this->createMock(NlpSyncTurfBuilder::class);
       $this->nlsListDisplayMock = $this->createMock(NlpNlsListDisplay::class);
       $this->sessionDataMock    = $this->createMock(NlpSessionData::class);
+      $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
+      $this->sessionDataMock->method('limitHdOptions')->willReturnArgument(0);
       $this->turfListDisplayMock = $this->createMock(NlpTurfListDisplayVoteBuilder::class);
       $this->mapRegionsMock     = $this->createMock(ApiMapRegions::class);
       $this->turfStatusMock     = $this->createMock(NlpTurfStatus::class);
@@ -724,6 +726,44 @@ namespace Drupal\Tests\nlpservices\Unit\Form {
 
       $form = [];
       $this->buildForm()->validateForm($form, $formState);
+    }
+
+    public function testValidateFormCountySelectSavesTheCountyAndClearsThePrecinct(): void {
+      $captured = [];
+      $formState = $this->createMock(FormStateInterface::class);
+      $formState->method('getTriggeringElement')->willReturn(['#name' => 'nl_select_county']);
+      $formState->method('getValues')->willReturn(['nl_select_county' => 2]);
+      $formState->expects($this->once())->method('setValue')->with('nl_select_precinct', 0);
+
+      $this->sessionDataMock->method('set')
+        ->willReturnCallback(function ($k, $v) use (&$captured): void {
+          $captured[] = [$k, $v];
+        });
+      $this->sessionDataMock->expects($this->once())->method('saveCountyIndex')->with(2);
+
+      $form = [];
+      $this->buildForm()->validateForm($form, $formState);
+
+      $this->assertContains(['countySelected', TRUE], $captured);
+      $this->assertContains(['precinctSelected', FALSE], $captured);
+    }
+
+    public function testValidateFormCountySelectZeroClearsTheCounty(): void {
+      $captured = [];
+      $formState = $this->createMock(FormStateInterface::class);
+      $formState->method('getTriggeringElement')->willReturn(['#name' => 'nl_select_county']);
+      $formState->method('getValues')->willReturn(['nl_select_county' => 0]);
+
+      $this->sessionDataMock->method('set')
+        ->willReturnCallback(function ($k, $v) use (&$captured): void {
+          $captured[] = [$k, $v];
+        });
+      $this->sessionDataMock->expects($this->once())->method('saveCountyIndex')->with(0);
+
+      $form = [];
+      $this->buildForm()->validateForm($form, $formState);
+
+      $this->assertSame([['countySelected', FALSE]], $captured);
     }
 
     // -------------------------------------------------------------------------

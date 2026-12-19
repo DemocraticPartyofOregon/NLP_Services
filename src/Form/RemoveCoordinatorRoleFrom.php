@@ -19,6 +19,8 @@ use Drupal\nlpservices\NlpSessionData;
  */
 class RemoveCoordinatorRoleFrom extends FormBase
 {
+  use UserCountyFilterTrait;
+
   
   protected NlpCoordinators $coordinatorsObj;
   protected NlpNls $nlsObj;
@@ -82,6 +84,8 @@ class RemoveCoordinatorRoleFrom extends FormBase
       
       $hdOptions = $this->nlsObj->getHdList($committee);
       array_unshift($hdOptions , 'All');
+      // A legislative district (North Dakota) is narrowed by county instead of by HD.
+      $hdOptions = $this->sessionDataObj->limitHdOptions($hdOptions);
       $this->sessionDataObj->setNewDistricts($hdOptions);
     }
     
@@ -89,7 +93,7 @@ class RemoveCoordinatorRoleFrom extends FormBase
     
     $hdOptions = $this->sessionDataObj->getHdOptions();
     $currentHdIndex = $this->sessionDataObj->getSavedHdIndex();
-    $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex);
+    $form['options_display'] = [];  // Built below, once the county options are known.
     
    
     $form['manageCoordinators'] = [
@@ -125,6 +129,11 @@ class RemoveCoordinatorRoleFrom extends FormBase
         }
       }
     }
+    [$coordinators, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
+      $this->sessionDataObj, $committee, $coordinators);
+    // The search bar stays first on the page; now it can have the county options.
+    $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex, [], 0,
+      $countyOptions, $currentCountyIndex);
 
     $unassignedCoordinators = array_filter($coordinators, function ($mcid) use ($assignedCoordinators) {
       return !isset($assignedCoordinators[$mcid]);

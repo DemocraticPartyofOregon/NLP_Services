@@ -107,6 +107,9 @@ class SyncTurfForm extends FormBase {
       $hdList = $this->nlsObj->getHdList($committee);
       $pctList = $this->nlsObj->getPctList($committee); // All precincts in the committee.
       $this->nlpSessionDataObj->setNewDistricts($hdList,$pctList);
+      // A legislative district (North Dakota) is searched by county instead of by HD.
+      $this->nlpSessionDataObj->setNewCounties($this->nlpSessionDataObj->isOrganizedByLd()
+        ? $this->nlsObj->getCountyList($committee) : []);
       // POST-requests (AJAX or submit-button) must restore from session so AJAX callbacks
       // see the correct page. Sort links (GET + ?sort=) also restore from session.
       // Only a clean GET with no sort params is a true fresh load that resets to turf_select.
@@ -245,21 +248,23 @@ class SyncTurfForm extends FormBase {
           '#prefix' => " \n" . '<div class="big-ts-select-box" id="nlsFormDiv">' . " \n",
           '#suffix' => " \n" . '</div>' . " \n",
         ];
-        // Selecting a precinct clears the HD selection and vice versa, but the saved
-        // indexes stay behind, so the flags decide which one narrows the list.  The
-        // precinct list has no 'All' entry, so index 0 is the committee's first precinct.
+        // Selecting a precinct clears the HD (or county) selection and vice versa, but
+        // the saved indexes stay behind, so the flags decide which one narrows the list.
+        // The precinct list has no 'All' entry, so index 0 is the committee's first precinct.
         $hdSelected = (bool)$this->nlpSessionDataObj->get('hdSelected');
+        $countySelected = (bool)$this->nlpSessionDataObj->get('countySelected');
         $precinctSelected = (bool)$this->nlpSessionDataObj->get('precinctSelected');
         $selectedHd = $hdSelected ? $this->nlpSessionDataObj->getSavedHd() : '';
+        $selectedCounty = $countySelected ? $this->nlpSessionDataObj->getSavedCounty() : '';
         $selectedPrecinct = '';
         if ($precinctSelected) {
           $pctList = $this->nlpSessionDataObj->getPrecinctList();
           $selectedPrecinct = (string)($pctList[$this->nlpSessionDataObj->getSavedPrecinctIndex()] ?? '');
         }
 
-        // Without an HD or precinct, no list is shown, so don't load every NL in the committee.
-        $nlList = ($hdSelected || $precinctSelected)
-          ? $this->nlsObj->getNls($committee, $selectedHd, $selectedPrecinct)
+        // Without an HD, county or precinct, no list is shown, so don't load every NL in the committee.
+        $nlList = ($hdSelected || $countySelected || $precinctSelected)
+          ? $this->nlsObj->getNls($committee, $selectedHd, $selectedPrecinct, $selectedCounty)
           : [];
 
         $nlsTable = $this->nlsListDisplayObj->createTableArray($nlList,TRUE);
@@ -386,6 +391,20 @@ class SyncTurfForm extends FormBase {
         $form_state->setRebuild();
         return;
 
+      // A county was selected, on a site organized by legislative district (North Dakota).
+      case 'nl_select_county':
+        $selectedCountyIndex = (int)$values['nl_select_county'];
+        // Index 0 is 'Select county' here and 'All' in the saved county list, so the
+        // other indexes match.
+        $this->nlpSessionDataObj->set('countySelected', $selectedCountyIndex > 0);
+        if ($selectedCountyIndex > 0) {
+          $this->nlpSessionDataObj->set('precinctSelected',FALSE);
+          $form_state->setValue('nl_select_precinct', 0);
+        }
+        $this->nlpSessionDataObj->saveCountyIndex($selectedCountyIndex);
+        $form_state->setRebuild();
+        return;
+
       // A precinct was selected.
       case 'nl_select_precinct':
         $selectedHdPrecinct = $values['nl_select_precinct'];
@@ -395,6 +414,7 @@ class SyncTurfForm extends FormBase {
           $this->nlpSessionDataObj->set('precinctSelected',TRUE);
           $selectedHdPrecinct--;
           $this->nlpSessionDataObj->set('hdSelected',FALSE);
+          $this->nlpSessionDataObj->set('countySelected',FALSE);
         }
         $this->nlpSessionDataObj->savePrecinctIndex($selectedHdPrecinct);
         $form_state->setRebuild();

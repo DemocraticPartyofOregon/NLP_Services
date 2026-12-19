@@ -74,23 +74,49 @@ class NlpSyncTurfBuilder
       '#markup' => '<div id="turf-district-help">',
     ];
 
-    $form['nl_select_district']['nl_select_hd'] = [
-      '#type' => 'select',
-      '#title' => t('House district'),
-      '#options' => $hdList,
-      '#default_value' => $selectedHdIndex,
-      '#ajax' => [
-        'callback' => '::selectboxCallback',
-        'wrapper' => 'nlsFormDiv',
-      ],
-      '#limit_validation_errors' => [],
-      '#prefix' => '<div class="district_search_left">',
-      '#suffix' => '</div>',
-    ];
+    // A legislative district (North Dakota) is searched by county instead of by HD.
+    $byCounty = $this->nlpSessionDataObj->isOrganizedByLd();
+    if ($byCounty) {
+      // The saved county list starts with 'All', which here is 'Select county', so
+      // the indexes of the counties match.
+      $countyList = $this->nlpSessionDataObj->get('selectedCounties')['countyList'] ?? [];
+      $countyList[0] = 'Select county';
+      $selectedCountyIndex = $this->nlpSessionDataObj->get('countySelected')
+        ? $this->nlpSessionDataObj->getSavedCountyIndex() : 0;
+      $form['nl_select_district']['nl_select_county'] = [
+        '#type' => 'select',
+        '#title' => t('County'),
+        '#options' => $countyList,
+        '#default_value' => isset($countyList[$selectedCountyIndex]) ? $selectedCountyIndex : 0,
+        '#ajax' => [
+          'callback' => '::selectboxCallback',
+          'wrapper' => 'nlsFormDiv',
+        ],
+        '#limit_validation_errors' => [],
+        '#prefix' => '<div class="district_search_left">',
+        '#suffix' => '</div>',
+      ];
+      $form['nl_select_district_title']['#markup'] =
+        '<div class="big-ts-select-box" ><hr><h2>Search for an NL by county or precinct</h2></div>';
+    } else {
+      $form['nl_select_district']['nl_select_hd'] = [
+        '#type' => 'select',
+        '#title' => t('House district'),
+        '#options' => $hdList,
+        '#default_value' => $selectedHdIndex,
+        '#ajax' => [
+          'callback' => '::selectboxCallback',
+          'wrapper' => 'nlsFormDiv',
+        ],
+        '#limit_validation_errors' => [],
+        '#prefix' => '<div class="district_search_left">',
+        '#suffix' => '</div>',
+      ];
+    }
 
     $help = '<span class="hint-list">'
       . 'You can find an NL to assign the selected turf by displaying a list of active NLs in a
-house district or a precinct.  Specifying the precinct will likely yield the best result.
+' . ($byCounty ? 'county' : 'house district') . ' or a precinct.  Specifying the precinct will likely yield the best result.
 ' . '</span>';
 
     $form['nl_select_district']['help'] = [
@@ -116,7 +142,7 @@ house district or a precinct.  Specifying the precinct will likely yield the bes
       '#limit_validation_errors' => [],
     ];
 
-    if(!empty($selectedPrecinctIndex) || !empty($selectedHdIndex)) {
+    if(!empty($selectedPrecinctIndex) || ($byCounty ? !empty($selectedCountyIndex) : !empty($selectedHdIndex))) {
       $form['nl_select_district']['nl_selection'] = $this->buildNlSelect($nlsTable);
     } else {
       // No NL list yet, so buildNlSelect()'s Go back button isn't shown; offer it here.

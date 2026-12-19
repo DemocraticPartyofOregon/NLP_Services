@@ -22,6 +22,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class ImpersonateNlForm extends FormBase
 {
+  use UserCountyFilterTrait;
 
   public function __construct(
     protected DrupalUser $drupalUser,
@@ -65,7 +66,8 @@ class ImpersonateNlForm extends FormBase
     }
 
     $nls = $this->committeeNls($committee);
-    $hdOptions = array_merge(['All'], $this->hdOptions($nls));
+    // A legislative district (North Dakota) is narrowed by county instead of by HD.
+    $hdOptions = $this->nlpSessionDataObj->limitHdOptions(array_merge(['All'], $this->hdOptions($nls)));
     $currentHdIndex = $this->nlpSessionDataObj->getSavedHdIndex();
     if (!isset($hdOptions[$currentHdIndex])) {
       $currentHdIndex = 0;
@@ -76,8 +78,11 @@ class ImpersonateNlForm extends FormBase
       $nls = array_filter($nls, fn(array $nl) => (string) $nl['hd'] === (string) $hd);
     }
 
-    // Precinct choices are the precincts of the NLs in the selected HD, taken
-    // before any name search so an option's position doesn't move.
+    [$nls, $countyOptions, $currentCountyIndex] = $this->filterUsersByCounty($this->nlsObj,
+      $this->nlpSessionDataObj, $committee, $nls);
+
+    // Precinct choices are the precincts of the NLs in the selected HD and
+    // county, taken before any name search so an option's position doesn't move.
     [$pctOptions, $currentPctIndex] = $this->precinctOptions($nls);
     if ($currentPctIndex > 0) {
       $pct = (string) $pctOptions[$currentPctIndex];
@@ -94,7 +99,7 @@ class ImpersonateNlForm extends FormBase
         A notice at the top of each page has a link to return to your own account.') . '</p>',
     ];
     $form['options_display'] = $this->searchBarObj->searchBar($hdOptions, $currentHdIndex,
-      $pctOptions, $currentPctIndex);
+      $pctOptions, $currentPctIndex, $countyOptions, $currentCountyIndex);
     $form['nl-table'] = $this->nlTable($nls, $this->nlsWithTurfs($committee));
 
     $form['#attached']['library'][] = 'nlpservices/nlp-table';

@@ -48,6 +48,8 @@ class RemoveCoordinatorRoleFromTest extends UnitTestCase {
     $this->magicWordMock              = $this->createMock(MagicWord::class);
     $this->coordinatorsListDisplayMock = $this->createMock(NlpCoordinatorsListDisplay::class);
     $this->sessionDataMock            = $this->createMock(NlpSessionData::class);
+    $this->sessionDataMock->method('setNewCounties')->willReturn([[], 0]);
+    $this->sessionDataMock->method('limitHdOptions')->willReturnArgument(0);
     $this->searchBarMock              = $this->createMock(NlpSearchBar::class);
     $this->messengerMock              = $this->createMock(MessengerInterface::class);
 
