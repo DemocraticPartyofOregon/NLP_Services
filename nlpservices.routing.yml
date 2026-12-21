@@ -62,6 +62,14 @@ nlpservices.document_configuration_form:
   requirements:
     _permission: 'access content'
 
+nlpservices.instructions_configuration_form:
+  path: '/nlpservices-instructions-configuration'
+  defaults:
+    _form: Drupal\nlpservices\Config\InstructionsConfigurationForm
+    _title: 'Default NL instructions'
+  requirements:
+    _permission: 'nlp administer'
+
 nlpservices.election_configuration_form:
   path: '/nlpservices-election-configuration'
   defaults:

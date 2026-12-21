@@ -122,7 +122,7 @@ class DeliverTurfForm extends FormBase
       }
       $instructions = $this->instructionsObj->getInstructions($committee);
       if (empty($instructions['canvass']['fileName']) && empty($instructions['postcard']['fileName'])) {
-        $messenger->addError(t('You need to upload the canvass or postcard instructions first.'));
+        $messenger->addError(t('This committee has no NL instructions yet.  Ask the site administrator to install the default instructions (NLP configuration, Step 10), or upload your own with "Upload the PDF of the instructions for NLs" on the Manage Committee page.'));
         return [];
       }
       $form_state->set('committee', $committee);

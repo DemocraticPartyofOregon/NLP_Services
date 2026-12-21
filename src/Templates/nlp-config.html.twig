@@ -27,13 +27,14 @@ Links for functions to configure NLP services.
 {% set databaseSchema = path('nlpservices.database_schema_form') %}
 {% set enableCronTasks = path('nlpservices.enable_cron_tasks_form') %}
 {% set documents = path('nlpservices.document_configuration_form') %}
+{% set instructions = path('nlpservices.instructions_configuration_form') %}
 {% set welcome = path('nlpservices.welcome') %}
 
 <div class="nlp-menu-page">
 {% trans %}
 
     <h1>New site or new election</h1>
-    <p>The following 10 steps are to create a new NLP Services site and set up a new election.   For just a new
+    <p>The following 11 steps are to create a new NLP Services site and set up a new election.   For just a new
         election, steps 4, 5 and 6 can be repeated with new information.</p>
 
     <ul>
@@ -46,7 +47,8 @@ Links for functions to configure NLP services.
         <li><a href={{ surveyQuestion }}>Step 7: Select the survey question.</a></li>
         <li><a href={{ emails }}>Step 8: Set up the email used by the site.</a></li>
         <li><a href={{ documents }}>Step 9: Set up the training documents.</a></li>
-        <li><a href={{ welcome }}>Step 10: Build the Welcome page.</a></li>
+        <li><a href={{ instructions }}>Step 10: Install the default NL instructions for each committee.</a></li>
+        <li><a href={{ welcome }}>Step 11: Build the Welcome page.</a></li>
 
     </ul>
 
@@ -61,12 +63,12 @@ Links for functions to configure NLP services.
     <p>The next steps are needed if you are rebuilding a site for an existing NLP.</p>
 
     <ul>
-        <li><a href={{ importReports }}>Step 11: Import historical voter contact reports.</a></li>
-        <li><a href={{ importAwards }}>Step 12: Import NL Awards file.</a></li>
-        <li><a href={{ importUsers }}>Step 13: Import Drupal user accounts.</a></li>
-        <li><a href={{ importTurfAssignments }}>Step 14: Import the turf assignments file.</a></li>
-        <li><a href={{ importCredentials }}>Step 15: Import NL credentials.</a></li>
-        <li><a href={{ documents }}>Step 16: Replace one of the default documents.</a></li>
+        <li><a href={{ importReports }}>Step 12: Import historical voter contact reports.</a></li>
+        <li><a href={{ importAwards }}>Step 13: Import NL Awards file.</a></li>
+        <li><a href={{ importUsers }}>Step 14: Import Drupal user accounts.</a></li>
+        <li><a href={{ importTurfAssignments }}>Step 15: Import the turf assignments file.</a></li>
+        <li><a href={{ importCredentials }}>Step 16: Import NL credentials.</a></li>
+        <li><a href={{ documents }}>Step 17: Replace one of the default documents.</a></li>
     </ul>
 
     <h1>Enable Cron tasks</h1>
