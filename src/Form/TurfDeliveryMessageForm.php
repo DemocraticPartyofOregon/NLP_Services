@@ -105,7 +105,7 @@ class TurfDeliveryMessageForm extends FormBase
           '#title' => $state.' Email Template',
           '#default_value' => $form_state->get('stateMsg'),
           '#format' => 'full_html',
-          '#rows' => 25,
+          '#rows' => 5,
           '#description' => t('Template for the state email for turf delivery.'),
         ];
         $form['edit-box']['state_edit'] = [
@@ -132,7 +132,7 @@ class TurfDeliveryMessageForm extends FormBase
           '#title' => $committeeSelected.' Email Template',
           '#default_value' => $form_state->get('committeeMsg'),
           '#format' => 'full_html',
-          '#rows' => 25,
+          '#rows' => 5,
           '#description' => t('Template for the committee email for turf delivery.'),
         ];
         $form['edit-box']['committee_edit'] = [
