@@ -348,7 +348,7 @@ class LoginCredentialsReminderForm extends FormBase
     $subject = 'Neighborhood Leader account login reminder'.' - '.$today;
 
     $messageTemplate = "<p>@nickname,</p>".
-      "<p>The following information provides the credentials you need to access NLP Services for @county</p>".
+      "<p>The following information provides the credentials you need to access NLP Services for @committee</p>".
       '@nlpLogin'.
       '<p>Please contact me if you have any questions.<br>Thanks<br></p>'.
       '@coordinatorContactInfo';

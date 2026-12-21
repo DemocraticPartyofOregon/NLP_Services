@@ -242,7 +242,7 @@ the message by using tokens.  These tokens are changed to actual values before t
     $form['committee-tokens'] = [
       '#markup' => "<p>
 <b>@nickname:</b> \t\tNL's nickname, or first name if the nickname is not known.<br>
-<b>@county:</b> The name of the NL's committee.<br>
+<b>@committee:</b> The name of the NL's committee.<br>
 <b>@electionDay:</b> Date of the election.<br>
 <b>@ballotDropDay:</b> First date the county elections can send out ballots.<br>
 <b>@server_url:</b> The web address of NLP Services.<br>

@@ -131,6 +131,8 @@ class NlpCredentialsEmail
     $to ??= $nl['email'];
 
     $message = t($paragraphsAdded, [
+      '@committee' => $committee,
+      // Templates saved before 7.4 call the committee @county.
       '@county' => $committee,
       '@electionDay' => date("F j, Y",$electionTimeStamp),
       '@ballotDropDay' => date("F j, Y",$ballotDropTimeStamp),
