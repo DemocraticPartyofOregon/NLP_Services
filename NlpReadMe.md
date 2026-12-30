@@ -1,6 +1,6 @@
 # Setting up a new site
 
-*Rev 7.4 (18 Dec 2026)*
+*Rev 7.4 (30 Dec 2026)*
 
 If you are to have a secure site, purchase and install an SSL certificate. This will permit the use of the https scheme.   If you want users who attempt to access the site using http to be automatically switched to https. Find the .htaccess file in the public_html directory.   Edit this file and find the line RewriteEngine on.  Immediately after that line, add the following three lines.
 
@@ -129,15 +129,29 @@ Then install NLP Services from the branch for this version:
 
     composer require 'drupal/nlpservices:dev-NLP_Services_V7_4'
 
-Composer puts the module in `web/modules/custom/nlpservices`, using the `installer-paths` entry for `type:drupal-custom-module` that `drupal/recommended-project` already has in `composer.json`.  Later changes on the branch are picked up with:
+Composer puts the module in `web/modules/custom/nlpservices`, using the `installer-paths` entry for `type:drupal-custom-module` that `drupal/recommended-project` already has in `composer.json`.  Later changes on the branch are picked up with these commands, run from the `myStateName` directory:
 
     composer update drupal/nlpservices
+    vendor/bin/drush updb
+    vendor/bin/drush cr
+
+`drush updb` applies any changes the new code makes to the database (it says "No pending updates" when there are none), and `drush cr` makes Drupal notice new pages, services and libraries.  Once the drush alias below is set up, plain `drush updb` and `drush cr` work too.
 
 ### A few things to check:
 
 - The command-line PHP must have the imap extension, or composer will refuse to install NLP Services.
 - If the module was already uploaded to `web/modules/custom/nlpservices`, rename or remove that directory before running `composer require`.
 - A `composer update` replaces any files uploaded by FTP since, so use one method or the other for each site.
+
+### Moving an existing site to a newer version
+
+A site installed from an earlier branch (for example `dev-NLP_Services_V7_3`) keeps following that branch until it is switched.  To move it to this version, run from the `myStateName` directory:
+
+    composer require 'drupal/nlpservices:dev-NLP_Services_V7_4'
+    vendor/bin/drush updb
+    vendor/bin/drush cr
+
+Back up the database first: `drush updb` changes it, and the earlier version can't use it afterwards.
 
 ## Install and enable nlpservices module
 
