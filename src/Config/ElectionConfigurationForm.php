@@ -2,6 +2,7 @@
 
 namespace Drupal\nlpservices\Config;
 
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -11,7 +12,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class ElectionConfigurationForm extends FormBase {
 
-  public function __construct($config_factory) {
+  public function __construct(ConfigFactoryInterface $config_factory) {
     $this->configFactory = $config_factory;
   }
 
@@ -48,6 +49,10 @@ class ElectionConfigurationForm extends FormBase {
         'nlp_early_voting_start_date' => '',
       ];
     }
+    // Before 7.3 this date was saved as nlp_ballot_drop_date. Sites upgraded
+    // from 7.2 keep that key until the form is saved again.
+    $electionConfiguration['nlp_early_voting_start_date'] ??=
+      $electionConfiguration['nlp_ballot_drop_date'] ?? '';
 
     $form_state->set('electionConfiguration', $electionConfiguration);
 
