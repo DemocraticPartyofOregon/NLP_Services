@@ -106,6 +106,19 @@ class ElectionConfigurationFormTest extends UnitTestCase {
     $this->assertSame('2020-03-01', $form['nlp_early_voting_start_date']['#default_value']);
   }
 
+  public function testBuildFormReadsDateSavedBefore73UnderOldKey(): void {
+    $this->stubStoredConfiguration([
+      'nlp_election_cycle' => '2026-05-P',
+      'nlp_cycle_name' => 'May 2026 Primary',
+      'nlp_election_date' => '2026-05-19',
+      'nlp_ballot_drop_date' => '2026-04-29',
+      'nlp_local_election' => FALSE,
+    ]);
+    $form = $this->buildForm()->buildForm([], new FormState());
+
+    $this->assertSame('2026-04-29', $form['nlp_early_voting_start_date']['#default_value']);
+  }
+
   public function testBuildFormMarksAllFieldsRequiredExceptSubmit(): void {
     $this->stubStoredConfiguration(NULL);
     $form = $this->buildForm()->buildForm([], new FormState());

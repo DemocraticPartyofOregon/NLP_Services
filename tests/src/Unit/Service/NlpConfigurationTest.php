@@ -222,6 +222,25 @@ namespace Drupal\Tests\nlpservices\Unit\Service {
       $this->assertStringContainsString('2024', $result);
     }
 
+    public function testGetBallotDropDateReadsDateSavedBefore73UnderOldKey(): void {
+      $config = $this->baseElectionConfig();
+      unset($config['nlp_early_voting_start_date']);
+      $config['nlp_ballot_drop_date'] = '2024-10-16';
+      $this->setupNlpConfigGet([
+        ['nlpservices_canvass_response_codes', null],
+        ['nlpservices-election-configuration', $config],
+      ]);
+      $this->assertSame('2024-10-16', $this->buildConfiguration()->getBallotDropDate());
+    }
+
+    public function testGetBallotDropDateReturnsEmptyWhenNotConfigured(): void {
+      $this->setupNlpConfigGet([
+        ['nlpservices_canvass_response_codes', null],
+        ['nlpservices-election-configuration', null],
+      ]);
+      $this->assertSame('', $this->buildConfiguration()->getBallotDropDate(TRUE));
+    }
+
     // -------------------------------------------------------------------------
     // getStateName
     // -------------------------------------------------------------------------

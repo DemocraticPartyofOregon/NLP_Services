@@ -179,7 +179,8 @@ class NlpConfiguration
   public function getBallotDropDate(bool $formatted = FALSE): string
   {
     $electionDates = $this->nlpConfig->get('nlpservices-election-configuration');
-    $ballotDropDate = empty($electionDates['nlp_early_voting_start_date'])?'':$electionDates['nlp_early_voting_start_date'];
+    // Before 7.3 this date was saved as nlp_ballot_drop_date.
+    $ballotDropDate = $electionDates['nlp_early_voting_start_date'] ?? $electionDates['nlp_ballot_drop_date'] ?? '';
     if($formatted && $ballotDropDate !== '') {
       $electionDate = date('F j, Y',strtotime($ballotDropDate));
       try {
