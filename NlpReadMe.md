@@ -173,6 +173,12 @@ Configure the autologout module to inhibit auto logout for the administrator and
 
 Configure the editor so the NLP Admin and the NLP Coordinator have the "Full HTML" option available.  This is needed to permit the use of the "nlpservices" text format for the content that is used in the emails sent to the NLs.  Also, add additional buttons to the toolbar for the "Full HTML" format.  The buttons to add are: "Insert image", "Insert link", and "Remove link".  This will allow the use of images and links in the emails sent to the NLs.
 
+## Install the NLP Services module
+
+With the required modules installed, NLP Services should install.
+
+## Add the NLP logo to the Drupal main menu
+
 Go to Configuration->User Interface->Navigation Settings.  Choose Custom logo and upload drupal_menu_logo.png.  It can be found at modules/custom/nlpservices/img/drupal_menu_logo.png.
 
 ## Set up the cron job in cPanel
